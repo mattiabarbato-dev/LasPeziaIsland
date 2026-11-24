@@ -1145,6 +1145,20 @@ Ordine per impatto visivo:
 - [ ] (orchestratore) Controllo finale: nessun dato Google, nessun marchio reale, nessun volto nelle texture
 - [ ] (utente) Caricamento in versione privata e prova con amici
 - [ ] (utente) Decisione: pubblicare o proseguire con i blocchi successivi
+- **Rifiuto della moderazione Epic (2026-11-24)**, release 2347-2467-8118, regola 1.15.4 (alcol), asset `T_Morin_ChioscoOtt_v3_D`.
+  Report e allegati: `docs/qa/moderazione_2026-11-24.md`, `docs/qa/moderazione_2026-11-24/`.
+  - [x] (orchestratore) Fase 1, inventario in sola lettura: 222 texture e 94 materiali; 84 texture colore esportate da UEFN, identiche
+    alle sorgenti e controllate a vista; 3 atlanti con alcol (chiosco ottagonale, Chiosco del Golfo, ristorante C) e 4 casi dubbi.
+  - [x] (utente) Decisioni: restano BOLLICINA, FORZA AQUILE, stemma del Comune, targa della Sirena; GRANITE/CAFFÈ e bottiglie → barattoli ok.
+  - [x] (blender-artist) `T_Morin_ChioscoOtt_v4`, `T_Morin_Chiosco_v2`, `T_Molo_RistoranteC_v2` (D/N/ORM 2048), script solo-texture
+    `morin_chiosco_ott_v4_tex.py`, `morin_chiosco_v2_tex.py`, `morin_ristorante_c_v2_tex.py`; differenze solo nelle regioni corrette.
+  - [x] (uefn-builder) Import con le impostazioni delle originali (LODBias 0), ripuntati `MI_Morin_ChioscoOtt_v3`, `MI_Morin_Chiosco`,
+    `MI_Molo_RistoranteC`; catture `post_*.png`; validazione 631 asset, 0 errori, 43 avvisi noti.
+  - [x] (orchestratore, conferma dell'utente) Eliminate da UEFN le 9 texture vecchie (gruppo A); restano gli orfani puliti B-E (scelta dell'utente).
+  - [x] (qa-tester) Ripetizione della Fase 1 sul risultato (report §7): 0 riferimenti rotti su 1138 pacchetti, validazione 0 errori /
+    43 avvisi noti, ricerca per nome pulita, 84 texture colore ricontrollate a vista. **Esito: nessun riferimento ad alcol/tabacco/marchi.**
+  - [ ] (utente) Ricontrollare titolo, descrizione, tag e immagini della pagina di rilascio nel Creator Portal; 11 attori del livello
+    risultano modificati e non salvati (8 Acqua V2, 3 Spawn Pad), non toccati in questa correzione: decidere in UEFN. Ripubblicazione: utente.
 
 ---
 

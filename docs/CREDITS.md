@@ -345,3 +345,14 @@ le ricontrolla prima della pubblicazione.
   `T_Molo_Arbusto_Card` (512, alfa procedurale a foglie ovali, colori dalla stessa porzione) **[SV]**.
 - "La Sirena del Golfo dei Poeti" di Aidyn Zeinalov (opera pubblica, OSM node 9592234744): forma **ricreata stilizzata** come elemento urbano,
   nessuna texture presa dalla statua. Posizioni da OSM (© OpenStreetMap contributors, ODbL) e `ref/foto_nuove_2026-11-20.md`.
+
+## Correzione per la moderazione Epic, regola 1.15.4 (2026-11-24)
+Contesto: `docs/qa/moderazione_2026-11-24.md`. Nuove versioni degli atlanti senza riferimenti ad alcol. Origine e licenze invariate
+rispetto alle versioni precedenti (voci sopra); cambia solo il contenuto indicato. Script solo-texture, gli originali non sono modificati.
+- **[SV]** `T_Morin_ChioscoOtt_v4_D/N/ORM` (2048), `blender/textures/blocco2/` (`blender/scripts/morin_chiosco_ott_v4_tex.py`), da
+  `T_Morin_ChioscoOtt_v3`: "SPRITZ" → "GRANITE" (fascia) e "GRANITA 3,00" (menu), "BAR" → "CAFFÈ" nell'insegna, bottiglie dello scaffale →
+  vaschette di gelato, coni e barattoli. Stessa origine [SV] della v3 (solo colori campionati, nessun ritaglio di foto).
+- **[SV]** `T_Morin_Chiosco_v2_D/N/ORM` (2048), `blender/textures/chiosco/` (`blender/scripts/morin_chiosco_v2_tex.py`), da `T_Morin_Chiosco`:
+  bottiglie della vetrina → barattoli, vaschette e tazze. Stessa origine [SV] della v1 (solo colori campionati).
+- `T_Molo_RistoranteC_v2_D/N/ORM` (2048), `blender/textures/molo/` (`blender/scripts/morin_ristorante_c_v2_tex.py`), da `T_Molo_RistoranteC`:
+  bottiglie dietro il bancone → piatti, ciotole e vasetti. Interamente procedurale come la v1, nessuna marca [SV].
