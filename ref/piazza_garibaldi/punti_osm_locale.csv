@@ -1,0 +1,56 @@
+osm_node,X,Y,E,N,tipo,nome,tag
+2027126905,0.76,29.34,-21.54,19.94,amenity=bank,Crédit Agricole,addr:city=La Spezia;addr:country=IT;addr:housenumber=11;addr:province=SP;addr:state=Liguria;addr:street=Piazza Giuseppe Garibaldi;amenity=bank;level=0
+4200803474,-12.75,-28.25,12.81,-28.22,amenity=ice_cream,Gelateria Artigianale,amenity=ice_cream
+4200805224,5.51,-41.31,34.67,-23.13,amenity=ice_cream,Gusto Gelateria,amenity=ice_cream
+4200805489,-13.13,-19.77,6.19,-22.91,amenity=cafe,Bar Remo,addr:city=La Spezia;addr:country=IT;addr:housenumber=114;addr:province=SP;addr:state=Liguria;addr:street=Viale Giuseppe Garibaldi;amenity=cafe
+6440105687,32.05,37.15,-6.76,48.6,amenity=restaurant,Masaniello,amenity=restaurant
+7296698052,71.15,-9.21,53.88,47.37,highway=crossing,,crossing=uncontrolled;crossing:markings=yes;highway=crossing
+10799294857,-17.38,62.76,-58.62,28.36,shop=supermarket,Dimeglio Supermercato,addr:city=La Spezia;addr:country=IT;addr:housenumber=23;addr:postcode=19122;addr:province=SP;addr:state=Liguria;addr:street=Via Torino;shop=supermarket
+11062974150,-12.3,-45.38,25.97,-39.19,amenity=restaurant,Chicken Chicken Punjabi Dhaba,amenity=restaurant;cuisine=chicken;indian
+11063015948,12.02,-17.56,21.12,-2.56,shop=jewelry,Mozzachiodi,shop=jewelry
+11063024265,-12.31,-37.4,19.97,-33.93,shop=shoes,Ruggia,shop=shoes
+11063028123,25.79,65.74,-32.37,62.76,amenity=fast_food,Alì Babà,amenity=fast_food;cuisine=kebab
+11063029229,30.36,23.86,2.11,38.56,office=estate_agent,Immobiliare Giannecchini,office=estate_agent
+11117258774,5.51,-37.25,31.62,-20.45,amenity=cafe,La Réserve,amenity=cafe
+11432681286,-29.6,-16.32,-7.27,-33.01,shop=deli,Pizzicheria • Salumeria Merani,addr:city=La Spezia;addr:country=IT;addr:housenumber=108;addr:postcode=19121;addr:province=SP;addr:state=Liguria;addr:street=Viale Giuseppe Garibaldi;shop=deli
+11878698642,38.44,57.44,-17.78,66.79,amenity=restaurant,Pesto Fiore,amenity=restaurant
+11878699362,24.21,61.8,-30.45,58.98,amenity=internet_cafe,Internet Point,amenity=internet_cafe
+12447001379,31.31,-7.93,26.62,18.29,amenity=waste_disposal,,amenity=waste_disposal
+12458597998,26.69,9.13,10.76,26.08,shop=e-cigarette,Mr.Lisa • L4G SNC,addr:city=La Spezia;addr:country=IT;addr:housename=Sigarette Elettroniche;addr:housenumber=3;addr:postcode=19121;addr:province=SP;addr:state=Liguria;addr:street=Via Lazzaro Spallanzani;level=0;shop=e-cigarette
+12458611465,26.54,8.27,11.3,25.4,,,addr:city=La Spezia;addr:country=IT;addr:housenumber=3;addr:province=SP;addr:state=Liguria;addr:street=Via Lazzaro Spallanzani
+12463457993,21.76,53.76,-26.03,51.83,shop=convenience,Super Shop,shop=convenience
+12468500521,-15.64,-65.65,39.0,-55.08,amenity=cafe,B315 - Caffetteria Italia,addr:city=La Spezia;addr:country=IT;addr:floor=0;addr:housenumber=315;addr:postcode=19121;addr:province=SP;addr:state=Liguria;addr:street=Via del Prione;amenity=cafe;cuisine=coffee_shop
+12758011596,-16.25,15.87,-22.65,-1.73,amenity=pharmacy,Farmacia Baracchini,addr:city=La Spezia;addr:country=IT;addr:housenumber=91;addr:postcode=19121;addr:province=SP;addr:state=Liguria;addr:street=Viale Giuseppe Garibaldi;amenity=pharmacy;healthcare=pharmacy
+12832452188,-39.9,-16.9,-13.64,-41.13,office=estate_agent,Futura Immobiliare,addr:city=La Spezia;addr:country=IT;addr:housenumber=100;addr:province=SP;addr:state=Liguria;addr:street=Viale Giuseppe Garibaldi;office=estate_agent
+12839698436,-6.59,23.05,-21.67,10.26,amenity=waste_basket,,amenity=waste_basket
+12851391558,-69.21,-13.01,-35.9,-60.58,highway=give_way,,highway=give_way
+12851391561,-68.95,-17.34,-32.48,-63.24,highway=crossing,,crossing=uncontrolled;crossing:markings=yes;highway=crossing
+12873588970,17.0,-3.99,14.22,10.14,amenity=bicycle_parking,,amenity=bicycle_parking
+12873751503,-14.76,13.97,-20.24,-1.87,amenity=vending_machine,,amenity=vending_machine
+12888276652,-73.11,-6.11,-43.66,-58.96,amenity=vending_machine,,amenity=vending_machine
+12890479610,24.55,7.63,10.47,23.48,amenity=vending_machine,,amenity=vending_machine
+12898933826,-15.44,-2.29,-8.47,-13.11,amenity=post_box,,addr:city=La Spezia;addr:country=IT;addr:name=Viale Giuseppe Garibaldi;addr:province=SP;addr:state=Liguria;amenity=post_box
+12898989642,12.0,-10.6,15.88,2.02,amenity=waste_basket,,amenity=waste_basket
+12898994422,10.68,-14.39,17.86,-1.48,amenity=bench,,amenity=bench;material=wood
+12951496532,-69.57,-7.92,-39.97,-57.49,highway=give_way,,highway=give_way
+12951496533,-63.3,7.93,-47.74,-42.32,highway=give_way,,highway=give_way
+12979625676,-10.21,-3.87,-3.83,-10.22,,,
+12992133696,-16.9,59.68,-55.99,26.69,tourism=guest_house,Leo's home,tourism=guest_house
+12998743208,-6.2,74.46,-60.03,44.48,,,addr:city=La Spezia;addr:country=IT;addr:housenumber=26;addr:province=SP;addr:state=Liguria;addr:street=Via Torino
+13022452301,29.98,8.62,13.31,28.21,amenity=luggage_locker,Baggy Lockers,addr:city=La Spezia;addr:country=IT;addr:housenumber=7;addr:province=SP;addr:state=Liguria;addr:street=Via Lazzaro Spallanzani;amenity=luggage_locker
+13036862438,60.1,-21.17,55.57,31.18,amenity=vending_machine,,amenity=vending_machine
+13036862443,58.18,-23.15,55.79,28.43,shop=tobacco,,shop=tobacco
+13043056174,-2.41,-61.18,44.37,-42.19,shop=clothes,,shop=clothes
+13043056175,-11.29,-57.86,36.02,-46.67,craft=watchmaker,L'orologiaio,craft=watchmaker
+13058149085,-11.03,4.16,-10.4,-5.54,amenity=waste_basket,,amenity=waste_basket
+13103168327,-16.0,50.54,-48.53,21.34,tourism=apartment,Center Loft,tourism=apartment
+13103168438,-16.29,54.95,-52.03,24.03,tourism=apartment,Loft 19,tourism=apartment
+13103252911,49.5,-20.14,47.8,23.9,tourism=guest_house,Casa del Viandante,tourism=guest_house
+13103273621,46.95,-18.61,44.97,22.99,tourism=guest_house,CHIC & COSY,tourism=guest_house
+13265727357,-58.27,-18.4,-24.63,-55.92,shop=convenience,Akter Tanjila,addr:city=La Spezia;addr:country=IT;addr:housenumber=92;addr:postcode=19122;addr:province=SP;addr:state=Liguria;addr:street=Viale Giuseppe Garibaldi;shop=convenience
+13277773076,0.74,31.53,-23.2,21.37,amenity=atm,,amenity=atm
+13429279437,33.55,46.3,-12.64,55.76,amenity=restaurant,Pulcinella,addr:city=La Spezia;addr:country=IT;addr:housenumber=6;addr:province=SP;addr:state=Liguria;addr:street=Via Fiume;amenity=restaurant
+13536297500,-70.45,10.0,-54.01,-46.33,highway=crossing,,crossing=uncontrolled;crossing:markings=yes;highway=crossing
+13721182835,67.42,-22.31,61.26,35.93,highway=crossing,,crossing=uncontrolled;crossing:markings=yes;highway=crossing
+13727103686,12.98,-70.85,61.79,-37.01,barrier=gate,,barrier=gate
+13727103687,17.12,-55.71,53.15,-23.91,barrier=gate,,barrier=gate

@@ -1363,6 +1363,54 @@ Ordine per impatto visivo:
 
 ---
 
+## Piazza Garibaldi (zona a teletrasporto)
+Decisione dell'utente 2026-11-25: zona separata, raggiungibile **solo con teletrasporto**, costruita a 1-2 km dalla passeggiata e
+racchiusa dalle facciate (non nella posizione reale, che sarebbe X 137 / Y 1017 m di progetto). Andata: **"strisce magiche"** che si
+illuminano vicino allo spawn con la scritta a terra "VAI VERSO PIAZZA GARIBALDI"; ritorno: teletrasporto in piazza.
+- [x] (geo-scout, 2026-11-25) Scheda `ref/piazza_garibaldi.md` + dati grezzi `ref/piazza_garibaldi/` (GeoJSON in terna locale di progetto
+      con origine al centro della fontana, CSV di impronte, vie e punti) + `ref/osm/piazza_garibaldi.osm`. Misure: area pedonale 2150 m² [V],
+      spazio aperto ~88 × 22-37 m, Fontana del Dialogo Ø 12,85 m [V OSM] (vasca ~9,5 m, bordo-sedile ~0,50 m, scultura a due vele ~4 m [S]),
+      8 fronti (A-H) di 5-6 piani, 19-23 m; 6 sbocchi (Fiume 12,1 · Torino 10,8 · Viale Garibaldi 29,2 · Prione 9,2 · D'Isengard 7,2 ·
+      Spallanzani 17,5 m); nomi-parodia senza alcol/tabacco; perimetro con fondali prospettici; arrivo (−2; −31) verso la fontana;
+      ritorno sulle strisce di Viale Garibaldi. **Strisce d'andata:** attraversamento di Viale Italia X 14,0-16,5 / Y 121,25-137,65
+      (`SM_Viale_Italia_Incrocio_v3`, HISM `Arte_Viale_Incrocio`), **oltre** `Barriera_LatoCitta_SO` (Y 118,0-120,6) e senza collisione:
+      due soluzioni in scheda §12.
+- [x] (utente, 2026-11-25) Decisioni: andata con **soluzione (b)** (varco 2,5 m nelle barriere fino a Y ~123, box di collisione sotto le
+      prime barre: si cammina sulle strisce); **ritorno dall'imbocco di Via del Prione** (scheda §11 proposta B, ~(−9; −65)); **niente mercato**
+      (piazza libera come nelle catture SV); **palazzo A bianco**.
+- [x] (utente, 2026-11-25) 10 foto web della fontana in `ref/foto/piazza_garibaldi/` (W1-W10), utilizzabili anche per le texture
+      per dichiarazione dell'utente (marca **[WEB]** in `docs/CREDITS.md`; W3 ha la filigrana Dreamstime, W1 metadati "idealista.it").
+- [x] (geo-scout, 2026-11-25) **Fontana del Dialogo misurata dalle foto**: scheda `ref/piazza_garibaldi.md` **§5** (5.1-5.8, con pianta e
+      sezione quotate e ricetta della scultura) e §8 (righe W1-W10). Principali [F]: piattaforma Ø 12,85 [V] h 0,16; bordo-sedile Ø 9,8,
+      **h 0,78** (Z 0,94), piano 0,60 m, muro a lastre 0,25 × 0,48; acqua Ø 7,9, Z 0,70; disco-basamento Ø 3,0; scultura **2,50 m** sul basamento
+      (cima Z 3,22), 2,20 (X) × 2,45 (Y), guscio 0,30, **fessura lungo Y**, metà ruotate ±12,5° (X con perno a 0,65), cuore 0,75 × 1,2;
+      gorgogliatore alla base, faretti a pavimento, faro caldo nel cuore. Correzioni: bordo 0,50 → 0,78 m, scultura ~4 → 3,22 m dal pavimento.
+      Restano [S]: numero dei faretti, profondità della vasca, pannello scuro. **Getto in cima: spento** (decisione dell'utente 2026-11-25).
+- [ ] (utente) Foto dei lampioni; facoltative: fronti C, D, del Prione e fondali di D'Isengard/Spallanzani (altrimenti si stimano dalle
+      foto esistenti).
+- [x] (blender-artist, 2026-11-25) **Guscio v1** in `blender/piazza_garibaldi.blend` (script `blender/scripts/garibaldi_dati.py`,
+      `_tex.py`, `_facciate.py`, `_suolo.py`, `_fondali.py`, `_export.py`), 93 FBX in `exports/piazza_garibaldi/` (31 asset × LOD0/1/2,
+      tutti con origine (0,0,0) della terna locale: in UEFN solo traslazione, yaw 0). `SM_Garibaldi_Suolo` (lastre, disco di cubetti r 11 m
+      con piano semplice al posto della fontana, asfalto, marciapiedi +12 cm, strisce; 2420 tri; UCX box), 24 `SM_Garibaldi_Facciata_*`
+      (fronti A-H divisi per lato + case di contorno delle vie, 685-2428 tri, UCX box per lato, insegne-parodia §9 in testo geometrico),
+      6 `SM_Garibaldi_Fondale_*` (case generate oltre i fondali, Prione con luminarie e torre; 1744-4878 tri). Texture procedurali in
+      `blender/textures/garibaldi/` (tinte [SV] campionate, D/ORM JPG, N PNG DirectX), in CREDITS. Render `docs/qa/blender_garibaldi_v1_*.png`.
+      Aperti: fontana (attesa foto), arredi/dehors/alberi del Viale, materiali UEFN da comporre a mano (FBX senza N/ORM collegati, come i kit
+      precedenti), fondale di Spallanzani spostato in (38,3; −5,0) per allinearlo alla via [S].
+      2026-11-25 (orchestratore, conferma dell'utente): cancellati i 22 PNG D/ORM non compressi inutilizzati (~100 MB) da
+      `blender/textures/garibaldi/` e dal .blend (0 utenti); restano JPG D/ORM e PNG N.
+- [ ] (blender-artist) Resto del kit della piazza (ordine dell'utente 2026-11-25: fontana e arredi, poi import unico in UEFN): fontana
+      (piattaforma, vasca con bordo-sedile, scultura a due vele cava, **getto in cima spento**, acqua come mesh piatta solo se l'Acqua V2 non
+      va in una vasca), arredi (dehors, ombrelloni, fioriere, tende, lanterne, totem, panchina, cestini, monopattini, moto, alberi del
+      Viale); lampioni quando arrivano le foto. Texture anche dalle foto web W1-W10 [WEB] (senza filigrane, persone, targhe).
+      Coordinate dalla GeoJSON locale; **fontana e scultura dallo schizzo quotato di `ref/piazza_garibaldi.md` §5.8** (misure §5.3-5.7).
+- [ ] (uefn-builder) Scegliere il punto dell'isola (vincoli in scheda §13), importare e posare la piazza (solo traslazione, yaw 0),
+      barriere invisibili davanti ai fondali, build disattivato o soffitto sopra i cornicioni, spawn d'arrivo, teletrasporti andata/ritorno,
+      strisce magiche (materiale emissivo acceso da trigger) e scritte a terra "VAI VERSO PIAZZA GARIBALDI" / "TORNA ALLA PASSEGGIATA MORIN".
+- [ ] (verse-dev, solo se i device non bastano) accensione in sequenza delle strisce magiche.
+
+---
+
 ## Log decisioni
 | Data | Decisione | Motivo |
 |---|---|---|
@@ -1381,3 +1429,4 @@ Ordine per impatto visivo:
 | 2026-11-20 | Layout palme v5: passo 8 m, prima coppia a X 20,4, 136 palme; testa della fascia senza palme; gazebo a X 40,4 (OSM) | Tre fonti concordi (OSM, conteggio dell'utente, panchine OSM); decisione dell'utente sul gazebo; dettagli in `docs/decisioni.md` |
 | 2026-11-21 | Prova di combattimento (TEST) sul Molo Italia: forziere + generatori di armi, Generatore di guardie senza Verse, teletrasporti spawn ↔ molo, `DropAllItemsOverride` ForceKeep | Richiesta dell'utente per capire il combattimento; reversibile (cartella `Test_Combattimento`), la modalità resta rimandata; dettagli in `docs/uefn_arte.md` §47 |
 | 2026-11-21 | L'isola diventa una **sandbox di esplorazione con combattimento facoltativo**: NPC di popolamento, casse sparse, 12 guardie distribuite con percorso di pattuglia, spawn all'inizio della passeggiata (X 17 m) verso Sirena e ponte | Richiesta dell'utente dopo la prova del §47; la corsa a tempo (CLAUDE.md §1) resta rimandata; CLAUDE.md non modificato; dettagli in `docs/uefn_arte.md` §48 |
+| 2026-11-25 | **Piazza Garibaldi** come zona separata a teletrasporto (strisce magiche "VAI VERSO PIAZZA GARIBALDI" vicino allo spawn, ritorno dalla piazza), a 1-2 km dalla passeggiata, racchiusa dalle facciate; terna locale con origine al centro della fontana e assi come il progetto (X az 41,3°) | Decisione dell'utente; scheda `ref/piazza_garibaldi.md` (geo-scout); dettagli in `docs/decisioni.md` |

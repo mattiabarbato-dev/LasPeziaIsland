@@ -95,3 +95,9 @@ blender/textures/src/
 /docs/qa/realismo_luce_confronto.png
 /docs/qa/realismo_tex_confronto.png
 blender.crash.txt
+
+# Riprese drone (video pesanti, solo locali)
+/docs/video/
+
+# Piazza Garibaldi: catture Street View, vista Google Earth e foto web di terzi (W1-W10): solo locali
+/ref/foto/piazza_garibaldi/

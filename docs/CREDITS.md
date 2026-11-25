@@ -70,6 +70,14 @@ Generate con `blender/scripts/morin_pav_kit.py` (numpy), nessun asset di terzi e
 - Edifici `SM_Fondale_Citta_*`: footprint © OpenStreetMap contributors (ODbL), Overpass API 19.11.2026, entro 1,5 km dalla partenza;
   altezze da `building:levels`/`height` OSM o dal DSM Copernicus. `T_Fondale_Facciata_D` e `T_Fondale_Tenda_D`: procedurali.
 
+## Foto web della Fontana del Dialogo [WEB] (dichiarazione dell'utente 2026-11-25)
+Fonti: 10 foto in `ref/foto/piazza_garibaldi/`, sigle W1-W10 della scheda `ref/piazza_garibaldi.md` §8. L'utente ha dichiarato il 2026-11-25
+(tramite l'orchestratore) di autorizzarne l'uso anche per le texture e se ne assume la responsabilità, come per la deroga [SV].
+Provenienza nota: **W1** `832920747.jpg` con metadati "Image published on idealista.it. All rights reserved"; **W3** `…-475883570.webp`
+con **filigrana Dreamstime** al centro (zona da non usare). Ogni texture derivata va elencata qui con la marca **[WEB]** (foto e porzione
+in pixel), senza filigrane, persone, targhe, insegne reali; l'utente la ricontrolla prima di qualsiasi pubblicazione.
+Nessuna texture [WEB] ancora prodotta (2026-11-25).
+
 ## Catture Street View [SV] (deroga dell'utente 2026-11-19, CLAUDE.md §5)
 Fonti per la radice del molo (scheda `ref/radice_molo.md` §8, porzioni consigliate): `ref/foto/vista/inizio_passegiata_ristoranti_che_vanno_verso_il_ponte.png`,
 `ref/foto/vista/ristoranti_visti_da_di_fronte.png`, `ref/foto/vista/strada_cheProsegue_verso_il_ponte.png`,
@@ -356,3 +364,23 @@ rispetto alle versioni precedenti (voci sopra); cambia solo il contenuto indicat
   bottiglie della vetrina → barattoli, vaschette e tazze. Stessa origine [SV] della v1 (solo colori campionati).
 - `T_Molo_RistoranteC_v2_D/N/ORM` (2048), `blender/textures/molo/` (`blender/scripts/morin_ristorante_c_v2_tex.py`), da `T_Molo_RistoranteC`:
   bottiglie dietro il bancone → piatti, ciotole e vasetti. Interamente procedurale come la v1, nessuna marca [SV].
+
+## Piazza Garibaldi, guscio v1 (2026-11-25) — `blender/scripts/garibaldi_*.py`, `blender/piazza_garibaldi.blend`
+Geometria da OpenStreetMap (impronte "Regione Liguria" e vie, © OpenStreetMap contributors, ODbL) via `ref/piazza_garibaldi/`.
+Nessuna geometria Google: la vista dall'alto `vista_alto_piazza_garibaldi.png` (Google Earth) non è stata usata per nulla.
+Texture **interamente procedurali** (numpy, `garibaldi_tex.py`), nessun ritaglio di foto: dalle catture Street View di
+`ref/foto/piazza_garibaldi/` (deroga CLAUDE.md §5) sono stati solo **campionati i colori** (mediane di riquadri 16 × 16 px) e letti forme e
+proporzioni. Marca **[SV]** sulle texture con tinte campionate, come per i chioschi; l'utente le ricontrolla prima della pubblicazione.
+Cartella `blender/textures/garibaldi/` (2048 px, D e ORM in JPG q92, N in PNG DirectX; i PNG D/ORM non compressi sono stati cancellati il 2026-11-25 con conferma dell'utente, si rigenerano con `garibaldi_tex.py`).
+- **[SV]** `T_Garibaldi_Intonaco_<Bianco|Avorio|Rosa|Giallo|Ocra|Arancio|Grigio|Paglierino|Pesca>_D` + `T_Garibaldi_Intonaco_N/ORM`
+  (tile 4 × 4 m): tinte dalle foto 2, 5, 6, 8 e `verso_via_prione` (palazzi A, B, C, E, F, G, H), corrette a mano per l'albedo.
+- **[SV]** `T_Garibaldi_Bugnato_<Arenaria|Grigio>_D` + `_N/ORM` (tile 4 × 4 m, corsi da 0,5 m): tinte dei basamenti di G (foto 5, 8) e di E/F (foto 3, `verso_via_prione`).
+- **[SV]** `T_Garibaldi_Lastre_D/N/ORM` (tile 4 m), `T_Garibaldi_Cubetti_D/N/ORM` (coda di pavone, tile 3,2 m): tinte dalle foto 2, 3, 6. `T_Garibaldi_Asfalto_D/N/ORM` procedurale.
+- **[SV]** `T_Garibaldi_Dettagli_D/N/ORM` (atlante 8 × 8 m): persiane verdi/arancio/grigie/marroni (tinte dalle foto 2, 5, `verso_via_prione`),
+  finestre a vetri, vetrina e portone ad arco con lunetta a raggiera, vetrina, serranda, portoncino, coppi, tasselli di colore. Disegno procedurale.
+- `T_Garibaldi_Ringhiere_D/N/ORM` (1024, alpha): ferro battuto, balaustra a colonnine, ringhiera, luminarie. Procedurale.
+- Insegne: testo geometrico (font Bfont di Blender) con i **nomi-parodia** di `ref/piazza_garibaldi.md` §9 (Caffè Romolo, Gelateria Sgocciolona,
+  Ruggine Calzature, Piccione Piccione Dhaba, L'Orologiaio in Ritardo, Salumeria Merende, Passata Immobiliare, Mozzabulloni Orafi,
+  MAH! Paninoteca, C'era una Svolta, Caffè Posto Riservato, Gelateria Gusto Matto, Farmacia Baracchetti + "SANITARIA" e croce verde generica,
+  Banca del Salvadanaio, Immobiliare Gianmattoni, D'Senior Slow Fried, Mr. Lisca articoli da pesca, Deposito Valigie Pesanti,
+  Caffetteria B316) più "Moda Sbottonata" (inventato, negozio di abbigliamento della testata D). Niente loghi, niente alcol né tabacco.
