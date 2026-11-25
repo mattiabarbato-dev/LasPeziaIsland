@@ -49,9 +49,14 @@ def S(**kw):
 
 STYLES = {
     # A: bianco, persiane arancio-terracotta, balconi a colonnine al 1°-3° piano centrali, portoni ad arco con lunetta [F]
+    # v2 (2026-11-25, foto ref/foto/piazza_garibaldi/oggetti.png [SV], civici 23/24): piano terra in bugnato liscio crema
     "A": S(col="Bianco", H=19.2, shutter="Arancio", frame="stucco", ped={1: "cap"},
-           balc={1: "balaustra_c", 2: "balaustra_c", 3: "balaustra_c"}, pt="arco", pt_w=2.2, pt_h=4.2,
-           pt_cells=("arco_vetrina", "arco_portone", "arco_vetrina"), cantonali="stucco", seed=1),
+           balc={1: "balaustra_c", 2: "balaustra_c", 3: "balaustra_c"}, pt="arco", pt_base="Bugnato_Crema", pt_w=2.0, pt_h=4.2,
+           pt_cells=("arco_vetrina", "arco_portone", "arco_vetrina"), cantonali="stucco", seed=1,
+           # v3 (2026-11-25, oggetti.png [SV]): archi con cornice in marmo bianco in rilievo, imposte, chiave e mensola fino al
+           # fascione; basamento grigio h 0,70; civico 23 = lunetta in ferro battuto + serranda, civico 24 = cancello dorato.
+           # pt_special: (lato della catena NE, indice del vano nel lato) -> cella dell'atlante ArchiA
+           arch_frame=True, zoccolo_pt=0.70, pt_special={(1, 0): "serranda23", (1, 1): "cancello24"}),
     # B: Liberty avorio, loggia continua al 1° piano, finestre con cimasa, tende verdi [F]
     "B": S(col="Avorio", H=19.5, shutter="Marrone", glass=0.5, open=0.2, ped={1: "curve", 2: "cap", 3: "cap"},
            balc={1: "loggia_balaustra", 3: "ferro_c"}, pt="arco", pt_w=2.0, pt_h=3.9, pt_cells=("arco_vetrina",),
@@ -133,9 +138,10 @@ SIGNS = {
           dict(s=59.4, w=0.9, kind="bandiera", col="insegna_gialla", text="CAFFÈ\nROMOLO", tcol="lett_rossa", z=5.6),
           dict(s=77.0, w=4.2, kind="tenda", col="tenda_crema", text="SALUMERIA MERENDE", tcol="insegna_bordeaux", p=2.0),
           dict(s=87.3, w=4.0, kind="pannello", col="insegna_blu", text="PASSATA IMMOBILIARE", tcol="lett_bianca")],
-    "NE": [dict(s=9.0, w=3.0, kind="tenda", col="tenda_bianca", text="", tcol="lett_nera", p=2.0),
-           dict(s=17.6, w=3.6, kind="pannello", col="insegna_bianca", text="C'ERA UNA SVOLTA", tcol="lett_blu"),
-           dict(s=21.6, w=3.4, kind="tenda", col="tenda_bianca", text="MAH! PANINOTECA", tcol="lett_nera", p=2.6),
+    # v2 (2026-11-25): il tratto s 15-24 del fronte A e' quello di oggetti.png (civici 23/24, portone e cancello, nessuna tenda):
+    # paninoteca e "C'era una Svolta" spostate sul lato di Via Spallanzani
+    "NE": [dict(s=9.0, w=3.0, kind="tenda", col="tenda_bianca", text="MAH! PANINOTECA", tcol="lett_nera", p=2.0),
+           dict(s=12.6, w=3.4, kind="pannello", col="insegna_bianca", text="C'ERA UNA SVOLTA", tcol="lett_blu"),
            dict(s=25.8, w=3.4, kind="tenda", col="tenda_rossa", text="MOZZABULLONI ORAFI", tcol="lett_bianca", p=1.8),
            dict(s=31.0, w=3.0, kind="tenda", col="tenda_verde", text="", tcol="lett_bianca", p=3.0),
            dict(s=34.8, w=3.0, kind="tenda", col="tenda_verde", text="", tcol="lett_bianca", p=3.0),
@@ -397,8 +403,13 @@ def arch_pts(cx, w, zs, nseg):
     return [(cx + r * math.cos(PI * (1 - k / nseg)), zs + r * math.sin(PI * (1 - k / nseg))) for k in range(nseg + 1)]
 
 
-def opening(B, e, s_off, kind, x0, x1, z0, z1, depth, cell, lod, st, arch=False, nseg=8):
-    """Vano: spallette (se lod<2) e fondo con la cella dell'atlante. arch: z1 = sommita', imposta a z1 - w/2."""
+def opening(B, e, s_off, kind, x0, x1, z0, z1, depth, cell, lod, st, arch=False, nseg=8, mat="M_Garibaldi_Dettagli",
+            asize=8.0, jamb_swatch=None):
+    """Vano: spallette (se lod<2) e fondo con la cella dell'atlante. arch: z1 = sommita', imposta a z1 - w/2.
+    v3: mat/asize per un atlante diverso (ArchiA, 4,4 m), jamb_swatch per spallette in marmo."""
+    def reg_uv(reg, fu, fv, inset=0.01):
+        u0, v0, u1, v1 = reg
+        return ((u0 + inset + (u1 - u0 - 2 * inset) * fu) / asize, (v0 + inset + (v1 - v0 - 2 * inset) * fv) / asize)
     a, t, n, L = e
     w = x1 - x0
     wm = pt_mat(st) if kind == "pt" else wall_mat(st)
@@ -426,7 +437,10 @@ def opening(B, e, s_off, kind, x0, x1, z0, z1, depth, cell, lod, st, arch=False,
             want = t * dv.x + Vector((0, 0, dv.y))
             uvs = [((s_off + p0[0]) / 4, (p0[1]) / 4), ((s_off + p1[0]) / 4, p1[1] / 4),
                    ((s_off + p1[0] + depth) / 4, (p1[1] + depth) / 4), ((s_off + p0[0] + depth) / 4, (p0[1] + depth) / 4)]
-            B.face(q, uvs, wm, want=want)
+            if jamb_swatch:
+                B.face(q, sw_uvs(jamb_swatch, 4), "M_Garibaldi_Dettagli", want=want)
+            else:
+                B.face(q, uvs, wm, want=want)
     # fondo
     reg = cell
     if arch:
@@ -439,14 +453,62 @@ def opening(B, e, s_off, kind, x0, x1, z0, z1, depth, cell, lod, st, arch=False,
 
         rect = [(x0, z0), (x1, z0), (x1, zs), (x0, zs)]
         B.face([P(e, x, d, z) for x, z in rect], [reg_uv(reg, (x - x0) / w, fv(z)) for x, z in rect],
-               "M_Garibaldi_Dettagli", want=n)
+               mat, want=n)
         ap = arch_pts((x0 + x1) / 2, w, zs, nseg)
         B.face([P(e, x, d, z) for x, z in ap], [reg_uv(reg, (x - x0) / w, fv(z)) for x, z in ap],
-               "M_Garibaldi_Dettagli", want=n)
+               mat, want=n)
     else:
         rect = [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
         B.face([P(e, x, d, z) for x, z in rect], [reg_uv(reg, (x - x0) / w, (z - z0) / (z1 - z0)) for x, z in rect],
                "M_Garibaldi_Dettagli", want=n)
+
+
+ARCH_FW = 0.17      # v3: larghezza della cornice in marmo degli archi (fronte A)
+ARCH_FD = 0.05      # aggetto
+
+
+def arch_frame(B, e, x0, x1, z0, z1, PT, lod, nseg):
+    """v3: cornice in marmo bianco in rilievo attorno a un arco (stipiti, archivolto, imposte), chiave e mensola fino al fascione
+    [F oggetti.png]. LOD2: solo le facce frontali."""
+    a, t, n, L = e
+    fw, fd = ARCH_FW, ARCH_FD
+    w = x1 - x0
+    r = w / 2
+    xc = (x0 + x1) / 2
+    zs = z1 - r
+    up = Vector((0, 0, 1))
+    full = lod < 2
+    sw = "marmo"
+    # stipiti
+    trim(B, e, x0 - fw, x0, 0.0, fd, z0, zs, None, faces=("f", "l", "r") if full else ("f",), kind=sw)
+    trim(B, e, x1, x1 + fw, 0.0, fd, z0, zs, None, faces=("f", "l", "r") if full else ("f",), kind=sw)
+    # imposte (leggermente piu' sporgenti)
+    for (sa_, sb_) in ((x0 - fw - 0.04, x0 + 0.02), (x1 - 0.02, x1 + fw + 0.04)):
+        trim(B, e, sa_, sb_, 0.0, fd + 0.025, zs - 0.07, zs + 0.05, None, faces=("f", "t", "b", "l", "r") if full else ("f",), kind=sw)
+    # archivolto
+    for k in range(nseg):
+        a0 = PI * (1 - k / nseg)
+        a1 = PI * (1 - (k + 1) / nseg)
+        ci = [(xc + r * math.cos(aa), zs + r * math.sin(aa)) for aa in (a0, a1)]
+        co = [(xc + (r + fw) * math.cos(aa), zs + (r + fw) * math.sin(aa)) for aa in (a0, a1)]
+        B.face([P(e, ci[0][0], fd, ci[0][1]), P(e, ci[1][0], fd, ci[1][1]), P(e, co[1][0], fd, co[1][1]), P(e, co[0][0], fd, co[0][1])],
+               sw_uvs(sw, 4), "M_Garibaldi_Dettagli", want=n)
+        if full:
+            am = (a0 + a1) / 2
+            rad = t * math.cos(am) + up * math.sin(am)
+            B.face([P(e, co[0][0], 0, co[0][1]), P(e, co[1][0], 0, co[1][1]), P(e, co[1][0], fd, co[1][1]), P(e, co[0][0], fd, co[0][1])],
+                   sw_uvs(sw, 4), "M_Garibaldi_Dettagli", want=rad)
+            B.face([P(e, ci[0][0], 0, ci[0][1]), P(e, ci[1][0], 0, ci[1][1]), P(e, ci[1][0], fd, ci[1][1]), P(e, ci[0][0], fd, ci[0][1])],
+                   sw_uvs(sw, 4), "M_Garibaldi_Dettagli", want=-rad)
+    # chiave d'arco e mensola a voluta semplificata fino al fascione
+    ztop = PT - 0.05
+    trim(B, e, xc - 0.13, xc + 0.13, 0.0, fd + 0.03, z1 - 0.10, z1 + fw + 0.10, None,
+         faces=("f", "l", "r", "t") if full else ("f",), kind=sw)
+    if ztop - (z1 + fw + 0.10) > 0.12:
+        trim(B, e, xc - 0.10, xc + 0.10, 0.0, fd + 0.06, z1 + fw + 0.10, ztop - 0.12, None,
+             faces=("f", "l", "r") if full else ("f",), kind=sw)
+        trim(B, e, xc - 0.16, xc + 0.16, 0.0, fd + 0.10, ztop - 0.12, ztop, None,
+             faces=("f", "l", "r", "b") if full else ("f",), kind=sw)
 
 
 def band_with_holes(B, e, s_off, sA, sB, zb0, zb1, holes, mat, arch=False, nseg=8):
@@ -650,7 +712,15 @@ def build_house(B, chain, s0, s1, st, lod, signs=(), cname="", neighbors=(None, 
                     # riempio i fianchi del vano ristretto (il buco nel muro e' largo ptw)
                     quad_wall(B, e, s_off, (xc - ptw / 2), x0, 0.0, z1, ptm)
                     quad_wall(B, e, s_off, x1, (xc + ptw / 2), 0.0, z1, ptm)
-            opening(B, e, s_off, "pt", x0, x1, z0, z1, 0.28, cell, lod, st, arch=arch, nseg=nseg)
+            special = st.get("pt_special", {}).get((i, k)) if cname == "NE" else None
+            if special:
+                opening(B, e, s_off, "pt", x0, x1, z0, z1, 0.28, gt.R_ARCHI_A[special], lod, st, arch=arch, nseg=nseg,
+                        mat="M_Garibaldi_ArchiA", asize=gt.ARCHI_A_SIZE, jamb_swatch="marmo")
+            else:
+                opening(B, e, s_off, "pt", x0, x1, z0, z1, 0.28, cell, lod, st, arch=arch, nseg=nseg,
+                        jamb_swatch="marmo" if st.get("arch_frame") else None)
+            if arch and st.get("arch_frame"):
+                arch_frame(B, e, x0, x1, z0, z1, PT, lod, nseg)
             if arch and st.get("lunette") and lod < 2 and cellname == "arco_vetrina":
                 lunetta_tenda(B, e, (x0 + x1) / 2, x1 - x0, z1 - (x1 - x0) / 2, lod, k)
             if lod == 0 and not arch and st["pt_base"] == "zoccolo":
@@ -659,10 +729,18 @@ def build_house(B, chain, s0, s1, st, lod, signs=(), cname="", neighbors=(None, 
                 trim(B, e, x0 - fw, x0, 0.0, 0.05, 0.0, z1 + fw, st, faces=("f", "l", "t"), kind="pietra")
                 trim(B, e, x1, x1 + fw, 0.0, 0.05, 0.0, z1 + fw, st, faces=("f", "r", "t"), kind="pietra")
                 trim(B, e, x0, x1, 0.0, 0.05, z1, z1 + fw, st, faces=("f", "t", "b"), kind="pietra")
-            if lod < 2 and arch and st["pt_base"].startswith("Bugnato"):
+            if lod < 2 and arch and st["pt_base"].startswith("Bugnato") and not st.get("arch_frame"):
                 # chiave dell'arco
                 xc = (x0 + x1) / 2
                 trim(B, e, xc - 0.16, xc + 0.16, 0.0, 0.06, z1 - 0.05, z1 + 0.42, st, faces=("f", "l", "r", "t"), kind="pietra")
+        # v3: basamento grigio sotto il bugnato (fronte A), interrotto dai vani e dalle cornici degli archi
+        if st.get("zoccolo_pt"):
+            fw = ARCH_FW if st.get("arch_frame") else 0.0
+            xs = [sa] + [v for h in holes for v in (h[0] - fw, h[1] + fw)] + [sb]
+            for k2 in range(0, len(xs), 2):
+                if xs[k2 + 1] - xs[k2] > 0.05:
+                    trim(B, e, xs[k2], xs[k2 + 1], 0.0, 0.035, 0.0, st["zoccolo_pt"], st,
+                         faces=("f", "t") if lod < 2 else ("f",), kind="pietra")
         # zoccolo
         if st["pt_base"] == "zoccolo" and lod < 2:
             xs = [sa] + [v for h in holes for v in (h[0] - (0.14 if lod == 0 and not arch else 0), h[1] + (0.14 if lod == 0 and not arch else 0))] + [sb]

@@ -384,3 +384,40 @@ Cartella `blender/textures/garibaldi/` (2048 px, D e ORM in JPG q92, N in PNG Di
   MAH! Paninoteca, C'era una Svolta, Caffè Posto Riservato, Gelateria Gusto Matto, Farmacia Baracchetti + "SANITARIA" e croce verde generica,
   Banca del Salvadanaio, Immobiliare Gianmattoni, D'Senior Slow Fried, Mr. Lisca articoli da pesca, Deposito Valigie Pesanti,
   Caffetteria B316) più "Moda Sbottonata" (inventato, negozio di abbigliamento della testata D). Niente loghi, niente alcol né tabacco.
+
+## Piazza Garibaldi v2: Fontana del Dialogo e arredi (2026-11-25) — `blender/scripts/garibaldi_fontana*.py`, `garibaldi_arredi.py`
+Fontana del Dialogo: scultura di Viliano Tarabella (2002), riprodotta come elemento urbano della piazza (dati: Wikidata Q105714290,
+it.wikipedia; nessun testo copiato). Geometria modellata da script sulle misure di `ref/piazza_garibaldi.md` §5.
+Texture in `blender/textures/garibaldi/` (2048 px, D/ORM JPG, N PNG DirectX): struttura procedurale + tinta e variazione dai ritagli indicati.
+Foto web W1-W10 utilizzabili anche per texture per dichiarazione dell'utente (2026-11-25). **Non usate**: W1 (metadati "All rights reserved"
+di un portale immobiliare) e W3 (filigrana Dreamstime). Nessuna persona, targa o insegna nei ritagli.
+- **[WEB]** `T_Garibaldi_Marmo_D/N/ORM` (tile 2 m, marmo di Carrara satinato): venature procedurali; tinta e dettaglio da W2
+  `fontana-del-dialogo-piazza (1).jpg` px (575,430)-(745,690) (vela di destra) e W9 `piazza-garibaldi-la-spezia.jpg` px (585,470)-(680,615).
+- **[WEB]** `T_Garibaldi_MarmoLastre_D/N/ORM` (2048 × 256, 4 m × 0,5 m, muro a lastre con colature e biofilm): tinta da W9 px (320,738)-(600,778).
+- **[WEB]** `T_Garibaldi_CubettiMarmo_D/N/ORM` (tile 2 m, archi da 0,67 m): tinte da W6 `piazza-garibaldi-4713.jpg` px (330,540)-(620,598).
+- **[WEB]** `T_Garibaldi_PietraScura_D/N/ORM` (tile 1 m, cordolo antracite): tinta da W9 px (300,800)-(600,814).
+- **[WEB]** `T_Garibaldi_FontanaDettagli_D/N/ORM` (atlante: fondo vasca, pannello bruno senza scritte, caditoia, faretto, telaio dei chiusini,
+  ugello, bocchette, anello beige, fila di cubetti): anello beige tinta da W6 px (250,380)-(550,392); il resto procedurale.
+- `T_Garibaldi_Acqua_D/N/ORM` (1024, increspature): procedurale; colore turchese pallido stimato da W2/W6/W9.
+- **[SV]** `T_Garibaldi_Bugnato_Crema_D` (piano terra del fronte A): ricolorazione di `T_Garibaldi_Bugnato_Grigio_D` con la tinta campionata
+  da `ref/foto/piazza_garibaldi/oggetti.png` px (215,60)-(270,200) (bugnato fra i portoni, nessuna persona); N/ORM condivisi del bugnato.
+- Arredi `SM_Garibaldi_*` (panchina, cestino, palo di segnaletica, kit targhe, bicicletta, lanterna, totem, fittone, scooter, moto, monopattino,
+  rastrelliera, cassetta postale, intarsio): geometria da script, atlante `M_Garibaldi_Dettagli` esistente, scritte in testo geometrico.
+  Scritte: nomi reali di luoghi (PIAZZA GARIBALDI, QUARTIERE DEL PRIONE, STAZIONE FS, CENTRO, MUSEI, CASTELLO S. GIORGIO), civici 23/24,
+  "AREA PEDONALE"; totem con grafica inventata ("LA SPEZIA / ESTATE IN PIAZZA / CONCERTI AL TRAMONTO"); lapide con righe illeggibili;
+  nessun logo (cassetta postale, monopattini, moto senza marchi né targhe). Riferimento: `oggetti.png` [SV] e catture 1-9 [SV].
+
+## Piazza Garibaldi v3: correzioni fontana, fronte A, segnaletica (2026-11-25) — `garibaldi_fontana_tex.py`, `garibaldi_tex.py`, `garibaldi_arredi.py`
+- **[WEB]** `T_Garibaldi_Marmo_D/N/ORM` rigenerata: tinta bianco-grigio caldo (224,221,213), roughness 0,38 (bordo-sedile, W6 e W9); stessi ritagli W2/W9.
+- **[WEB]** `T_Garibaldi_MarmoScultura_D/N/ORM` (nuova, tile 2 m): come `Marmo` ma avorio-beige (226,210,182), roughness 0,34; tinta della scultura in W6
+  `piazza-garibaldi-4713.jpg` (W8, W10 di confronto). Ritagli di dettaglio W2 px (575,430)-(745,690). Nessuna persona né scritta.
+- **[WEB]** `T_Garibaldi_MarmoLastre_D/N/ORM` rigenerata: base bianco-grigio (224,223,217), colature più leggere, patina grigio-bruna al piede 2-4 cm (W6, W9).
+- **[WEB]** `T_Garibaldi_PietraScura_D/N/ORM` rigenerata: base (96,95,94) (W9 px (300,800)-(600,814)).
+- **[SV]** `T_Garibaldi_Bugnato_Crema_D` (rifatta) + `T_Garibaldi_BugnatoLiscio_N/ORM` (nuove): bugnato liscio a corsi da 0,40 m, giunti orizzontali
+  marcati, verticali sottili; tinta (234,216,186) da `ref/foto/piazza_garibaldi/oggetti.png` px (220,190)-(280,300) e (640,200)-(700,300) riportata ad albedo.
+  Struttura procedurale.
+- **[SV]** `T_Garibaldi_ArchiA_D/N/ORM` (nuova, 2048, atlante 4,4 m): arco del civico 23 (lunetta in ferro battuto a raggiera, serranda grigia con foglio
+  bianco senza testo) e del 24 (cancello in ferro dorato a sbarre verticali, vetro scuro). Disegno procedurale; tinte da `oggetti.png`
+  (serranda px (60,180)-(180,350), sbarre px (455,150)-(470,380)). Nessuna persona, targa o scritta copiata.
+- `T_Garibaldi_Segnaletica_D/N/ORM` (nuova, 1024): pannello grigio-azzurro a righe con frecce in cerchi rossi e pittogrammi blu, disco blu "i" + QR;
+  **grafica inventata** sul modello di `oggetti.png` [SV] (nessun logo né QR reale). Nomi delle mete in testo geometrico (luoghi reali).

@@ -317,7 +317,8 @@ materiale traslucido** turchese (decisione di blender-artist/uefn-builder).
 
 ### Visti nelle foto [F] (posizioni [S])
 - **Dehors**: tavolini, sedie, **ombrelloni bianchi quadrati ~3 × 3 m**, **fioriere in cotto** con bossi e piante, **tende da sole bianche** a braccio (~3-4 m) su tutti i fronti commerciali (E, A, B, C).
-- **Lampioni**: un palo alto moderno (~7-8 m) a testa piatta vicino al dehors del fronte NE (foto 2); **lanterne a braccio** in ferro sulle facciate (E, H); pali su Viale Garibaldi. Nessun lampione mappato in OSM nella piazza.
+- **Lampioni: assenti [utente, 2026-11-25]** ("in piazza non ci sono lampioni": non si modellano). Restano le **lanterne a braccio** in ferro sulle facciate (E, H). Nessun lampione mappato in OSM nella piazza.
+- **Fronte A, civici 23/24** (`oggetti.png`, cattura SV, aggiunta 2026-11-25) [F]: piano terra in **bugnato liscio crema** su zoccolo grigio; portone ad arco con lunetta a raggiera e serranda (23), portoncino ad arco con cancello dorato (24); targa stradale in marmo "PIAZZA GARIBALDI" sul pilastro, targa "QUARTIERE DEL PRIONE" e lapide a destra del 24; palo di **segnaletica turistica pedonale** (pannelli azzurro/grigio con frecce: Stazione, Centro, Musei…) con cartello tondo blu; **cestino cilindrico nero** con anello e base; bicicletta appoggiata al palo; **panchina in legno con fianchi in ghisa** (la panchina OSM (10,7; −14,4)); chiusini quadrati nelle lastre; a terra, in basso a destra, un **disco chiaro con rombo scuro**: non è la piattaforma della fontana (dista ~10 m dal fronte A), è un intarsio a sé [S Ø ~2,6 m, posizione S].
 - **Luminarie a festone** attraverso Via del Prione (foto 9): fili con piccole lampadine e una scritta luminosa.
 - **Totem pubblicitario** (~1 × 2,2 m) davanti al palazzo H, vicino alla fontana (foto 1, 5); **paline e cartelli** stradali allo sbocco di Viale Garibaldi.
 - **Monopattini in sharing** in fila (Viale Garibaldi), **moto e scooter** parcheggiati, **biciclette**.
@@ -521,7 +522,7 @@ Quindi due modi (decide uefn-builder con l'utente):
 5. **Pavimentazione**: foto dall'alto (in piedi, verso il basso) del disco di cubetti e delle lastre, con un oggetto di misura (piede, scarpa):
    disegno, colore, dimensioni delle lastre; dove finisce il disco di cubetti.
 6. **Mercato**: in che giorni c'è e se l'utente lo vuole nel gioco (gazebo come variante facoltativa).
-7. **Lampioni** della piazza: modello e posizione (OSM non li mappa).
+7. ~~**Lampioni** della piazza~~ → **assenti** (utente, 2026-11-25).
 8. Conferma dei colori di **A** (bianco o pesca chiaro come dice OSM?) e del numero di piani di **C** e **F**.
 9. Preferenza per il ritorno: strisce di Viale Garibaldi (A) o Via del Prione (B); e se aprire le barriere sulle strisce d'andata (§12 b).
 

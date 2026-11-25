@@ -634,6 +634,149 @@ def make_ringhiere(n=1024):
     _save_set("T_Garibaldi_Ringhiere", A.D, A.H, A.R, A.M, nstr=4.0, alpha=A.A)
 
 
+
+# ---------------------------------------------------------------------------------------------------------------
+# v3 (2026-11-25) fronte A, civici 23/24 [F oggetti.png, SV]: bugnato LISCIO crema (corsi 0,40 m, giunti orizzontali marcati,
+# giunti verticali sottili, faccia liscia) con N/ORM propri; atlante ArchiA (arco 23: lunetta in ferro battuto a raggiera +
+# serranda grigia; arco 24: cancello in ferro dorato a sbarre verticali + vetro scuro). Tinte campionate da oggetti.png e
+# riportate ad albedo (la cattura e' in pieno sole).
+# ---------------------------------------------------------------------------------------------------------------
+R_ARCHI_A = {"serranda23": (0.0, 0.0, 2.2, 4.4), "cancello24": (2.2, 0.0, 4.4, 4.4)}   # atlante 4,4 x 4,4 m
+ARCHI_A_SIZE = 4.4
+
+
+def make_bugnato_liscio(S=N):
+    ppm = S / 4.0
+    yy, xx = np.mgrid[0:S, 0:S].astype(np.float32)
+    rows = 10                                   # corsi da 0,40 m
+    rh = S / rows
+    H = np.ones((S, S), np.float32)
+    ids = np.zeros((S, S), np.int32)
+    rng = np.random.default_rng(31)
+    for r in range(rows):
+        y0, y1 = int(r * rh), int((r + 1) * rh)
+        cuts = [0.0]
+        while cuts[-1] < 4.0 - 1.1:
+            cuts.append(cuts[-1] + rng.uniform(1.1, 1.7))
+        cuts[-1] = 4.0
+        off = rng.uniform(0, 4.0)
+        band_y = yy[y0:y1] - y0
+        # giunto orizzontale: canale di 3 cm in alto al corso (ombra netta sotto il concio superiore)
+        dy_top = band_y / ppm
+        dy_bot = ((y1 - y0) - 1 - band_y) / ppm
+        hj = np.clip(np.minimum(dy_top / 0.032, dy_bot / 0.008), 0, 1) ** 1.5
+        x_m = (xx[y0:y1] / ppm + off) % 4.0
+        dist_x = np.full_like(x_m, 9.0)
+        idb = np.zeros_like(x_m, dtype=np.int32)
+        for k, c in enumerate(cuts):
+            dist_x = np.minimum(dist_x, np.minimum(np.abs(x_m - c), 4.0 - np.abs(x_m - c)))
+            if k < len(cuts) - 1:
+                idb[(x_m >= c) & (x_m < cuts[k + 1])] = r * 20 + k
+        vj = np.clip(dist_x / 0.009, 0, 1)      # giunto verticale sottile
+        H[y0:y1] = np.minimum(hj, 0.25 + 0.75 * vj)
+        ids[y0:y1] = idb
+    face = _noise(S, S, 3.0, 32) * 0.015 + _noise(S, S, 40, 33) * 0.02
+    H2 = H + face
+    tone = np.random.default_rng(34).uniform(-1, 1, 400).astype(np.float32)[ids % 400]
+    rough = np.clip(0.78 + _noise(S, S, 6, 35) * 0.04, 0, 1)
+    AO = np.clip(0.30 + 0.70 * H, 0.3, 1.0)
+    lumv = (1.0 + tone * 0.025 + _noise(S, S, 30, 36) * 0.03 + _noise(S, S, 1.2, 37) * 0.015) * (0.42 + 0.58 * H)
+    D = _c((234, 216, 186))[None, None, :] * lumv[..., None]
+    tp.save(tp.normal_dx(H2 * 0.9, 5.0), f"{TEXDIR}/T_Garibaldi_BugnatoLiscio_N.png")
+    _save_jpg_rgb(np.dstack([AO, rough, np.zeros_like(rough)]), f"{TEXDIR}/T_Garibaldi_BugnatoLiscio_ORM.jpg")
+    _save_jpg_rgb(np.clip(D, 0, 1), f"{TEXDIR}/T_Garibaldi_Bugnato_Crema_D.jpg")
+
+
+def _save_jpg_rgb(a, path, quality=92):
+    a = np.clip(np.asarray(a, np.float32), 0, 1)
+    h, w = a.shape[:2]
+    im = bpy.data.images.new("_tmp_jpg", w, h, alpha=False)
+    im.colorspace_settings.name = "Non-Color"
+    im.pixels.foreach_set(np.dstack([a[::-1], np.ones((h, w, 1), np.float32)]).astype(np.float32).ravel())
+    im.filepath_raw = path
+    im.file_format = "JPEG"
+    im.save(quality=quality)
+    bpy.data.images.remove(im)
+
+
+def make_archi_a(n=N):
+    A = Atl(n=n, size_m=ARCHI_A_SIZE, bg=(60, 58, 54))
+    for key, reg in R_ARCHI_A.items():
+        s, U, V = A.grid(reg)
+        w, h = reg[2] - reg[0], reg[3] - reg[1]
+        zs = h * ARCO_SPRING
+        cx, ry = w / 2, h - zs
+        ell = ((U - cx) / (w / 2)) ** 2 + ((V - zs) / ry) ** 2
+        allm = np.ones_like(U, bool)
+        lun = (V >= zs + 0.05)
+        below = V < zs - 0.05
+        traverso = np.abs(V - zs) <= 0.05
+        if key == "serranda23":
+            # serranda grigio chiaro a doghe da 8 cm, cassonetto sotto il traverso, sporco al piede
+            ph = (V / 0.08) % 1.0
+            lum = 0.86 + 0.16 * np.sin(ph * np.pi) + _noise(U.shape[0], U.shape[1], 8, 401) * 0.025
+            col = _c((196, 196, 192))[None, None, :] * lum[..., None]
+            A.paint(reg, allm, col=col, h=np.sin(ph * np.pi) * 0.5, r=0.5, m=0.55)
+            A.D[s][below & (V < 0.35)] *= 0.86
+            guide = below & ((U < 0.07) | (U > w - 0.07))
+            A.D[s][guide] = _c((150, 150, 146))
+            A.H[s][guide] = 0.9
+            # foglio bianco affisso (senza testo)
+            A.D[s][_rect(U, V, 0.40, 1.55, 0.72, 1.98)] = _c((236, 236, 232))
+            A.R[s][_rect(U, V, 0.40, 1.55, 0.72, 1.98)] = 0.8
+            A.M[s][_rect(U, V, 0.40, 1.55, 0.72, 1.98)] = 0.0
+            # lunetta: vetro scuro dietro una grata in ferro battuto chiaro a raggiera con volute
+            A.D[s][lun] = _c((44, 44, 46))
+            A.R[s][lun] = 0.15
+            A.M[s][lun] = 0.0
+            A.H[s][lun] = 0.1
+            iron = _raggiera(U, V, cx, zs, 0.22, max(w / 2, ry), 13, 0.09)
+            d = np.sqrt(((U - cx) / (w / 2)) ** 2 + ((V - zs) / ry) ** 2)
+            ring = (np.abs(d - 0.62) < 0.035) | (np.abs(d - 0.94) < 0.035)
+            ang = np.arctan2((V - zs) / ry, (U - cx) / (w / 2))
+            scroll = (np.abs(d - (0.78 + 0.10 * np.sin(ang * 13 * 2))) < 0.03)
+            hub = (np.sqrt((U - cx) ** 2 + (V - zs) ** 2) < 0.22) & (V >= zs)
+            hubring = np.abs(np.sqrt((U - cx) ** 2 + (V - zs) ** 2) - 0.16) < 0.03
+            iron = (iron | ring | scroll | hubring) & lun & (d < 1.0)
+            A.D[s][iron] = _c((205, 203, 196))
+            A.H[s][iron] = 0.8
+            A.R[s][iron] = 0.45
+            A.M[s][iron] = 0.3
+            A.D[s][hub & ~hubring & lun] = _c((60, 60, 60))
+            A.D[s][traverso] = _c((205, 203, 196))
+            A.H[s][traverso] = 0.9
+        else:
+            # vetro scuro (androne) con riflesso tenue
+            refl = np.clip(0.15 + 0.35 * (V / h), 0, 1)
+            g = _c((26, 26, 28))[None, None, :] * (1 - refl[..., None]) + _c((110, 120, 130))[None, None, :] * refl[..., None] * 0.35
+            A.paint(reg, allm, col=g, h=0.1, r=0.1, m=0.0)
+            brass = _c((160, 128, 74))
+            fr = 0.07
+            frame = ((U < fr) | (U > w - fr) | (V < 0.06) | traverso) & below | traverso
+            # sbarre verticali ogni 0,13 m (Ø ~2,2 cm), traversi a 0,45 m, 1,55 m e sotto il traverso
+            bars = (np.abs(((U - fr) / 0.13) % 1.0 - 0.5) * 0.13 > 0.065 - 0.011) & below
+            rails = (np.abs(V - 0.45) < 0.03) | (np.abs(V - 1.55) < 0.035) | (np.abs(V - (zs - 0.12)) < 0.03)
+            mid = np.abs(U - cx) < 0.03
+            gate = (frame | bars | (rails & below) | (mid & below))
+            # lunetta: vetro scuro con telaio dorato a 3 raggi
+            lray = _raggiera(U, V, cx, zs, 0.0, max(w / 2, ry), 4, 0.03) & lun & (ell < 1.0)
+            d = np.sqrt(((U - cx) / (w / 2)) ** 2 + ((V - zs) / ry) ** 2)
+            lrim = lun & (np.abs(d - 0.95) < 0.04)
+            m = gate | lray | lrim
+            lumb = 0.94 + 0.06 * _noise(U.shape[0], U.shape[1], 6, 402) + 0.05 * np.sin(U * 60)
+            A.D[s][m] = (brass[None, None, :] * lumb[..., None])[m]
+            A.H[s][m] = 0.9
+            A.R[s][m] = 0.42
+            A.M[s][m] = 0.7
+            # serratura / maniglia
+            A.D[s][_rect(U, V, cx + 0.05, 1.0, cx + 0.12, 1.15)] = _c((120, 96, 52))
+    # D/ORM direttamente in JPG (come gli altri set dopo to_jpg), N in PNG
+    _save_jpg_rgb(np.clip(A.D, 0, 1), f"{TEXDIR}/T_Garibaldi_ArchiA_D.jpg")
+    tp.save(tp.normal_dx(A.H, 4.0), f"{TEXDIR}/T_Garibaldi_ArchiA_N.png")
+    AO = np.clip(1.0 - np.maximum(0, tp.blur(A.H, 6) - A.H) * 3.0, 0.4, 1.0)
+    _save_jpg_rgb(np.dstack([AO, np.clip(A.R, 0.02, 1), A.M]), f"{TEXDIR}/T_Garibaldi_ArchiA_ORM.jpg")
+
+
 def make_all():
     os.makedirs(TEXDIR, exist_ok=True)
     make_intonaco()
@@ -643,6 +786,8 @@ def make_all():
     make_asfalto()
     make_dettagli()
     make_ringhiere()
+    make_bugnato_liscio()
+    make_archi_a()
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -663,6 +808,12 @@ def build_materials():
     for name in ("Lastre", "Cubetti", "Asfalto", "Dettagli"):
         mats[f"M_Garibaldi_{name}"] = pk._pbr_material(
             f"M_Garibaldi_{name}", tex(f"T_Garibaldi_{name}_D"), f"{T}/T_Garibaldi_{name}_N.png", tex(f"T_Garibaldi_{name}_ORM"))
+    # v3: bugnato liscio crema del fronte A (N/ORM propri) e atlante degli archi 23/24
+    mats["M_Garibaldi_Bugnato_Crema"] = pk._pbr_material(
+        "M_Garibaldi_Bugnato_Crema", tex("T_Garibaldi_Bugnato_Crema_D"), f"{T}/T_Garibaldi_BugnatoLiscio_N.png",
+        tex("T_Garibaldi_BugnatoLiscio_ORM"))
+    mats["M_Garibaldi_ArchiA"] = pk._pbr_material(
+        "M_Garibaldi_ArchiA", tex("T_Garibaldi_ArchiA_D"), f"{T}/T_Garibaldi_ArchiA_N.png", tex("T_Garibaldi_ArchiA_ORM"))
     mats["M_Garibaldi_Ringhiere"] = pk._pbr_material(
         "M_Garibaldi_Ringhiere", tex(f"T_Garibaldi_Ringhiere_D"), f"{T}/T_Garibaldi_Ringhiere_N.png",
         tex(f"T_Garibaldi_Ringhiere_ORM"), alpha=True)

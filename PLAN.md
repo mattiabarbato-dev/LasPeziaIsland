@@ -1386,7 +1386,8 @@ illuminano vicino allo spawn con la scritta a terra "VAI VERSO PIAZZA GARIBALDI"
       (cima Z 3,22), 2,20 (X) × 2,45 (Y), guscio 0,30, **fessura lungo Y**, metà ruotate ±12,5° (X con perno a 0,65), cuore 0,75 × 1,2;
       gorgogliatore alla base, faretti a pavimento, faro caldo nel cuore. Correzioni: bordo 0,50 → 0,78 m, scultura ~4 → 3,22 m dal pavimento.
       Restano [S]: numero dei faretti, profondità della vasca, pannello scuro. **Getto in cima: spento** (decisione dell'utente 2026-11-25).
-- [ ] (utente) Foto dei lampioni; facoltative: fronti C, D, del Prione e fondali di D'Isengard/Spallanzani (altrimenti si stimano dalle
+- [x] (utente, 2026-11-25) **Lampioni: assenti in piazza** (non si modellano). Foto degli arredi del fronte A: `ref/foto/piazza_garibaldi/oggetti.png` [SV].
+- [ ] (utente) Facoltative: fronti C, D, del Prione e fondali di D'Isengard/Spallanzani (altrimenti si stimano dalle
       foto esistenti).
 - [x] (blender-artist, 2026-11-25) **Guscio v1** in `blender/piazza_garibaldi.blend` (script `blender/scripts/garibaldi_dati.py`,
       `_tex.py`, `_facciate.py`, `_suolo.py`, `_fondali.py`, `_export.py`), 93 FBX in `exports/piazza_garibaldi/` (31 asset × LOD0/1/2,
@@ -1399,11 +1400,45 @@ illuminano vicino allo spawn con la scritta a terra "VAI VERSO PIAZZA GARIBALDI"
       precedenti), fondale di Spallanzani spostato in (38,3; −5,0) per allinearlo alla via [S].
       2026-11-25 (orchestratore, conferma dell'utente): cancellati i 22 PNG D/ORM non compressi inutilizzati (~100 MB) da
       `blender/textures/garibaldi/` e dal .blend (0 utenti); restano JPG D/ORM e PNG N.
-- [ ] (blender-artist) Resto del kit della piazza (ordine dell'utente 2026-11-25: fontana e arredi, poi import unico in UEFN): fontana
+- [x] (blender-artist, 2026-11-25) **Fontana del Dialogo e arredi (v2)** in `blender/piazza_garibaldi.blend` (copia di sicurezza
+      `piazza_garibaldi_pre_fontana.blend`; script `garibaldi_fontana.py`, `_fontana_tex.py`, `_arredi.py`, `_v2_render.py`), FBX in
+      `exports/piazza_garibaldi/`, origine (0,0,0) = centro della fontana:
+      `SM_Garibaldi_Fontana` 15 565 / 7 593 / 2 958 tri (13,25 × 12,86 × 3,24 m; 21 UCX convessi: piattaforma, fondo vasca, 16 settori
+      muro+bordo calpestabili, basamento, 2 metà della scultura) e `SM_Garibaldi_Fontana_Acqua` 756 / 392 / 168 tri (mesh piatta, deroga in
+      `docs/decisioni.md`). Piattaforma Ø 12,85 h 0,16 con cordolo antracite, cubetti di marmo ad archi, 2 chiusini, 4 faretti [S n.], caditoia;
+      muro a 120 lastre; bordo a toro in 16 conci (seduta Z 0,94); faccia interna, anello beige, fondo Z 0,35 [S], 2 bocchette, pannello bruno;
+      basamento Ø 3,0 con velo; scultura cava a due metà **±6°** (non 12,5°: vedi decisioni) con cuore, Λ alla base, gorgogliatore; getto in cima spento.
+      14 arredi nuovi `SM_Garibaldi_*` (LOD0 56-1451 tri, LOD1 ~50 %, LOD2 ~15 %, UCX box): Panchina, Cestino, PaloSegnaletica, Targhe_A
+      (kit a muro: targhe PIAZZA GARIBALDI / QUARTIERE DEL PRIONE, lapide, civici 23/24), Bicicletta, Lanterna, Totem, Fittone, Scooter, Moto,
+      Monopattino, Rastrelliera, CassettaPostale, Intarsio. CSV di posa **`exports/piazza_garibaldi/garibaldi_arredi.csv`** (119 istanze,
+      metri e yaw locali + colonne UE già convertite, scala 0,7 per gli alberi) che riusa anche `SM_Molo_Ombrellone3x3`, `SM_Molo_TavoloNero`,
+      `SM_Molo_SediaNera`, `SM_Morin_Tavolino`, `SM_Morin_Sedia`, `SM_Morin_Fioriera/B/C`, `SM_Molo_CavallettoMenu`, `SM_Albero_LatifogliaA/B`.
+      Fronte A corretto (piano terra in bugnato crema, insegne spostate) e riesportato. Texture nuove (2048): Marmo, MarmoLastre, CubettiMarmo,
+      PietraScura, FontanaDettagli [WEB], Acqua, Bugnato_Crema [SV] (CREDITS). Render `docs/qa/blender_garibaldi_v2_*.png` (+ `_confronto`).
+      Aperti: arco del 24 senza cancello dorato e del 23 senza serranda (celle del guscio v1); niente distributori automatici (marchi);
+      auto in sosta in Via Spallanzani/Torino non posate; posizioni [S] di lanterne, fittoni, monopattini, alberi, intarsio, totem.
+- [x] (utente, 2026-11-25) Confermati: metà della scultura a **±6°** e **acqua della fontana come mesh piatta** (deroga) — `docs/decisioni.md`.
+- [x] (blender-artist, 2026-11-25) **Correzioni v3** dal confronto con le foto (copia di sicurezza `blender/piazza_garibaldi_pre_v3.blend`;
+      render `docs/qa/blender_garibaldi_v3_{fontana_9m,fronte_A,arrivo}[_confronto].png`). **Fontana:** il muro grigio-verde e la piattaforma
+      scura liscia erano un **bug di UV** (l'unione della scultura creava un secondo layer `Float2`, attivo al render, a zero su tutto il resto):
+      ora un solo `UVMap`; muro a lastre bianco-grigio con patina leggera al piede, cubetti chiari leggibili, cordolo grigio (non nero), bordo
+      bianco-grigio caldo satinato, **scultura con materiale proprio avorio-beige** `M_Garibaldi_MarmoScultura`. `SM_Garibaldi_Fontana`
+      15 565 / 7 593 / 2 958 tri (13,25 × 12,86 × 3,24 m, 21 UCX invariati, 6 materiali). Acqua invariata (non riesportata).
+      **Fronte A:** archi 2,0 m con cornice in marmo in rilievo, imposte, chiave e mensola fino al fascione, basamento grigio h 0,70, civico 23
+      lunetta in ferro battuto + serranda, civico 24 cancello dorato + vetro scuro (`M_Garibaldi_ArchiA`), bugnato liscio a corsi da 0,40 m
+      (`T_Garibaldi_BugnatoLiscio_N/ORM`): `SM_Garibaldi_Facciata_A_Piazza` 1765 / 1218 / 234 tri, `_A_Spallanzani` 1858 / 1323 / 232 tri.
+      **Palo segnaletica:** pannello unico 0,62 × 0,80 grigio-azzurro a 4 righe (icone + frecce, `M_Garibaldi_Segnaletica`, grafica inventata)
+      e disco blu info/QR: `SM_Garibaldi_PaloSegnaletica` 841 / 404 / 134 tri (0,85 × 0,10 × 3,43 m). `SM_Garibaldi_Targhe_A` riposizionate
+      sulle nuove cornici: 606 / 293 / 60 tri. CSV `garibaldi_arredi.csv` riscritto (cestino, palo e bici +0,4-0,55 m lungo il fronte).
+      **Per uefn-builder:** materiali nuovi da comporre (`M_Garibaldi_MarmoScultura`, `M_Garibaldi_ArchiA`, `M_Garibaldi_Segnaletica`,
+      N/ORM nuovi di `M_Garibaldi_Bugnato_Crema`); la fontana ha ora 6 slot materiale (prima 5).
+      Residui: pilastro fra 23 e 24 largo 1,27 m (in foto ~3 m) per non spostare gli assi delle finestre [S]; cubetti della piattaforma un po'
+      più grandi e contrastati che in W6; anello beige a filo d'acqua più chiaro che in W6; basamento grigio poco contrastato sotto il sole.
+- [x] ~~(blender-artist) Resto del kit della piazza (ordine dell'utente 2026-11-25: fontana e arredi, poi import unico in UEFN): fontana
       (piattaforma, vasca con bordo-sedile, scultura a due vele cava, **getto in cima spento**, acqua come mesh piatta solo se l'Acqua V2 non
       va in una vasca), arredi (dehors, ombrelloni, fioriere, tende, lanterne, totem, panchina, cestini, monopattini, moto, alberi del
       Viale); lampioni quando arrivano le foto. Texture anche dalle foto web W1-W10 [WEB] (senza filigrane, persone, targhe).
-      Coordinate dalla GeoJSON locale; **fontana e scultura dallo schizzo quotato di `ref/piazza_garibaldi.md` §5.8** (misure §5.3-5.7).
+      Coordinate dalla GeoJSON locale; **fontana e scultura dallo schizzo quotato di `ref/piazza_garibaldi.md` §5.8** (misure §5.3-5.7).~~ (fatto: voce sopra)
 - [ ] (uefn-builder) Scegliere il punto dell'isola (vincoli in scheda §13), importare e posare la piazza (solo traslazione, yaw 0),
       barriere invisibili davanti ai fondali, build disattivato o soffitto sopra i cornicioni, spawn d'arrivo, teletrasporti andata/ritorno,
       strisce magiche (materiale emissivo acceso da trigger) e scritte a terra "VAI VERSO PIAZZA GARIBALDI" / "TORNA ALLA PASSEGGIATA MORIN".
