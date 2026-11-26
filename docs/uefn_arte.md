@@ -3534,3 +3534,65 @@ cancellato; tre barriere del lato città **spostate/ridimensionate** (sotto, E).
 5. Ritorno: strisce azzurre e "TORNA ALLA PASSEGGIATA MORIN" all'imbocco del Prione portano davanti alle strisce d'andata guardando il mare,
    senza rimbalzare in piazza?
 6. Dalla passeggiata, dal ponte e dal Molo Italia la piazza non si vede mai in cielo.
+
+### J. Vie aperte: fondali v4, collina, alberi del Viale, fittoni (2026-11-26, ~05:30-06:00 ora locale, rifatto dopo il crash)
+Ripresa dopo il crash di UEFN in `VisualizeSkyLightIlluminance` (vedi PLAN): **nelle catture solo Lit/BaseColor/LightingOnly**. Stato alla
+riapertura verificato: 489 attori, 0 pacchetti sporchi, nessun temporaneo `_v4` né `MI_Garibaldi_Collina` recuperati, fondali ancora v1
+(tri 4878/2772/1604 ecc.). Salvataggio (`save_dirty_packages`) dopo ogni passo. Nessun attore cancellato.
+
+- **Fondali (metodo §12):** 18 temporanei `LaSpezia/_Temp/TMPG_Garibaldi_Fondale_<Via>_v4_LOD0/1/2` (`ImportFile`, materiali/texture off,
+  combine on); MI sugli slot dei temporanei per nome; sul `SM_Garibaldi_Fondale_<Via>` esistente: `static_materials` = unione degli slot
+  dei temporanei con le MI `MI_Garibaldi_<nome>`, `remove_lods`, `set_lod_from_static_mesh(dest, i, tmp_i, 0, True)` ×3, `agg_geom` del LOD0
+  temporaneo (2 convessi; i temporanei LOD1/2 hanno 1 convesso automatico, non usato), Simple As Complex, Nanite off, soglie 1/0,2/0,08.
+  Script: `sostituisci_fondale.py` (scratchpad della sessione; logica identica al §12 più il controllo sezione per sezione).
+
+| Fondale | Tri LOD0/1/2 | UCX | Slot | Bbox locale UE (uu) |
+|---|---|---|---|---|
+| Prione | 7458/3042/910 | 2 | 12 | X −9955..−32 · Y 5691..30810 · Z 0..5102 |
+| Fiume | 6926/2586/914 | 2 | 15 | X −5694..11843 · Y −33451..−3145 · Z −50..7585 |
+| Torino | 6010/1722/458 | 2 | 15 | X −11760..7359 · Y −35369..−4013 · Z −50..8003 |
+| Viale | 6192/1956/634 | 2 | 15 | X −35247..−4188 · Y −8704..11463 · Z −50..8076 |
+| D'Isengard | 2490/1324/172 | 2 | 14 | X 774..21227 · Y 123..20414 · Z −50..7157 |
+| Spallanzani | 3641/1507/257 | 2 | 12 | X 2770..17435 · Y −4463..11152 · Z −50..5408 |
+
+  Per tutti: **0 sezioni su slot sbagliati** (confronto LOD per LOD con le sezioni dei temporanei), **0 slot senza MI, 0 slot inutilizzati**.
+  `M_Garibaldi_Bugnato_Grigio` → `MI_Garibaldi_Bugnato_Grigio` (Fiume, Torino, Viale, Spallanzani); `M_Garibaldi_Collina` → nuova MI
+  (Fiume, Torino, Viale, Isengard, Spallanzani). Attori dei fondali non toccati (posa T, `LDMaxDrawDistance` 40000 confermata).
+- **`MI_Garibaldi_Collina`** (`Garibaldi/Materiali`): parent `M_Morin_Master_Fondale`, Albedo `T_Fondale_Colline_N_D`, Roughness 0,95,
+  **Tinta (0,85; 0,76; 0,78)**. Con Tinta 1 la collina in fondo a Torino/Viale era un verde piatto e saturo (prova A/B in Lit dalla stessa
+  camera): la tinta abbassa luminosità e verde, la collina diventa verde oliva. Per tornare indietro: Tinta (1; 1; 1).
+- **Alberi del CSV `garibaldi_vie_aperte.csv`** (31 righe, saltata `Albero_VialeV4_29`, doppione a 0,35 m dalla 28): due HISM nuovi in
+  `Garibaldi/Arredi`, duplicati di `Garibaldi_Arredi_Albero_LatifogliaA/B` + `clear_instances`, attore in T, **NoCollision**,
+  `LDMaxDrawDistance`/`InstanceEndCullDistance` 40000: `Garibaldi_Arredi_Albero_VieAperte_A` (16, `SM_Albero_LatifogliaA`) e `_B`
+  (15, `SM_Albero_LatifogliaB`); istanza = T + (`ue_x`, `ue_y`, `ue_z`), yaw `ue_yaw`, scala 0,7. (Un HISM ha una sola mesh: per questo due.)
+- **Filare nord di Viale Garibaldi:** 2 istanze in più negli HISM esistenti (collisione come gli altri, FortStaticMesh Query Only):
+  `_LatifogliaB` locale (−51; −7,16; 0,115) yaw UE −148, `_LatifogliaA` (−59; −7,65; 0,115) yaw UE −185 (alternanza A/B del filare). B 2 → 3, A 3 → 4.
+- **Fittoni** `Garibaldi_Arredi_Fittone_FondoVie` (HISM nuovo, duplicato di `Garibaldi_Arredi_Fittone`: FortStaticMesh, Query Only, 400 m),
+  **50 istanze** di `SM_Garibaldi_Fittone` a Z 0, yaw = barriera. Riga a 1,4 m dal centro della barriera di fondo verso la piazza (asse di
+  profondità del device, verso scelto verso l'origine della piazza); larghezza libera misurata con trace laterali a 1 m da terra sulla riga
+  (muri `Garibaldi_Fondale_<Via>`), fittoni centrati nella luce reale, n = round(L/1,5) − 1, passo L/(n+1):
+
+| Via | Luce misurata (attesa) | Fittoni | Passo |
+|---|---|---|---|
+| Fiume | 12,27 m (12,3) | 7 | 1,53 m |
+| Torino | 11,00 m (11,0) | 6 | 1,57 m |
+| Viale | 29,23 m (29,2) | 18 | 1,54 m |
+| Prione | 9,56 m (9,6) | 5 | 1,59 m |
+| D'Isengard | 7,17 m (7,2) | 4 | 1,43 m |
+| Spallanzani | 16,63 m (16,6) | 10 | 1,51 m |
+
+  **Prione:** tenuti. Nella cattura ravvicinata (15 m) i 5 fittoni neri leggono come i dissuasori di una zona pedonale e non coprono la via;
+  dall'imbocco (90 m) sono puntini. Fioriere non usate.
+- **Catture** (Lit, 1600 × 900, `r.Streaming.FullyLoadUsedTextures 1`, doppio render con 6-8 s di attesa, camera a 1,7 m):
+  `docs/qa/uefn_garibaldi_v4_arrivo.png` (dal teletrasporto d'arrivo: Prione, Torino e Viale aperti fino in fondo, collina oltre il palazzo),
+  `_prione.png` (luminarie, torre a 252 m, fila di case in fondo), `_viale.png` (dalla carreggiata: filari, fittoni, collina oliva),
+  `_fiume.png` (curva e case a gradoni), `_torino.png` (rettilineo e collina). Le vie si vedono fino in fondo; nessun vuoto visibile.
+- **Memoria (Memory Calculation, cook della sessione 26/11 ~05:50 locale):** 26.580.901 → **26.545.980 byte (8,44 %** di 314.572.800),
+  −34.921 byte. Sessione avviata solo per il cook e chiusa subito. Errori nel log solo di sistema (`LogHotfixManager`, `LogEOSSDK`).
+- **Validazione:** `ValidateAssets` su `LaSpezia/Garibaldi` (147 asset) + mappa: **148/148 validi, 0 avvisi**. Salvataggio finale: 0 pacchetti
+  sporchi. Attori 489 → **492** (+2 HISM alberi, +1 HISM fittoni).
+- **Temporanei:** +18 `_Temp/TMPG_Garibaldi_Fondale_*_v4_LOD*` (MI sugli slot, nessun referencer dopo la copia), eliminabili con conferma.
+- **Problemi aperti:** (1) i fittoni sono a Z 0: dove la riga attraversa i marciapiedi del fondale (+12 cm) affondano di 12 cm (base
+  nascosta, nessun effetto in gioco); (2) in fondo al Viale c'è un albero del CSV in asse alla carreggiata (filare `_20.._31`, OSM): se il
+  Viale reale non ha l'aiuola centrale in quel punto, da spostare nel CSV (blender-artist/geo-scout); (3) luce globale della piazza (scura,
+  sole basso caldo) invariata: diagnosi già fatta, nessuna modifica qui.

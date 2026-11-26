@@ -3,6 +3,8 @@
 ## Dati geografici
 - Dati cartografici © OpenStreetMap contributors, disponibili con licenza ODbL
   (https://www.openstreetmap.org/copyright).
+  Lato città davanti alle strisce d'andata (Pin, Parco Allende, Viale Diaz): estratto API OSM 0.6 del 26.11.2026 e cronologia del
+  poligono 205843492 (impronta 2013, import Regione Liguria), in `ref/osm/viale_lato_citta_pin.osm`; scheda `ref/viale_lato_citta_pin.md`.
 - Modello del terreno (fondale delle colline, dati in `ref/dem/`): Copernicus DEM GLO-30, licenza
   "Copernicus WorldDEM-30" (https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf),
   accesso da https://registry.opendata.aws/copernicus-dem/ il 19.11.2026. Nota obbligatoria per i dati modificati (mesh del fondale):
@@ -424,3 +426,9 @@ di un portale immobiliare) e W3 (filigrana Dreamstime). Nessuna persona, targa o
 
 ### Scritte a terra della Piazza Garibaldi (uefn-builder, 2026-11-26)
 - `blender/textures/garibaldi/T_Garibaldi_Scritta_Andata.png`, `T_Garibaldi_Scritta_Ritorno.png`: testo disegnato in UEFN con il font **Roboto** (Google, Apache License 2.0, incluso nel motore); nessuna foto.
+
+## Piazza Garibaldi v4: vie aperte (2026-11-26) — `blender/scripts/garibaldi_vie_aperte.py`
+Asse reale delle 6 vie, filo delle facciate, traverse e filari d'alberi del Viale da OpenStreetMap (© OpenStreetMap contributors, ODbL):
+estratto dall'API OSM il 2026-11-26 (bbox 9.8115,44.1050,9.8222,44.1122) in `ref/osm/piazza_garibaldi_vie.osm`, convertito in terna locale
+in `ref/piazza_garibaldi/vie_estese_locale.json`. Nessuna geometria Google. Nessuna texture nuova: riuso delle texture della piazza e di
+`T_Fondale_Colline_N_D` (fondale dell'isola, procedurale) per le colline in fondo alle vie (`M_Garibaldi_Collina`).

@@ -1454,11 +1454,63 @@ illuminano vicino allo spawn con la scritta a terra "VAI VERSO PIAZZA GARIBALDI"
 - [x] (utente, 2026-11-26) Prova in sessione: **il teletrasporto funziona bene**. La scritta/strisce non pulsano (bassa priorità, da
       rivedere più avanti). Osservazione: le vie della piazza **non devono finire a vicolo cieco** (nella realtà proseguono): si devono
       vedere le vie che continuano, con palazzi solo in lontananza.
-- [ ] (blender-artist + uefn-builder) **Vie aperte**: togliere le case trasversali che chiudono le 6 vie, prolungare le vie in prospettiva
+- [x] (blender-artist + uefn-builder) **Vie aperte**: togliere le case trasversali che chiudono le 6 vie, prolungare le vie in prospettiva
       (facciate a dettaglio decrescente fino a 150-300 m, palazzi lontani), barriera invisibile al limite giocabile.
-- [ ] (geo-scout → blender-artist → uefn-builder) **Lato città davanti alle strisce d'andata** (Viale Italia): ciò che si vede dalle strisce
+      **Provato e approvato dall'utente in sessione (2026-11-26).** Pulizia con conferma dell'utente: eliminati i 113 temporanei
+      `_Temp/TMPG_Garibaldi_*` e `TMPG_Font_Scritte` in UEFN (0 referencer verificati) e le 47 cartelle `exports/piazza_garibaldi/*.fbm`.
+      Aperto: un albero del CSV in fondo al Viale Garibaldi sembra in mezzo alla carreggiata (da verificare con OSM/foto).
+  - [x] (blender-artist, 2026-11-26) **Fondali v4** in `blender/piazza_garibaldi.blend` (copia `piazza_garibaldi_pre_v4.blend`), script
+        `blender/scripts/garibaldi_vie_aperte.py` (il v1 `garibaldi_fondali.py` resta per gli aiuti). Vie sul tracciato OSM reale (nuovo estratto
+        `ref/osm/piazza_garibaldi_vie.osm` → `ref/piazza_garibaldi/vie_estese_locale.json`): filo delle facciate da raggi contro le impronte ogni
+        3 m, rientri con muri di testata dove ci sono traverse/slarghi, dettaglio decrescente (generatore delle facciate: livello 1 vicino allo
+        sbocco, 2 fino al limite giocabile + 25 m, 3 oltre). Chiusure solo lontane: **Prione** curva reale + fila di case a 229 m e torre a 252 m,
+        luminarie fino a 150 m; **Fiume** curva a 143-185 m, case a gradoni 236 m, palazzo alto 250 m, collina 258 m; **Torino** rettilinea, case a
+        gradoni 258 m e collina 272 m (come la foto 4); **Viale** filari + case a gradoni 276 m + collina 284 m; **Spallanzani** muro con il portale
+        della Galleria Spallanzani e il colle a 99 m (reale); **D'Isengard** incrocio con Via Leonardi a 49-60 m (reale) con testate lungo la
+        traversa, palazzo di 4 piani oltre l'incrocio a 62 m e colle a 150 m. Tratto giocabile identico al v1 (facciate laterali, quote, UCX solo lì):
+        barriere e pavimenti invisibili di §49 restano dove sono. Triangoli LOD0/LOD1/LOD2: Prione 7458/3042/910 · Fiume 6926/2586/914 ·
+        Torino 6010/1722/458 · Viale 6192/1956/634 · D'Isengard 2490/1324/172 · Spallanzani 3641/1507/257 (deroga >5k in `docs/decisioni.md`).
+        18 FBX riesportati con gli stessi nomi in `exports/piazza_garibaldi/` (origine (0,0,0) locale, 2 UCX per fondale). Nuovo CSV
+        **`exports/piazza_garibaldi/garibaldi_vie_aperte.csv`**: 32 alberi del Viale oltre il limite giocabile (filari OSM, `SM_Albero_LatifogliaA/B`
+        scala 0,7, No Collision). Render `docs/qa/blender_garibaldi_v4_via_{prione,prione_interno,viale,fiume,torino,spallanzani,isengard,arrivo}.png`.
+  - [ ] (uefn-builder) Reimport dei 6 fondali sopra i vecchi (LOD1/2 dai `_LOD*.fbx`), **slot materiale cambiati**: nuovo `M_Garibaldi_Collina`
+        (MI da `M_Morin_Master_PBR` con `T_Fondale_Colline_N_D` già importata, o `MI_Fondale_Colline_N`), `M_Garibaldi_Bugnato_Grigio` anche nei
+        fondali; posa del CSV `garibaldi_vie_aperte.csv` + T; draw distance 400 m sui nuovi componenti; controllo che le barriere di fondo e i
+        pavimenti invisibili non abbiano fughe (le facciate laterali del tratto giocabile non sono cambiate).
+        **2026-11-26 (~05:00): tentativo interrotto da un crash di UEFN** (EXCEPTION_ACCESS_VIOLATION durante una cattura in modalità
+        `VisualizeSkyLightIlluminance`: non usarla più). Prima del crash, in editor e **non salvato**: 18 temporanei
+        `_Temp/TMPG_Garibaldi_Fondale_<Via>_v4_LOD0/1/2`, contenuto dei 6 `SM_Garibaldi_Fondale_*` sostituito (tri e bbox corretti, sezioni sugli
+        slot giusti, 2 UCX), nuova `MI_Garibaldi_Collina` (da `M_Morin_Master_Fondale`, `T_Fondale_Colline_N_D`, Tinta 1, Roughness 0,95).
+        Da rifare dopo la riapertura (nessun attore toccato). Diagnosi luce già fatta: BaseColor corretto (lastre grigie, fontana bianca), la
+        tinta sabbia e le ombre nere vengono dalla luce globale (sole basso arancio, cielo/indiretta debole nella cattura), non dai materiali.
+  - [x] (uefn-builder, 2026-11-26 ~05:30-06:00 locale) **Rifatto dopo il crash** — dettagli in `docs/uefn_arte.md` §49.J. Stato dopo la
+        riapertura pulito (489 attori, 0 pacchetti sporchi, nessun temporaneo v4 né MI recuperati). 6 fondali sostituiti col metodo §12
+        (18 temporanei `_Temp/TMPG_Garibaldi_Fondale_<Via>_v4_LOD0/1/2`), tri = attesi, 2 UCX, 0 sezioni su slot sbagliati, 0 slot senza MI,
+        salvato dopo ogni fondale. **`MI_Garibaldi_Collina`** (`M_Morin_Master_Fondale`, `T_Fondale_Colline_N_D`, Roughness 0,95, **Tinta
+        (0,85; 0,76; 0,78)**: con 1 il verde era piatto e saturo). **Alberi:** `Garibaldi_Arredi_Albero_VieAperte_A/_B` (16 + 15, senza collisione,
+        400 m; saltato il doppione `_29`) + 2 nel filare nord del Viale (x −51 B, −59 A) negli HISM con collisione. **Fittoni:**
+        `Garibaldi_Arredi_Fittone_FondoVie`, 50 (Fiume 7, Torino 6, Viale 18, Prione 5, Isengard 4, Spallanzani 10; passo 1,43-1,59 m), tenuti
+        anche sul Prione. Catture `docs/qa/uefn_garibaldi_v4_{arrivo,prione,viale,fiume,torino}.png`. Attori 489 → **492**. Memoria
+        26.580.901 → **26.545.980 byte (8,44 %)**. `ValidateAssets` 148/148, 0 avvisi. Salvato, 0 pacchetti sporchi.
+- [~] (geo-scout → blender-artist → uefn-builder) **Lato città davanti alle strisce d'andata** (Viale Italia): ciò che si vede dalle strisce
       del teletrasporto — padiglione del "Pin" nei Giardini pubblici, siepe rossa e recinzione, semafori, portali dell'attraversamento,
       spartitraffico — dalle foto `ref/foto/vista/pin*.png`, `giardini*.png`, `giostre*.png`, `attraversamento_pedonale_*`, `viale armando diaz.png`.
+  - [x] (geo-scout, 2026-11-26) Scheda **`ref/viale_lato_citta_pin.md`** + `ref/osm/viale_lato_citta_pin.osm` (API OSM 2026-11-26) e
+        `ref/osm/pin_205843492_history.xml`. Dalle strisce si guarda dentro l'imbocco di **Viale Diaz** (asse X ≈ 9,5, senso unico verso la
+        città, tunnel di platani) [V]; a destra il **Parco Salvador Allende** recintato (X 17,6-168,6, Y 147,4-191,9 [V]) con il **Pin**:
+        il poligono OSM attuale (71 × 41 m) è un ritocco del 2025, si usa l'impronta 2013 **X 24,85-50,16, Y 150,1-162,9** (+ corpo
+        posteriore) [V]; un piano, gronda ~5,0 m, tetto a padiglione grigio (colmo ~6,7), intonaco salmone, vetrate a due ordini con
+        telai bianchi [F/S]; annesso basso a tetto piano X ~50-58 [S]. Fronte città: aiuola con siepe bassa e magnolie, ciclabile 2,5 m
+        (Y 140,15-142,65 [V]), marciapiede, recinzione a barre con ogive + fotinia rossa a Y 147,4. Semafori [V] con palo a sbraccio e
+        lanterna pedonale [F]. **Portali e isola in cubetti rossi sono all'attraversamento zebrato di X 300,7**, non qui (domanda D2).
+        Nel progetto: `Fondale_EdificioVetrate_00` sbagliato (posizione, altezza, tetto, materiali), 4 platani mal posti (uno in mezzo
+        a Diaz), prato vuoto, mancano Diaz, recinzione, siepi, magnolie, lampioni, pini dietro il Pin. Proposta asset e posa nella scheda §6;
+        nomi-parodia "LA PUNTINA" e "TERRAZZA OLIVONA".
+  - [ ] (utente) Domande D1-D7 della scheda §7 (foto frontale del Pin con persona, portali a X 300, sosta lato città e su Diaz, tetto, telai).
+  - [ ] (blender-artist) Kit P1 della scheda §6.1: `SM_Viale_Padiglione` (≤ 5k) + annesso, recinzione a ogive, fotinia, siepe bassa,
+        magnolia, fascia lato città, imbocco di Diaz, semaforo a sbraccio; CSV `exports/viale/viale_lato_citta_v1.csv`. Poi P2.
+  - [ ] (uefn-builder) Posa (scheda §6.2): nascondere `Fondale_EdificioVetrate_00`, togliere i platani `_03`, `_05`, `_06`, `_07`,
+        varco d'andata intatto, controllo dallo spawn e dalle strisce, Memory Calculation.
 - [ ] (verse-dev, facoltativo, bassa priorità) strisce magiche che pulsano davvero / si accendono all'avvicinarsi (oggi non pulsano in gioco).
 
 ---
