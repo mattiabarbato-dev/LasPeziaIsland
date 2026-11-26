@@ -432,3 +432,22 @@ Asse reale delle 6 vie, filo delle facciate, traverse e filari d'alberi del Vial
 estratto dall'API OSM il 2026-11-26 (bbox 9.8115,44.1050,9.8222,44.1122) in `ref/osm/piazza_garibaldi_vie.osm`, convertito in terna locale
 in `ref/piazza_garibaldi/vie_estese_locale.json`. Nessuna geometria Google. Nessuna texture nuova: riuso delle texture della piazza e di
 `T_Fondale_Colline_N_D` (fondale dell'isola, procedurale) per le colline in fondo alle vie (`M_Garibaldi_Collina`).
+
+## Lato città davanti alle strisce d'andata: Pin, Parco Allende, imbocco di Viale Diaz (2026-11-26) — `blender/scripts/viale_lato_citta.py`
+Geometrie da OpenStreetMap (© OpenStreetMap contributors, ODbL): impronta 2013 del padiglione (cronologia del poligono 205843492),
+recinzione del Parco Salvador Allende (way 913139320), ciclabile (ways 84393784/1209479964), asse di Viale Diaz, telecamera del varco
+(`ref/osm/viale_lato_citta_pin.osm`). Nessuna geometria Google. Texture in `blender/textures/viale_lato_citta/`:
+- **[SV]** `T_Viale_Pin_Intonaco_D/N/ORM` (1024, tile 2 m): dettaglio fine dal muro pieno del Pin in `ref/foto/vista/pin2.png` px (718,100)-(785,230)
+  (sintesi a toppe), tinta portata a #D9A88E. Nessuna persona, targa o scritta.
+- **[SV]** `T_Viale_Fotinia_D/N/ORM` (1024): foglie disegnate proceduralmente; colori campionati dalla siepe rossa di `pin.png` px (585,440)-(1470,498)
+  (35 %, il resto palette rossa fissa) e verde scuro.
+- **[SV]** `T_Viale_SiepeVerde_D/N/ORM` (1024): foglie procedurali; colori dalla siepe bassa di `pin3.png` px (650,528)-(1260,600) (50 %).
+- **[SV]** `T_Viale_Magnolia_Chioma_D/N/ORM` (2048, masked): foglie ellittiche procedurali; colori dalla chioma delle magnolie di `pin4.png`
+  px (1050,100)-(1560,560) senza cielo (35 %, il resto verdi fissi). `T_Viale_Magnolia_Corteccia` (512) procedurale.
+- `T_Viale_Pin_Tetto_D/N/ORM` (1024) e `T_Viale_Recinzione_D/N/ORM` (1024, masked): procedurali, nessuna foto (forma da `pin.png`/`pin2.png`).
+- `T_Viale_LatoCitta_Atlas_D/N/ORM` (2048): vetrate a telai bianchi, porte, vetrine, lanterne semaforiche, centralina, condizionatore,
+  cartelli stradali generici, pannello del parco, cassonetto-insegna e targa: **tutto disegnato** (Canvas + font Windows Arial/Georgia),
+  nessun pixel di foto. Testi **inventati**: "PARCO SALVADOR ALLENDE" (nome pubblico) con regolamento generico; nomi-parodia
+  **"TERRAZZA OLIVONA"** (cassonetto sul tetto dell'annesso) e **"LA PUNTINA"** (targa tonda con puntina stilizzata) al posto delle
+  insegne reali del locale; "ZONA TRAFFICO LIMITATO", "VARCO ATTIVO", "ECCETTO BICI" testi generici, nessun logo.
+- Riuso senza modifiche: `T_Molo_Asfalto`, `T_Molo_Masselli` ([SV], vedi sopra), `T_Pav_Terra`, `T_Pav_Fascia`.

@@ -1506,11 +1506,89 @@ illuminano vicino allo spawn con la scritta a terra "VAI VERSO PIAZZA GARIBALDI"
         Nel progetto: `Fondale_EdificioVetrate_00` sbagliato (posizione, altezza, tetto, materiali), 4 platani mal posti (uno in mezzo
         a Diaz), prato vuoto, mancano Diaz, recinzione, siepi, magnolie, lampioni, pini dietro il Pin. Proposta asset e posa nella scheda §6;
         nomi-parodia "LA PUNTINA" e "TERRAZZA OLIVONA".
-  - [ ] (utente) Domande D1-D7 della scheda §7 (foto frontale del Pin con persona, portali a X 300, sosta lato città e su Diaz, tetto, telai).
-  - [ ] (blender-artist) Kit P1 della scheda §6.1: `SM_Viale_Padiglione` (≤ 5k) + annesso, recinzione a ogive, fotinia, siepe bassa,
-        magnolia, fascia lato città, imbocco di Diaz, semaforo a sbraccio; CSV `exports/viale/viale_lato_citta_v1.csv`. Poi P2.
-  - [ ] (uefn-builder) Posa (scheda §6.2): nascondere `Fondale_EdificioVetrate_00`, togliere i platani `_03`, `_05`, `_06`, `_07`,
-        varco d'andata intatto, controllo dallo spawn e dalle strisce, Memory Calculation.
+  - [x] (utente, 2026-11-26) Domande D1-D7: "stima tutto dalle foto" → stime [S] in `docs/decisioni.md` (gronda 5,0; muro "a vela" sul
+        fianco Diaz verso il viale; tetto in lamiera grigia; telai bianchi; sosta solo su Diaz; cerchio = vernice). **D2 resta aperta** (sotto).
+  - [x] (blender-artist, 2026-11-26) Kit P1 + parte di P2 in **`blender/viale_lato_citta.blend`** (script `blender/scripts/viale_lato_citta.py`,
+        contesto collegato da `arte_incrocio.blend`/`arte_molo.blend`): 16 asset `SM_Viale_*` in `exports/viale_lato_citta/` (LOD1/LOD2 per i 14
+        ripetuti, Diaz e dehors pezzi unici), texture 2048/1024 in `blender/textures/viale_lato_citta/` ([SV] in CREDITS), CSV di posa
+        **`exports/viale_lato_citta/viale_lato_citta.csv`** (233 istanze, progetto + UE). Padiglione "LA PUNTINA" 565 tri, annesso "TERRAZZA
+        OLIVONA" 78, magnolia 5 219, recinzione a ogive 8, siepi 142, fascia 34, Diaz 215, semaforo a sbraccio 200. Render
+        `docs/qa/blender_pin_v1_{spawn,strisce,pin,incrocio}.png` + `_pin_confronto`, `_incrocio_confronto`.
+  - [x] (uefn-builder, 2026-11-26 ~06:35-07:15 locale) **Posa del CSV in UEFN** — dettagli in `docs/uefn_arte.md` §50.
+        16 asset in `LaSpezia/Arte/VialeLatoCitta` (metodo §12, 28 temporanei `_Temp/TMPV_*`; tri LOD0 = Blender, kit 6 919 tri), 24 texture
+        (LODBias 0), 8 MI nuove (Recinzione e Magnolia_Chioma su `M_Morin_Master_PBR_Masked`) + riuso `MI_Molo_Asfalto/Masselli`, `MI_Pav_Terra/Fascia`.
+        **233/233 istanze** (20 attori singoli + 14 HISM, Outliner `Arte/VialeLatoCitta`), tutto **No Collision**. Nascosto
+        `Fondale_EdificioVetrate_00` (= `Arte_Incrocio_EdificioVetrate`); `Semaforo_01` è l'istanza 1 dell'HISM `Arte_Incrocio_Semafori`:
+        **spostata a Z −100000** (non rimossa; originale (1700; −13910; 15) yaw −180). Tolti i platani `_03`, `_05`, `_07` (PlataniB) e `_06`
+        (PlataniA), trasformazioni nel §50.A. `Viale_DiazFondo_*` posati (nessun isolato del blockout a Y 306). Lampione d'angolo =
+        `SM_Morin_LampionePastorale_v2`. Varco d'andata intatto (verificato). Catture `docs/qa/uefn_pin_v1_{spawn,strisce,pin,pin_basecolor}.png`:
+        coincidono con Blender; Pin scuro in Lit per la luce globale (BaseColor corretto). `ValidateAssets` 49/49, 0 avvisi. Attori 492 → **526**.
+        **Memory Calculation 27.050.665 byte (8,60 %)**, +504.685. Durante `StartSession` UEFN è andato in **crash per RAM/file di paging
+        esauriti** dopo il cook (nulla perso: tutto salvato prima; stato ricontrollato dopo il riavvio). **Da ora gli agenti non avviano mai sessioni di gioco/test.**
+  - [ ] (blender-artist, P2/P3 rimasti) cancello carraio e cancelletto, teli a foglie (X 64-80), lampioni del viale (palo dritto 9 m e
+        ricurvi), cartello "pericolo semaforo", area giochi (torrette, altalene), pergole; scooter sotto i platani di Diaz.
+  - [ ] (D2, utente) Portali a bandiera, isola in cubetti rossi zebrata e "passaggio obbligatorio a destra" all'attraversamento di **X 300,7**
+        (Blocco 2): da modellare come kit in un task a parte se l'utente conferma.
+- [x] (uefn-builder, 2026-11-26 ~08:45-09:05 locale) **Video luce attuale vs schiarita** — dettagli in `docs/uefn_arte.md` §51. 4 percorsi
+      (a giro fontana, b arrivo → fontana, c spawn → strisce, d panoramica strisce → Pin/Viale), 90 fotogrammi 1280 × 720 a 15 fps, in
+      `docs/video/luce/` (ignorata da git): `luce_attuale_*`, `luce_schiarita_*`, `luce_confronto_*`. Schiarita = solo per i video: luce cielo
+      2,5 (da 1,0) e colore (1,0; 0,88; 0,76); poi **ripristinati i valori originali** (62 opzioni rilette identiche), salvato solo il device con
+      i valori originali, 0 pacchetti sporchi. **Scoperta:** le SceneCapture senza `always_persist_rendering_state` non calcolano Lumen: il "Pin
+      e chiome neri" dei §49.J/§50 era in gran parte un artefatto della cattura; con Lumen la luce attuale è già leggibile.
+  - [x] (utente) Guardati i video: **luce schiarita approvata** (2026-11-26).
+- [x] (uefn-builder, 2026-11-26 ~09:15-09:30 locale, autorizzato dall'utente) **Luce schiarita definitiva, pulizia, cartello di precedenza** —
+      dettagli in `docs/uefn_arte.md` §51.F e §50.I-J.
+      Luce: `Luce_OraDelGiorno` luce cielo **2,5** e colore **(1,0; 0,88; 0,76)**, unico cambiamento (rilette le 62 opzioni), salvato; catture Lit
+      con Lumen `docs/qa/uefn_luce_schiarita_{pin,piazza}.png` = fotogrammi dei video `luce_schiarita_d` (f 63) e `_b` (f 90).
+      Pulizia: **cancellati i 28 `_Temp/TMPV_SM_Viale_*`** (0 referencer); **rimossa l'istanza `Semaforo_01`** (era a Z −100000) dall'HISM
+      `Arte_Incrocio_Semafori` (ora 3 istanze). Cartello: triangolo con le facce a **avvolgimento invertito** nella mesh (faccia rossa rivolta
+      verso la città, retro grigio verso la passeggiata; in Blender non si vedeva perché il backface culling è spento) → override
+      `MI_Incrocio_Props_DueFacce` (two-sided) sull'HISM `Arte_Incrocio_CartelliPrecedenza`; catture `docs/qa/uefn_cartello_precedenza_{prima,dopo}.png`.
+      Validazione 5/5 + 3 attori VALID, attori 526, 0 pacchetti sporchi. Nessuna sessione di gioco.
+  - [x] (blender-artist, 2026-11-26) Avvolgimento corretto in `build_cartello_precedenza` (ordine invertito solo nelle facce `tri`/`back`,
+        bordi invariati): fronte verso −X locale (lato opposto al palo), retro verso +X. Controllati con le normali tutti i cartelli
+        (raycast sugli FBX esportati + render con Backface Culling `docs/qa/blender_fix_cartelli.png`): girati anche il **disco di
+        `SM_Morin_CartelloDivieto`** (`_panel_disc` in `morin_parcheggio.py`: il controllo `f.normal.x` leggeva una normale nulla, ora
+        `normal_update()`) e i **bordi** del disco del divieto e di `SM_Morin_CartelloObbligoDestra` (rivolti verso l'interno). Corretti
+        e riesportati: `exports/incrocio/SM_Morin_CartelloPrecedenza{,_LOD1,_LOD2}.fbx` (56/50/14 tri),
+        `exports/incrocio/SM_Morin_CartelloObbligoDestra{,_LOD1,_LOD2}.fbx` (100/70/28), `exports/parcheggio/SM_Morin_CartelloDivieto{,_LOD1,_LOD2}.fbx`
+        (154/94/48). Già corretti: `SM_Morin_CartelloP`, cartelli e pannelli di `viale_lato_citta`, `SM_Morin_PaloCartelli`, insegne del molo,
+        `SM_Garibaldi_PaloSegnaletica`. Backup `blender/arte_incrocio_pre_fix_facce.blend`, `blender/arte_parcheggio_pre_fix_facce.blend`.
+  - [x] (uefn-builder, 2026-11-26, `docs/uefn_arte.md` §53) Reimportati `SM_Morin_CartelloPrecedenza` 56/50/14, `SM_Morin_CartelloObbligoDestra`
+        100/70/28, `SM_Morin_CartelloDivieto` 154/94/48 sugli asset esistenti; **override `MI_Incrocio_Props_DueFacce` tolto** (slot 0 torna
+        `MI_Incrocio_Props`; l'MI è stata poi cancellata con conferma, §53.G). Catture `docs/qa/uefn_fix_cartello_{fronte,retro}.png`,
+        `uefn_fix_cartelli_altri.png`: fronti corretti, retro grigi.
+- [x] (uefn-builder, 2026-11-26) **Schermo verde sui Giardini pubblici a SO di Viale Diaz** — dettagli in `docs/uefn_arte.md` §52.
+      Nascoste le 4 auto "a pettine" a X −3,2 m (attore `Arte_Viale_DiazAuto_19` hidden; `Arte_VialeLC_Auto_B_v2_Argento` i4 e
+      `Arte_VialeLC_Auto_C_v2_BluScuro` i0/i1 a Z −100000, originali nel §52.B). Nuova cartella `Arte/GiardiniPubblici`, 5 HISM No Collision,
+      125 istanze: siepe verde a Y 145,4 da X −110 a 0,2 + risvolto a X 0,2 fino a Y ~200 (h 1,9-2,2 m) con fascia di arbusti alta dietro
+      (h 2,6-3,7 m), 28 magnolie, 6 + 3 latifoglie, 2 pini. Catture `docs/qa/uefn_giardini_{prima,dopo}_{strisce,sinistra,spawn}.png`: a sinistra
+      solo verde. Attori 526 → 531, validazione ok, 0 pacchetti sporchi.
+  - [x] (blender-artist, 2026-11-26) Tolta da `SM_Viale_Diaz_Imbocco` la piazzola in ghiaietto X −9…0,6, Y 145-172 con i suoi tre bordi
+        (`build_diaz`; resto identico, stesso pivot e UCX; sparisce lo slot materiale `M_Pav_Terra`): 215 → **207 tri**,
+        `exports/viale_lato_citta/SM_Viale_Diaz_Imbocco.fbx` (80,0 × 164,25 × 0,35 m). Tolte dal CSV (e dal generatore) le 4 righe
+        `Viale_DiazAuto_17-20` a X −3,2. Backup `blender/viale_lato_citta_pre_diaz_giardini.blend`.
+  - [x] (uefn-builder, 2026-11-26, §53) Reimportato `SM_Viale_Diaz_Imbocco` (207 tri, 4 slot: `MI_Molo_Asfalto`, `MI_Molo_Masselli`,
+        `MI_Pav_Fascia`, `MI_Viale_LatoCitta_Atlas`; slot `M_Pav_Terra` rimosso, nessuno slot vuoto). Cattura `docs/qa/uefn_fix_diaz.png`.
+  - [x] (utente) Conferma per rimuovere le 4 auto nascoste (§52.B). Fatto il 2026-11-26 con conferma dell'utente (`docs/uefn_arte.md` §53.G):
+        cancellato l'attore `Arte_Viale_DiazAuto_19`, rimosse l'istanza a (−320; −15300; −100000) di `Arte_VialeLC_Auto_B_v2_Argento`
+        (ora 4 istanze) e le due di `Arte_VialeLC_Auto_C_v2_BluScuro` (HISM ora vuoto, attore lasciato). Attori 531 → 530.
+- [x] (blender-artist, 2026-11-26) **Totem "ESTATE IN PIAZZA" senza sfarfallio** (`garibaldi_arredi.py`): strati a 6 mm (box 0,150 → blu
+      0,156 → giallo 0,162 → testo 0,168; prima blu e giallo complanari a 0,151 e testo a ~1,5 mm). Trovato anche che il **pannello blu era
+      rivolto verso l'interno** (il ricalcolo delle normali girava i quad isolati): `_fix_normals` ora rimette l'orientamento costruito alle
+      isole piane. LOD1 del totem non più decimato (la decimazione rompeva scritte e cappello): 880 / 716 / 44 tri. Stesso schema (≤ 3 mm)
+      corretto anche in `SM_Garibaldi_PaloSegnaletica` (grafica e scritte 2 → 6 mm, disco info 1,5 → 6 mm), `SM_Garibaldi_Targhe_A`
+      (righe della lapide 2 → 6 mm, testo 4 → 6 mm), `SM_Garibaldi_Intarsio` (3 mm sul suolo e 1-1,5 mm fra gli strati → 6/12/18 mm),
+      `SM_Garibaldi_Bicicletta` (borsa 2,5 mm sopra il portapacchi → sotto), mozzi di `Scooter`/`Moto`/`Monopattino` (3 → 8 mm; parafango
+      dello scooter allargato a 0,15). Riesportati LOD0-2 in `exports/piazza_garibaldi/`; render `docs/qa/blender_fix_totem.png`.
+      Backup `blender/piazza_garibaldi_pre_fix_facce.blend`.
+  - [x] (uefn-builder, 2026-11-26, §53) Reimportati gli 8 arredi Garibaldi sugli asset esistenti (tri = Blender, sezioni sugli slot giusti);
+        totem nitido in `docs/qa/uefn_fix_totem_{vicino,lontano}.png`.
+  - [x] (utente) Conferma per cancellare i 34 temporanei `_Temp/TMPFIX53_*` e `MI_Incrocio_Props_DueFacce`. Fatto il 2026-11-26 con
+        conferma dell'utente (0 referencer, `docs/uefn_arte.md` §53.G).
+- [x] (uefn-builder, 2026-11-26, autorizzato dall'utente) **Chat vocale di prossimità**: `IslandSettings0` → "Attenua voce"
+      (`bIsProximityChatEnabled`) **ABILITATO**, volume pieno **5 m**, smorzamento aggiuntivo **25 m** (35 → 25; passi da 5 m: silenzio a 30 m
+      invece di 28). §52.E. Da provare in gioco dall'utente.
 - [ ] (verse-dev, facoltativo, bassa priorità) strisce magiche che pulsano davvero / si accendono all'avvicinarsi (oggi non pulsano in gioco).
 
 ---

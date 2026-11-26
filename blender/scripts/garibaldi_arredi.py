@@ -103,9 +103,35 @@ def text(B, s, origin, right, up, w, h, sw, lod):
 
 
 def _fix_normals(o):
+    """Ricalcola le normali di tutte le isole, poi rimette l'orientamento costruito (want=...) alle isole PIANE (pannelli,
+    grafiche, lettere del testo): fix 2026-11-26, il ricalcolo su un quad isolato puo' girarlo a caso (es. pannello blu
+    del totem rivolto verso l'interno)."""
     bm = bmesh.new()
     bm.from_mesh(o.data)
+    bm.normal_update()
+    seen = set()
+    planar = []
+    for f0 in bm.faces:
+        if f0 in seen:
+            continue
+        isl, stack = [], [f0]
+        seen.add(f0)
+        while stack:
+            f = stack.pop()
+            isl.append(f)
+            for e in f.edges:
+                for g in e.link_faces:
+                    if g not in seen:
+                        seen.add(g)
+                        stack.append(g)
+        n0 = isl[0].normal.copy()
+        if all(f.normal.dot(n0) > 0.999 for f in isl):
+            planar.extend((f, f.normal.copy()) for f in isl)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    bm.normal_update()
+    for f, n in planar:
+        if f.normal.dot(n) < 0:
+            f.normal_flip()
     bm.to_mesh(o.data)
     bm.free()
 
@@ -258,7 +284,7 @@ def a_palo_segnaletica(B, lod):
     z0, z1 = 2.55, 2.55 + SEG_PH
     th = 0.03
     box(B, ((x0 + x1) / 2, 0.0, (z0 + z1) / 2), (SEG_PW, th, SEG_PH), "lamiera")
-    yf = -th / 2 - 0.002
+    yf = -th / 2 - 0.006          # fix 2026-11-26: 6 mm dalla faccia del box (prima 2 mm, z-fighting)
     B.face([(x0, yf, z0), (x1, yf, z0), (x1, yf, z1), (x0, yf, z1)],
            [_seg_uv(0, 0), _seg_uv(SEG_PW, 0), _seg_uv(SEG_PW, SEG_PH), _seg_uv(0, SEG_PH)], "M_Garibaldi_Segnaletica", want=(0, -1, 0))
     # staffe al palo
@@ -272,14 +298,14 @@ def a_palo_segnaletica(B, lod):
             tx0, tx1 = 0.13 + nic * 0.075 + 0.01, SEG_PW - 0.02
         else:
             tx0, tx1 = 0.02, SEG_PW - 0.13 - nic * 0.075 - 0.01
-        text(B, name, (x0 + (tx0 + tx1) / 2, yf - 0.002, z0 + vc), (1, 0, 0), (0, 0, 1), tx1 - tx0, 0.05, "lett_blu", lod)
+        text(B, name, (x0 + (tx0 + tx1) / 2, yf - 0.006, z0 + vc), (1, 0, 0), (0, 0, 1), tx1 - tx0, 0.05, "lett_blu", lod)
     # cartello tondo blu Ø 0,36 a 2,05 m, sul fronte del palo (info/QR, grafica inventata)
     nd = {0: 24, 1: 16, 2: 12}[lod]
     cyl(B, (0, -0.04, 2.05), (0, -0.055, 2.05), 0.18, "insegna_blu", n=nd)
     du0, dv0, du1, dv1 = [c * 0.80 for c in SEG_DISC]
     dcx, dcy = (du0 + du1) / 2, (dv0 + dv1) / 2
     dr = (du1 - du0) / 2
-    yd = -0.0565
+    yd = -0.061                   # fix 2026-11-26: 6 mm davanti al disco (prima 1,5 mm)
     for k in range(nd):
         a0, a1 = 2 * math.pi * k / nd, 2 * math.pi * (k + 1) / nd
         pts = [(0, yd, 2.05), (0.178 * math.cos(a0), yd, 2.05 + 0.178 * math.sin(a0)), (0.178 * math.cos(a1), yd, 2.05 + 0.178 * math.sin(a1))]
@@ -295,7 +321,7 @@ def a_targhe(B, lod):
     def plaque(cx, cz, w, h, s, th=0.03):
         box(B, (cx, -th / 2, cz), (w, th, h), "marmo")
         if s:
-            text(B, s, (cx, -th - 0.004, cz), (1, 0, 0), (0, 0, 1), w * 0.86, h * 0.72, "lett_nera", lod)
+            text(B, s, (cx, -th - 0.006, cz), (1, 0, 0), (0, 0, 1), w * 0.86, h * 0.72, "lett_nera", lod)
     # v3: posizioni rifatte sugli archi con cornice (23: s 0,8-2,8; 24: s 4,4-6,4 rispetto al lato; origine a s 3,3)
     plaque(0.35, 3.90, 0.80, 0.40, "PIAZZA\nGARIBALDI")
     plaque(3.95, 4.15, 0.74, 0.34, "QUARTIERE\nDEL PRIONE")
@@ -304,7 +330,7 @@ def a_targhe(B, lod):
     if lod < 2:
         for k in range(6):
             w = 0.52 if k not in (0, 5) else 0.30
-            box(B, (3.95, -0.041, 3.56 - k * 0.062), (w, 0.002, 0.018), "ombra")
+            box(B, (3.95, -0.041, 3.56 - k * 0.062), (w, 0.010, 0.018), "ombra")   # fix 2026-11-26: fronte a 6 mm (prima 2)
     plaque(-0.17, 2.35, 0.15, 0.11, "23", th=0.015)   # sotto il pannello della segnaletica
     plaque(3.45, 2.75, 0.15, 0.11, "24", th=0.015)
     return [(-0.25, 4.35, -0.05, 0.0, 2.28, 4.35)]
@@ -338,7 +364,7 @@ def a_bicicletta(B, lod):
     cyl(B, st, st + Vector((0, 0, 0.07)), 0.012, "lamiera", n=6)
     # portapacchi e borsa
     box(B, (-0.52, 0, 0.72), (0.40, 0.14, 0.015), "ferro")
-    box(B, (-0.52, 0.12, 0.60), (0.34, 0.12, 0.26), "insegna_nera")
+    box(B, (-0.52, 0.12, 0.59), (0.34, 0.12, 0.24), "insegna_nera")   # fix 2026-11-26: sotto il portapacchi (prima 2,5 mm sopra)
     box(B, (-0.45, 0, 0.35), (0.04, 0.10, 0.20), "ferro") if lod < 2 else None
     # parafanghi
     if lod < 2:
@@ -377,18 +403,20 @@ def a_totem(B, lod):
     box(B, (0, 0, 0.04), (1.05, 0.40, 0.08), "lamiera")
     box(B, (0, 0, 1.15), (1.0, 0.30, 2.14), "insegna_nera")
     box(B, (0, 0, 2.25), (1.04, 0.34, 0.08), "lamiera")
-    for yy, want, r in ((-0.151, (0, -1, 0), (1, 0, 0)), (0.151, (0, 1, 0), (-1, 0, 0))):
-        def pane(z0, z1, sw, inset=0.05):
+    # fix 2026-11-26 (z-fighting in UEFN): strati a 6 mm l'uno dall'altro sopra la faccia del box (0,15): blu 0,156,
+    # giallo 0,162, testo 0,168 (prima blu e giallo complanari a 0,151 e testo a ~0,1525)
+    for sg, want, r in ((-1, (0, -1, 0), (1, 0, 0)), (1, (0, 1, 0), (-1, 0, 0))):
+        def pane(z0, z1, sw, inset=0.05, yy=sg * 0.156):
             x0, x1 = -0.5 + inset, 0.5 - inset
             if r[0] < 0:
                 x0, x1 = x1, x0
             quad(B, [(x0, yy, z0), (x1, yy, z0), (x1, yy, z1), (x0, yy, z1)], sw, want)
         pane(0.25, 2.10, "insegna_blu")
-        pane(0.30, 0.75, "insegna_gialla", 0.09)
-        y2 = yy * 1.01
+        pane(0.30, 0.75, "insegna_gialla", 0.09, yy=sg * 0.162)
+        y2 = sg * 0.168
         text(B, "LA SPEZIA", (0, y2, 1.85), r, (0, 0, 1), 0.78, 0.16, "lett_bianca", lod)
         text(B, "ESTATE\nIN PIAZZA", (0, y2, 1.38), r, (0, 0, 1), 0.78, 0.48, "lett_bianca", lod)
-        text(B, "CONCERTI\nAL TRAMONTO", (0, y2 * 1.005, 0.53), r, (0, 0, 1), 0.70, 0.30, "lett_blu", lod)
+        text(B, "CONCERTI\nAL TRAMONTO", (0, y2, 0.53), r, (0, 0, 1), 0.70, 0.30, "lett_blu", lod)
     return [(-0.53, 0.53, -0.2, 0.2, 0.0, 2.29)]
 
 
@@ -406,7 +434,7 @@ def _veicolo_ruote(B, xs, R, w, lod):
     n = {0: 14, 1: 10, 2: 8}[lod]
     for x in xs:
         cyl(B, (x, -w / 2, R), (x, w / 2, R), R, "insegna_nera", n=n)
-        cyl(B, (x, -w / 2 - 0.003, R), (x, w / 2 + 0.003, R), R * 0.55, "lamiera", n=n)
+        cyl(B, (x, -w / 2 - 0.008, R), (x, w / 2 + 0.008, R), R * 0.55, "lamiera", n=n)   # fix 2026-11-26: 8 mm (prima 3)
 
 
 def a_scooter(B, lod, col="insegna_bianca"):
@@ -419,7 +447,7 @@ def a_scooter(B, lod, col="insegna_bianca"):
     cyl(B, (0.52, 0, 0.45), (0.62, 0, 1.08), 0.03, "lamiera", n=6)                                       # piantone
     cyl(B, (0.60, -0.36, 1.10), (0.60, 0.36, 1.10), 0.014, "ferro", n=6)                                  # manubrio
     box(B, (0.62, 0, 1.08), (0.14, 0.22, 0.10), col)                                                      # cupolino
-    box(B, (0.68, 0, 0.36), (0.30, 0.13, 0.04), col)                                                      # parafango
+    box(B, (0.68, 0, 0.36), (0.30, 0.15, 0.04), col)                                                      # parafango (fix 2026-11-26: 0,15 per staccarlo dal mozzo)
     box(B, (-0.62, 0, 0.94), (0.20, 0.24, 0.12), "insegna_nera")                                         # bauletto
     if lod < 2:
         cyl(B, (-0.4, 0.17, 0.30), (-0.9, 0.17, 0.35), 0.035, "lamiera", n=6)                            # marmitta
@@ -489,14 +517,14 @@ def a_intarsio(B, lod):
     della fontana (che dista ~10 m dal fronte A); dimensione e posizione S]."""
     n = {0: 48, 1: 32, 2: 20}[lod]
     R = 1.3
-    z = 0.003
+    z = 0.006                     # fix 2026-11-26: strati a 6 mm (prima 3 mm sul suolo, 1-1,5 mm fra loro)
     for k in range(n):
         a0, a1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
         quad(B, [(0, 0, z), (R * math.cos(a0), R * math.sin(a0), z), (R * math.cos(a1), R * math.sin(a1), z)], "marmo", (0, 0, 1))
     for ang, L, wd in ((0, 1.15, 0.30), (math.pi / 2, 1.15, 0.30), (math.pi / 4, 0.70, 0.18), (3 * math.pi / 4, 0.70, 0.18)):
         ca, sa = math.cos(ang), math.sin(ang)
         pts = [(L * ca, L * sa), (-wd * sa, wd * ca), (-L * ca, -L * sa), (wd * sa, -wd * ca)]
-        quad(B, [(p[0], p[1], z + 0.001 + 0.0005 * (ang > 0.1)) for p in pts], "pietra_scura" if L > 1 else "ombra", (0, 0, 1))
+        quad(B, [(p[0], p[1], z + 0.006 + 0.006 * (ang > 0.1)) for p in pts], "pietra_scura" if L > 1 else "ombra", (0, 0, 1))
     return [(-1.3, 1.3, -1.3, 1.3, -0.05, 0.003)]
 
 
@@ -540,6 +568,11 @@ def _decimate(o, target):
     bpy.data.meshes.remove(old)
 
 
+# LOD1 non decimati (fix 2026-11-26): la decimazione rompeva le scritte e il cappello del totem; il LOD1 resta quello
+# costruito (testo a risoluzione ridotta), ~80 % del LOD0.
+NO_DECIMATE_LOD1 = {"SM_Garibaldi_Totem"}
+
+
 def build_one(name, coll=None):
     coll = coll or gf._coll(COLL)
     out = {}
@@ -560,7 +593,7 @@ def build_one(name, coll=None):
             pk._ucx(name, boxes, coll)
         else:
             target = t0 * (0.5 if lod == 1 else 0.15)
-            if t > target * 1.2 and t > 60:
+            if t > target * 1.2 and t > 60 and not (lod == 1 and name in NO_DECIMATE_LOD1):
                 _decimate(o, target)
         out[on] = _tris(o)
     return out

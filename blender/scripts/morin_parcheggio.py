@@ -352,18 +352,20 @@ def _panel_disc(bm, r, zc, x_front, t, n, uv_front, uv_back):
     fr = [bm.verts.new((x_front, -r * math.cos(a), zc + r * math.sin(a))) for a in ang]
     bk = [bm.verts.new((x_front + t, -r * math.cos(a), zc + r * math.sin(a))) for a in ang]
     f = bm.faces.new(list(reversed(fr)))
+    f.normal_update()          # fix 2026-11-26: senza, la normale e' nulla e il controllo sotto non girava mai il disco (fronte verso +X)
     if f.normal.x > 0:
         f.normal_flip()
     for lp in f.loops:
         y, z = lp.vert.co.y, lp.vert.co.z - zc
         lp[layer].uv = (u0 + (u1 - u0) * (0.5 - y / (2 * r)), v0 + (v1 - v0) * (0.5 + z / (2 * r)))
     f = bm.faces.new(bk)
+    f.normal_update()
     if f.normal.x < 0:
         f.normal_flip()
     for lp in f.loops:
         lp[layer].uv = ((b0 + b1) / 2, (c0 + c1) / 2)
     for k in range(n):
-        f = bm.faces.new([fr[k], fr[(k + 1) % n], bk[(k + 1) % n], bk[k]])
+        f = bm.faces.new([fr[k], bk[k], bk[(k + 1) % n], fr[(k + 1) % n]])   # fix 2026-11-26: bordo verso l'esterno (prima verso il centro)
         for lp in f.loops:
             lp[layer].uv = ((b0 + b1) / 2, (c0 + c1) / 2)
 

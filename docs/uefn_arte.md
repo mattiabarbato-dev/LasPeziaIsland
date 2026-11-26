@@ -3596,3 +3596,388 @@ riapertura verificato: 489 attori, 0 pacchetti sporchi, nessun temporaneo `_v4` 
   nascosta, nessun effetto in gioco); (2) in fondo al Viale c'è un albero del CSV in asse alla carreggiata (filare `_20.._31`, OSM): se il
   Viale reale non ha l'aiuola centrale in quel punto, da spostare nel CSV (blender-artist/geo-scout); (3) luce globale della piazza (scura,
   sole basso caldo) invariata: diagnosi già fatta, nessuna modifica qui.
+
+## 50. Lato città davanti alle strisce d'andata: Pin, recinzione, siepi, magnolie, Viale Diaz (2026-11-26, ~06:35-07:15 ora locale)
+
+Sorgenti: `exports/viale_lato_citta/` (16 asset, LOD1/LOD2 per 14), CSV `viale_lato_citta.csv` (233 istanze), texture
+`blender/textures/viale_lato_citta/` (24 PNG). Scheda `ref/viale_lato_citta_pin.md` §6.2. Attori 492 → **526** (+34). Nessun attore cancellato.
+Salvataggio (`save_dirty_packages`) dopo ogni passo; 0 pacchetti sporchi alla fine.
+
+### A. Nascosti e tolti (prima della posa)
+- **`Fondale_EdificioVetrate_00`** = attore `Arte_Incrocio_EdificioVetrate` (FortStaticMeshActor, `SM_Fondale_EdificioVetrate`, (4600, −15100, 0)):
+  **nascosto** col metodo §14 (Hidden In Game, componente Visible falso, No Collision, Actor Collision off). Non cancellato.
+- **`Semaforo_01`** non è un attore ma l'**istanza 1 dell'HISM `Arte_Incrocio_Semafori`** (`SM_Morin_Semaforo`). Un'istanza non si può
+  nascondere da sola e la rimozione non era autorizzata: **spostata sotto terra**, stessa X/Y/yaw/scala. Originale (UE, world):
+  **(1700; −13910; 15), yaw −180, scala 1** → ora Z −100000. Per ripristinarla: `update_instance_transform(1, …)` con Z 15.
+- **Istanze rimosse** (autorizzate) dagli HISM dei platani; trasformazioni world, pitch/roll 0, indice prima della rimozione:
+
+| Nome (CSV incrocio v1) | HISM | Indice | X | Y | Z | Yaw | Scala | Perché |
+|---|---|---|---|---|---|---|---|---|
+| `GiardiniPubblici_Platano_03` | `Arte_Incrocio_PlataniB` | 1 | 1932,11 | −14752,57 | 0 | −72,45 | 1 | sulla recinzione accanto al cancello |
+| `GiardiniPubblici_Platano_05` | `Arte_Incrocio_PlataniB` | 2 | 893,38 | −16849,28 | 0 | 66,90 | 1 | in mezzo a Viale Diaz |
+| `GiardiniPubblici_Platano_07` | `Arte_Incrocio_PlataniB` | 3 | 9295,65 | −14929,10 | 0 | 164,02 | 1 | sulla linea della recinzione |
+| `GiardiniPubblici_Platano_06` | `Arte_Incrocio_PlataniA` | 3 | 7111,60 | −14695,05 | 0 | 48,71 | 1 | sulla linea della recinzione |
+
+  Restano `PlataniA` 4 istanze (`_00`, `_02`, `_04`, `_08`) e `PlataniB` 1 (`_01`). Per ripristinare: `add_instance` con queste trasformazioni.
+
+### B. Asset (`LaSpezia/Arte/VialeLatoCitta`; metodo §12/§49)
+LOD0 col nome finale (`StaticMeshToolset.ImportFile`, materiali/texture off, combine on), LOD1/LOD2 come `LaSpezia/_Temp/TMPV_<asset>_LOD1/2`
+(28 temporanei), `remove_lods` + `set_lod_from_static_mesh(dest, k, tmp, 0, True)`. Nanite off, Use Simple Collision As Complex, soglie
+1,0/0,2/0,08. UCX arrivati con l'import (non usati: tutti i componenti sono No Collision). Diaz e dehors (1 LOD): MinLOD Low/Medium tolto
+(default 0), per evitare l'avviso del validatore; gli altri tengono MinLOD Low/Medium 2 dell'import.
+**Insidia:** i temporanei avevano WorldGridMaterial su tutti gli slot, quindi `reuse_existing_material_slots` ha mandato tutte le sezioni dei LOD1/2
+sullo slot 0 (14 sezioni sbagliate in fascia, magnolia, padiglione, annesso, recinzione). Corrette con `set_lod_material_slot` confrontando
+sezione per sezione con il temporaneo: **0 sezioni su slot sbagliati** alla fine. (Mettere le MI sui temporanei *prima* della copia evita il giro.)
+
+| Asset | Tri LOD0/1/2 | Bbox locale UE (uu) | Slot → MI |
+|---|---|---|---|
+| `SM_Viale_Padiglione` | 565/459/188 | X ±1321 · Y −2560..55 · Z −35..686 | Atlas, Intonaco, Tetto |
+| `SM_Viale_PadiglioneAnnesso` | 78/78/32 | X ±407 · Y −805..35 · Z −35..550 | Intonaco, Atlas |
+| `SM_Viale_RecinzioneOgive_Mod4m` | 8/6/2 | X 0..400 · Y ±15 · Z −5..223 | Recinzione (masked), `MI_Pav_Fascia` |
+| `SM_Viale_SiepeFotinia_Mod4m` | 142/58/22 | X 0..400 · Y −59..60 · Z 0..174 | Fotinia |
+| `SM_Viale_SiepeVerde_Mod4m` | 142/58/22 | X 0..400 · Y −43..45 · Z 0..168 | SiepeVerde |
+| `SM_Viale_SiepeBassa_Mod4m` | 142/58/22 | X 0..400 · Y −65..66 · Z 0..103 | SiepeVerde |
+| `SM_Viale_Magnolia` | 5219/2470/883 | X −339..335 · Y −301..320 · Z 0..943 | Corteccia, Chioma (masked) |
+| `SM_Viale_FasciaCitta_Mod19m` | 34/16/12 | X 0..1900 · Y −875..0 · Z −5..17 | `MI_Pav_Terra`, `MI_Molo_Asfalto`, `MI_Molo_Masselli`, Atlas |
+| `SM_Viale_Diaz_Imbocco` | 215 | X −3000..5000 · Y −30300..−13875 · Z −5..30 (coordinate di progetto) | Asfalto, Masselli, `MI_Pav_Fascia`, Atlas, Terra |
+| `SM_Viale_Parco_Dehors` | 6 | X 1790..6200 · Y −16387..−14730 · Z −5..15 (progetto) | Masselli, Terra |
+| `SM_Viale_SemaforoSbraccio` | 200/168/104 | X −15..28 · Y −15..408 · Z 0..600 | Atlas |
+| `SM_Viale_PaloVarcoZTL` | 70/54/50 | X −30..355 · Y −7..35 · Z 0..550 | Atlas |
+| `SM_Viale_PaloCartelliZTL` | 76/68/60 | X ±30 · Y −7..1 · Z 0..345 | Atlas |
+| `SM_Viale_Centralina_A` / `_B` | 32/32/10 ciascuna | ±33×±18×134 / ±38×±23×104 | Atlas |
+| `SM_Viale_PannelloParco` | 68/52/36 | X ±110 · Y −7..2 · Z 0..305 | Atlas |
+
+Totale LOD0 del kit (un esemplare per asset): **6 919 tri**. Tri LOD0 = Blender (565, 78, 5219, 8, 142, 34, 215, 200) e bbox coerenti con la scheda.
+
+### C. Texture e materiali
+- 24 texture in `Arte/VialeLatoCitta` (Atlas e Magnolia_Chioma 2048; Intonaco, Tetto 1024; Fotinia, SiepeVerde, Recinzione 1024 × 512; Corteccia 512):
+  D sRGB (Compress Without Alpha tranne `Recinzione_D` e `Magnolia_Chioma_D`), N Normalmap senza flip (DirectX), ORM Masks; **LODBias 0**; tutte con
+  dati (GetSize = dimensione reale).
+- 8 MI nuove: `MI_Viale_{Pin_Intonaco, Pin_Tetto, LatoCitta_Atlas, Fotinia, SiepeVerde, Magnolia_Corteccia}` su `M_Morin_Master_PBR` (`Macro_Int` 0);
+  **`MI_Viale_Recinzione`, `MI_Viale_Magnolia_Chioma` su `M_Morin_Master_PBR_Masked`** (two-sided, come `MI_Morin_PinoDomestico_Chioma`).
+  Riusate senza modifiche `MI_Molo_Asfalto`, `MI_Molo_Masselli`, `MI_Pav_Terra`, `MI_Pav_Fascia`. Siepi: volumi opachi (texture senza alfa).
+
+### D. Posa (Outliner `Arte/VialeLatoCitta`; singoli duplicati da `Arte_Arredi_Gazebo`, HISM da `Arte_Arredi_Tombini` + `clear_instances`)
+233 istanze = 233 righe del CSV: colonne `ue_x/ue_y/ue_z/ue_yaw/scala` (già convertite: Y UE = −Y progetto, yaw UE = −yaw), `Rotator(0, 0, yaw)`.
+**Tutto No Collision** (verificato: 0 componenti con collisione nella cartella). Override di materiale svuotati.
+- 20 attori singoli `Arte_Viale_<nome CSV>`: Padiglione, PadiglioneAnnesso, Diaz_Imbocco, Parco_Dehors, Semaforo_LatoPin, VarcoZTL, CartelliZTL,
+  Centralina_A/_B, PannelloParco, LampioneAngolo, CestinoAngolo, BiciAngolo, DiazAuto_01/_09/_19, DiazFondo_0/_1/_2.
+- 14 HISM `Arte_VialeLC_*`: FasciaCitta_Mod19m 9, RecinzioneOgive_Mod4m 51, SiepeFotinia 11, SiepeVerde 34, SiepeBassa 34, Magnolia 11,
+  Ombrellone3x3 4, PinoDomestico 5, LatifogliaA 19, LatifogliaB 18, Auto_A_v2_Bianco 7, Auto_B_v2_Argento 5, Auto_B_v2_GrigioScuro 2,
+  Auto_C_v2_Nero 2, Auto_C_v2_BluScuro 2.
+- `SM_Morin_LampionePastorale` del CSV non esiste in UEFN: usato **`SM_Morin_LampionePastorale_v2`** (quello del Molo Italia).
+- **`Viale_DiazFondo_0/1/2` posati** (`SM_Fondale_Palazzo_B/A/C` a Y UE −30600): `Blockout_Fondale_v5` non ha vertici sopra 3 m in
+  X −60..70 m, Y 250..360 m (lettura dei vertici della mesh) né collisione a Y 306; nessun altro attore/istanza del fondale in quell'area.
+
+### E. Varco d'andata (intatto)
+Teletrasporti `Garibaldi_Teletrasporto_Andata_0/1` (1462 / 1588; −12200), `Garibaldi_Andata_StrisceMagiche` 16 istanze, `Garibaldi_Andata_Scritta`,
+`Barriera_LatoCitta_SO` (−1160; −11930), `_RaccordoSO` (1272), `_Parcheggio` (6258), `Garibaldi_Varco_Fondo` (1525; −12438),
+`Garibaldi_Teletrasporto_Destinazione`: posizioni invariate. Trace verticali nel varco (X 14-16,5, Y 119-124): solo asfalto dell'incrocio
+(+2 cm) e `Blockout_Fondale_v5` (Z 0), nessun asset nuovo. Nessun oggetto del CSV sotto Y 138,75.
+
+### F. Catture (Lit, `r.Streaming.FullyLoadUsedTextures 1`, doppio render, camere = `CAMS` di `viale_lato_citta.py`, yaw UE = −φ)
+- `docs/qa/uefn_pin_v1_spawn.png` (1600 × 800, (17; 97; 1,85), φ 90, FOV 80) ↔ `blender_pin_v1_spawn.png`
+- `docs/qa/uefn_pin_v1_strisce.png` (1600 × 800, (15,25; 123; 1,72), φ 92) ↔ `blender_pin_v1_strisce.png`
+- `docs/qa/uefn_pin_v1_pin.png` (1490 × 715, (20; 128,5; 2,5), φ 87, FOV 108) ↔ `blender_pin_v1_pin.png`
+- `docs/qa/uefn_pin_v1_pin_basecolor.png` (BaseColor, dal viale davanti al Pin a 17,5 m): verifica dei materiali.
+
+Confronto: posizioni, orientamenti e scale coincidono con Blender in tutte e tre le viste (semaforo a sbraccio verso il viale, palo ZTL, pannello,
+centraline, bici, cestino, lampione, recinzione con ogive, fotinia, siepe bassa, magnolie, pini, platani di Diaz, auto in sosta, Pin con annesso e
+ombrelloni). In BaseColor il Pin è salmone con telai bianchi e tetto grigio come in Blender. In Lit la facciata (verso il mare) è in ombra
+e scura e le chiome sono molto scure: è la luce globale (sole basso alle spalle del Pin), non toccata. Nessuna correzione necessaria.
+Nota (asset preesistente, non toccato): il cartello di precedenza sullo spartitraffico in UEFN si vede grigio dal lato città, in Blender rosso.
+
+### G. Validazione, memoria, crash
+- `ValidateAssets` sui 48 asset di `Arte/VialeLatoCitta` + mappa: **49/49 validi, 0 avvisi**.
+- `StartSession` (solo per il cook): cook del modulo **v24** completato, poi **UEFN è andato in crash per memoria esaurita** (07:07, "Ran out of
+  memory allocating 3,6 MiB… il file di paging è troppo piccolo", thread Background Worker #7) durante `ProjectSizeRequest::GetCookedSizes`.
+  Tutto era già salvato: alla riapertura 526 attori, 0 pacchetti sporchi.
+- **Memory Calculation** (ricalcolata all'avvio sul cook v24): 26.545.980 → **27.050.665 byte (8,60 %** di 314.572.800), **+504.685 byte**.
+
+### H. Temporanei e problemi aperti
+- `_Temp/TMPV_SM_Viale_*_LOD1/2` (28 mesh, nessun referencer): eliminabili con conferma dell'utente. **Fatto il 2026-11-26 (§50.I).**
+- `Semaforo_01` è sotto terra, non rimosso: se l'utente vuole, rimuovere l'istanza (conferma). **Rimossa il 2026-11-26 (§50.I).**
+- Facciata del Pin e chiome scure in Lit: dipende dalla luce globale (sole basso, poca indiretta), già diagnosticata al §49.J.
+- **Regola (orchestratore, dopo il crash): MAI avviare sessioni di gioco/test (StartSession, Play, PIE) dagli agenti: le prove le fa solo l'utente.** Solo catture SceneCapture in editor (Lit/BaseColor/LightingOnly). Dopo il riavvio dell'utente lo stato salvato è stato ricontrollato: 526 attori, 34 attori e 233 istanze in `Arte/VialeLatoCitta`, 48 asset, vetrate nascoste, PlataniA 4 / PlataniB 1, `Semaforo_01` a Z −100000, 0 sezioni LOD su slot sbagliati, 0 pacchetti sporchi.
+
+### I. Pulizia autorizzata (2026-11-26 ~09:25, autorizzazione esplicita dell'utente)
+- **Cancellati i 28 temporanei `LaSpezia/_Temp/TMPV_SM_Viale_*_LOD1/2`** (Centralina_A/B, FasciaCitta_Mod19m, Magnolia, Padiglione, PadiglioneAnnesso,
+  PaloCartelliZTL, PaloVarcoZTL, PannelloParco, RecinzioneOgive_Mod4m, SemaforoSbraccio, SiepeBassa/Fotinia/Verde_Mod4m). Prima della cancellazione:
+  `AssetRegistry.get_referencers` (hard + soft + management) e `find_package_referencers_for_asset` vuoti per tutti e 28; nessun componente
+  del livello li usa. 28/28 cancellati, 0 falliti. In `_Temp` restano 68 temporanei di import precedenti (TMPD_, TMPIV2_, TMPMI_, TMPV2_, TMPMC_), non toccati.
+- **Rimossa l'istanza `Semaforo_01`** dall'HISM `Arte_Incrocio_Semafori`: controllato prima che l'indice 1 fosse proprio (1700; −13910; −100000),
+  yaw −180, scala 1 (originale con Z 15, §50.A). L'HISM ora ha 3 istanze: 0 (1355; −13150; 15) yaw 0, 1 (1695; −13150; 15) yaw −180 (ex
+  indice 3, rinumerato dall'HISM), 2 (1320; −12045; 15) yaw 0. Per ripristinare: `add_instance` con (1700; −13910; 15), yaw −180.
+
+### J. Cartello di precedenza: retro grigio verso la passeggiata (corretto 2026-11-26 ~09:22)
+- Attore: HISM **`Arte_Incrocio_CartelliPrecedenza`**, istanza 0 (1260; −13135; 15) yaw −90 = `Cartello_Precedenza_00` del CSV incrocio v1;
+  mesh `LaSpezia/Arte/Incrocio/SM_Morin_CartelloPrecedenza` (1 slot `MI_Incrocio_Props`, 3 LOD tutti sullo slot 0: slot, UV e texture corretti).
+- **Causa: avvolgimento dei triangoli invertito nella mesh.** In `build_cartello_precedenza` (`blender/scripts/morin_incrocio.py`) il triangolo
+  frontale (x −0,05, UV "precedenza") ha la normale verso **+X** (verso il palo e il retro) e il retro (x −0,035, UV "retro") verso **−X**. Letto
+  in UEFN dalla mesh description: tri 24 (faccia, x −5) e 25 (retro, x −3,5) con normali opposte a quelle attese (riferimento: le facce esterne
+  del palo). Con l'istanza a yaw −90 il lato −X locale guarda la passeggiata: da lì la faccia rossa viene scartata dal backface culling e si
+  vede il retro grigio; dal lato città si vede la faccia rossa **dietro il palo**. In Blender sembrava giusto perché il viewport/render non scarta
+  le facce posteriori. Il cartello d'obbligo a destra (`build_cartello_obbligo`, `reversed(ring)`) ha l'avvolgimento corretto.
+- **Correzione in UEFN:** nuova `LaSpezia/Arte/Incrocio/MI_Incrocio_Props_DueFacce` (figlia di `MI_Incrocio_Props`, solo override
+  **Two Sided** = vero) assegnata come override di materiale allo slot 0 dell'HISM `Arte_Incrocio_CartelliPrecedenza` (solo questo attore).
+  Con due facce vince la geometria più vicina all'osservatore: dalla passeggiata il triangolo rosso-bianco (x −5) davanti al palo, dalla città
+  il retro grigio con il palo davanti, come nella realtà. Costo trascurabile (56 tri).
+- Catture Lit con Lumen (1280 × 720, FOV 50, camera (1330; −12550; 190) verso (1235; −13135; 215)):
+  `docs/qa/uefn_cartello_precedenza_prima.png` (triangolo grigio) e `docs/qa/uefn_cartello_precedenza_dopo.png` (bordo rosso, fondo bianco).
+  Controllo dal lato città (scratchpad `cartello_dopo_retro.png`): retro grigio, corretto.
+- **Correzione definitiva consigliata (blender-artist):** invertire l'ordine dei vertici di `tri` e `back` nello script, riesportare, reimportare
+  la mesh e togliere l'override (poi `MI_Incrocio_Props_DueFacce` si può cancellare con conferma).
+
+## 51. Prova luce schiarita (2026-11-26, prova reversibile, livello NON salvato con la luce modificata)
+
+Scopo: video dell'editor (SceneCapture2D Lit, 1280 × 720, 15 fps) con la luce attuale e con una luce di riempimento più forte, per far
+decidere all'utente se schiarire. Nessuna sessione di gioco avviata.
+
+### A. Valori originali (letti prima di toccare qualunque cosa)
+La luce globale è comandata **solo** dal device `Luce_OraDelGiorno` (`BP_DaySequenceModifier_Device_C_UAID_F068E322B343471603_1565984562`,
+cartella `Luci`), che pilota l'attore transitorio della sequenza giorno `DSA_UEFN_Ch5S1_C_0` (componenti Sun, SkyLight, ExponentialHeightFog,
+SkyAtmosphere, VolumetricCloud, 4 PostProcess). Nel livello non ci sono altre luci globali né PostProcessVolume (solo `Luce_Faro_MoloItalia`).
+
+Opzioni del device (valori esatti come stringa, da ripristinare identici):
+
+| Opzione | Valore |
+|---|---|
+| EnableDuringPhase | Always · DayNightCycleMode FixedTime · DayNightCycleTime 10.820002 · Priority 2000 · PlayRate 1.000000 · Use Volume False |
+| OverrideSunlight / EnableSunComponent | True / True |
+| **SunlightIntensity** | **8.000000** |
+| SunlightColor | (R=1.000000,G=0.860000,B=0.700000,A=1.000000) |
+| **SunlightRotationX / Z** | **0.000000 / 20.000000** |
+| EnableSunFlare | True |
+| OverrideFog / EnableFogComponent | True / True |
+| FogDensity · FogHeightFalloff · FogMaxOpacity | 0.007000 · 0.040000 · 0.900000 |
+| FogColor | (R=0.450000,G=0.520000,B=0.620000,A=1.000000) |
+| FogDirectionalInscatteringColor | (R=0.850000,G=0.620000,B=0.400000,A=1.000000) |
+| SecondaryFogDensity / Falloff / Offset | 0.000000 / 0.650000 / 0.000000 |
+| SunlightVolumetricScattering | 1.000000 |
+| OverrideSkylight / EnableSkylightComponent | True / True |
+| **SkylightIntensity** | **1.000000** |
+| SkylightColor | (R=1.000000,G=0.920000,B=0.840000,A=1.000000) |
+| OverrideSky | False (opzioni del cielo inattive) |
+| OverrideClouds | True · CloudLightColor (0,255208 grigio) · CloudLightingBrightness 5 · CloudCoverage 0,3 · CloudOpacity 1 · CloudSpeed 1 · Dir (1; 0) · Size 1 |
+| UserDaySequence | None |
+
+Valori effettivi sui componenti della sequenza (in editor, letti da Python):
+- **Sun** (DirectionalLight): intensità 8,0, colore (255, 239, 218), rotazione mondo pitch −79,29 · yaw −160 · roll 180, Movable, ombre sì,
+  atmosphere sun light sì, indirect 1,5, volumetric scattering 1,0.
+- **SkyLight**: intensità 1,0, colore (255, 246, 236), `real_time_capture` True, source `SLS_SPECIFIED_CUBEMAP`
+  (`/Game/Packages/Fortress_Sky/SkyLightCaptures/Textures/T_SkyLightCapture_12`), lower hemisphere nero no, indirect 1,0.
+- **ExponentialHeightFog**: densità 0,007, falloff 0,04, inscattering (0,45; 0,52; 0,62), max opacity 0,9, start 0, direzionale (0,85; 0,62; 0,40).
+- **SkyAtmosphere**: Rayleigh (0,075; 0,315; 1,0) × 0,0435, Mie 0,003, multi scattering 1,0, sky luminance factor (2,10; 2,08; 2,88).
+- **PostProcess** (4 componenti unbound): `PostProcess` (prio −10) Histogram, **bias 0,15**, min 0,06, max 1,5, bloom 0,2, toe 0,55;
+  `ExposureLowEndPostProcess` (prio −8) Basic, bias 0, min 0,8, max 1,0; `BloomConvoutionHighEndPostProcess` (−6) bloom 0,4;
+  `120fpsMotionBlurPostProcess` (−4) nessun override di esposizione. Il device non espone l'esposizione: la compensazione non è regolabile
+  senza toccare l'attore transitorio della sequenza (non salvabile), quindi nella prova si usano solo le opzioni del device.
+
+### B. Scoperta: le catture SceneCapture finora erano senza Lumen
+Il progetto usa Lumen (`r.DynamicGlobalIlluminationMethod` 1, `r.ReflectionMethod` 1). Uno `SceneCapture2D` senza stato di rendering
+persistente **non calcola Lumen**: niente illuminazione indiretta né luce cielo nelle zone in ombra. Prova in LightingOnly con luce cielo ×6:
+le facciate in ombra della piazza restavano a luce zero. Con **`capture_component2d.always_persist_rendering_state = True`** (storia temporale
+per Lumen) e ~10 catture di riscaldamento sulla stessa inquadratura, la stessa scena con la **luce originale** mostra facciate colorate,
+fontana bianca, chiome verdi e il Pin leggibile (confronto in `scratchpad/video/cmp_lumen.png`, non nel repo).
+**Quindi la "luce globale scura" dei §49.J e §50.F (Pin e chiome nere, facciate scure) era soprattutto un artefatto della cattura**, non
+la luce del gioco. Lo strumento `SceneCaptureToolset.Capture` sembra avere lo stesso limite (cattura di prova uguale a quella senza Lumen).
+Regola per le prossime catture/video: SceneCapture2D con `always_persist_rendering_state` True, 10-12 catture di riscaldamento, 2 passate
+per fotogramma. Le catture `docs/qa/uefn_pin_v1_*` e `uefn_garibaldi_v4_*` vanno lette con questa riserva.
+
+### C. Video (SceneCapture2D unico + render target unico 1280 × 720, `SCS_FINAL_TONE_CURVE_HDR`, FOV 80, 90 fotogrammi a 15 fps, Lit con Lumen)
+Script `luce_video.py` / `luce_set.py` nella scratchpad della sessione. Nascosti nella cattura i device (tranne Acqua V2), spawn pad, PlayerStart
+e forzieri. Camera a +170 uu sul suolo (trace verticali, media mobile su ±10 fotogrammi), interpolazione smoothstep.
+- **a** `fontana_giro`: arco di 120° (100° → 220°) a 14 m dal centro della fontana (27500; −150000), mira a +170 uu sul centro. Suolo 30000.
+- **b** `arrivo_fontana`: da (27300; −146900) a (27450; −148150), cioè 12,6 m dall'arrivo del teletrasporto verso la fontana, mira al centro.
+- **c** `spawn_strisce`: da (1700; −9750) a (1560; −11000) (accanto al Player 2 Spawn Pad (1408; −9700), spostato di 3 m per non avere il lampione
+  in asse), mira a (1525; −12600; 110) oltre le strisce. Suolo 1-15 uu.
+- **d** `strisce_pin_viale`: fermo sulle strisce (1525; −12300), panoramica yaw −150° → −25° (viale verso SO → Pin (3750; −15100) → viale verso NE), pitch −2°.
+Video in `docs/video/luce/` (cartella ignorata da git): `luce_attuale_<a..d>_<nome>.mp4`, `luce_schiarita_<a..d>_<nome>.mp4`
+(1280 × 720) e `luce_confronto_<a..d>_<nome>.mp4` (2560 × 720, scritte ATTUALE / SCHIARITA). 90 fotogrammi ciascuno.
+Una prima serie "attuale" senza Lumen è stata scartata (fotogrammi in scratchpad `senzalumen_attuale_*`).
+
+### D. Luce schiarita (solo per i video, non salvata)
+Prove (catture singole, auto-esposizione attiva): luce cielo 2,5 e 6 senza Lumen = nessun guadagno nelle ombre, solo velo azzurro
+(l'esposizione automatica compensa); con Lumen: 2,5 schiarisce un po' chiome e ombre ma dà una dominante azzurra all'asfalto; 2,0 con colore
+più caldo = effetto minimo. **Valori finali della prova:** `SkylightIntensity` **2.5** (da 1.0), `SkylightColor` **(R=1.0, G=0.88, B=0.76)**
+(da 1.0/0.92/0.84, più caldo per togliere la dominante azzurra). Sole, rotazione, nebbia, nuvole invariati. L'esposizione non è esposta dal device.
+Effetto: chiome e lato in ombra un po' più chiari e verdi, facciate al sole leggermente più pallide; differenza moderata, non decisiva.
+
+### E. Ripristino
+`SkylightIntensity` 1.000000 e `SkylightColor` (R=1.000000,G=0.920000,B=0.840000,A=1.000000) reimpostati; rilette **tutte** le 62 opzioni
+del device: identiche alla tabella A; componenti della sequenza: SkyLight 1,0 (255, 246, 236), Sun 8,0 (255, 239, 218), rotazione invariata.
+Il pacchetto esterno del device (`__ExternalActors__/LasPezia_Island/4/I8/YS7RUD2FV4XAJUCMZN3Z7R`) era sporco per le modifiche: salvato
+**solo quello, con i valori identici agli originali**. Capture temporaneo `TMP_LuceVideoCapture` rimosso, render target rilasciato,
+`r.Streaming.FullyLoadUsedTextures` riportato a 0. Attori 526, 0 pacchetti sporchi. Nessuna sessione di gioco avviata.
+
+### F. Luce schiarita applicata (definitiva, 2026-11-26 ~09:18, autorizzazione esplicita dell'utente)
+- Device `Luce_OraDelGiorno`: **`SkylightIntensity` 1.000000 → 2.500000**, **`SkylightColor` (R=1.0,G=0.92,B=0.84) → (R=1.0,G=0.88,B=0.76)**
+  con `SetClassicDeviceOption`. Rilette tutte le 62 opzioni: cambiate solo queste due (sole 8.0, colore sole, rotazione X 0 / Z 20, orario fisso
+  10.82, priorità 2000, nebbia, nuvole identici alla tabella A). Componenti della sequenza dopo `recapture_sky`: SkyLight 2,5 colore (255, 241, 226),
+  Sun 8,0 pitch −79,29 yaw −160. Salvato il pacchetto del device (`__ExternalActors__/LasPezia_Island/4/I8/YS7RUD2FV4XAJUCMZN3Z7R`).
+- Verifica (SceneCapture2D unico + RT unico 1280 × 720, Lit, `always_persist_rendering_state`, 12 catture di riscaldamento + 2 passate,
+  stesse camere dei video §51.C, script `luce_video.py`):
+  `docs/qa/uefn_luce_schiarita_pin.png` = percorso d fotogramma 63 (strisce (1525; −12300), yaw −52,5, verso il Pin);
+  `docs/qa/uefn_luce_schiarita_piazza.png` = percorso b fotogramma 90 (davanti alla fontana). Confronto con `luce_schiarita_d/b` dei video:
+  stessa luce, stesse ombre e colori (differiscono solo le nuvole, che si muovono); leggermente più calda della prova grazie al colore.
+- Capture temporaneo `TMP_LuceVideoCapture` rimosso, render target rilasciato, `collect_garbage`, `r.Streaming.FullyLoadUsedTextures` 0.
+  Nessuna sessione di gioco avviata. Attori 526, 0 pacchetti sporchi. Validazione: `ValidateAssets` 5/5 (mappa, `SM_Morin_CartelloPrecedenza`,
+  `SM_Morin_Semaforo`, `MI_Incrocio_Props`, `MI_Incrocio_Props_DueFacce`) senza errori né avvisi; `EditorValidatorSubsystem` VALID su
+  `Luce_OraDelGiorno`, `Arte_Incrocio_Semafori`, `Arte_Incrocio_CartelliPrecedenza`.
+
+## 52. Schermo verde sui Giardini pubblici a SO di Viale Diaz + chat vocale di prossimità (2026-11-26)
+
+Segnalazione dell'utente: attraversando le strisce d'andata, **a sinistra** (X < ~5 m, Y > ~140 m) nella realtà ci sono i Giardini
+pubblici, in UEFN si vedevano un piazzale con auto parcheggiate e le scatole bianche del blockout. Decisione dell'utente: niente ricostruzione
+dei giardini, **coprire la vista con siepi e alberi**. Nessun attore né istanza cancellati; nessuna sessione di gioco; varco del teletrasporto
+e luce non toccati.
+
+### A. Cosa si vedeva (inventario, coordinate UE)
+- **4 auto "a pettine" a X −3,2 m** (Y 153-166,5), cioè dentro i giardini, dal CSV `viale_lato_citta.csv` (righe "sosta a pettine sotto i
+  platani a ovest di Diaz"): attore `Arte_Viale_DiazAuto_19` e 3 istanze di HISM (sotto).
+- **Piazzale in ghiaietto** X −9…0,6, Y 145-172: **fa parte della mesh `SM_Viale_Diaz_Imbocco`** (attore `Arte_Viale_Diaz_Imbocco`, pezzo
+  unico con tutta Diaz) → non nascondibile da solo; ora è coperto dallo schermo verde (siepe + risvolto). Correzione definitiva consigliata in
+  Blender: togliere la faccia "sosta in ghiaietto" da `build_diaz` (`blender/scripts/viale_lato_citta.py`) e le righe delle auto a X −3,2.
+- **Scatole bianche**: la casa a un piano OSM 205837697 (X −39,9…−24,7, Y 152,2-160,5, h 4,55) e altri volumi di `Blockout_Fondale_v5`
+  (mesh unica, non nascondibile) → coperti.
+- Restano (corrette, sulla carreggiata di Diaz X 6,2 e 12,8): le istanze `Arte_VialeLC_Auto_*` a X 620/1280 e gli attori
+  `Arte_Viale_DiazAuto_01` (620; −15530) e `_09` (1280; −16240). Restano anche i platani esistenti dei giardini: `Arte_Incrocio_PlataniA` i0
+  (−2116; −14977), i1 (484; −14871), i2 (−1491; −16518) e `Arte_Incrocio_PlataniB` i0 (−920; −15234).
+
+### B. Nascosti (reversibile)
+| Oggetto | Tipo | Trasformazione originale (UE, world) | Ora |
+|---|---|---|---|
+| `Arte_Viale_DiazAuto_19` (`SM_Morin_Auto_A_v2_Rosso`) | attore | (−320; −15840; 30) yaw −2,6 scala 1 | Hidden In Game, componente non visibile, No Collision, Actor Collision off (metodo §14) |
+| `Arte_VialeLC_Auto_B_v2_Argento` **i4** | istanza HISM | (−320; −15300; 30) yaw 8,8 scala 1 | Z −100000 |
+| `Arte_VialeLC_Auto_C_v2_BluScuro` **i0** | istanza HISM | (−320; −15570; 30) yaw −1,1 scala 1 | Z −100000 |
+| `Arte_VialeLC_Auto_C_v2_BluScuro` **i1** | istanza HISM | (−320; −16650; 30) yaw −2,9 scala 1 | Z −100000 |
+
+Ripristino: `update_instance_transform(i, …)` con Z 30; per l'attore riattivare visibilità e Hidden In Game (la collisione era già No Collision).
+
+### C. Schermo verde (Outliner `Arte/GiardiniPubblici`, 5 HISM duplicati da `Arte_VialeLC_*` + `clear_instances`, tutti **No Collision**)
+Suolo: trace verticali → `Blockout_Fondale_v5` a Z 0 su tutta la fascia (evitata la casa OSM del blockout, tetto a Z 4,55). Conversione
+UE = (100X; −100Y; 100Z), yaw UE = −yaw di progetto. Script di layout in scratchpad (`giardini_layout.py`, seed 52).
+
+| HISM | Asset | Istanze | Posa (coordinate di progetto) |
+|---|---|---|---|
+| `Arte_GiardiniPubblici_SiepeVerde` | `SM_Viale_SiepeVerde_Mod4m` | **86** | (1) siepe sul bordo del parco **Y 145,4**, X −110 → 0,2, passo 3,85 m, 29 moduli, scala Y 1,10-1,25, **Z 1,15-1,30 (h 1,9-2,2 m)**; (2) risvolto lungo il lato ovest di Diaz **X 0,2** (bordo del marciapiede ovest, X 0,6-5,2, dove stanno i platani a X 3,4), Y 145 → ~199,6, yaw UE −90, 14 moduli, stesse scale; (3) **fascia di arbusti alta dietro** a Y 147,0 (X −109 → −1,6, 29 moduli, passo 3,7) e X −1,6 (Y 147 → ~200, 14 moduli), scala Y 1,3-1,5, Z 1,55-1,85 (**h 2,6-3,1 m**); Z 2,10-2,20 (h 3,5-3,7 m) per i 7 moduli X −38,7…−16,5 davanti alla casa del blockout |
+| `Arte_GiardiniPubblici_Magnolia` | `SM_Viale_Magnolia` | **28** | fila anteriore Y ~148,6-151 da X −107,7 a −28,5 (passo ~6 m, 14); riempimento fra i platani esistenti (−15,5; 147,6), (−3,5; 150,5), (−22; 155,5), (−16; 156,8), (−11; 158,5), (−5; 157,5), (−3; 166), (−8,5; 168,5); davanti alla casa (−25; 151) e (−31,5; 151,2); dietro il risvolto su Diaz X ~−4, Y 174-195 (4). Scala 1,0-1,3, yaw casuale |
+| `Arte_GiardiniPubblici_LatifogliaA` | `Arte/Alberi/SM_Albero_LatifogliaA` | **6** | fila posteriore Y ~159-166: (−106; 160,4), (−88,5; 160,6), (−70,3; 161), (−51,7; 160,8), (−32,7; 166), (−6,4; 161,7); scala 0,90-1,05 |
+| `Arte_GiardiniPubblici_LatifogliaB` | `Arte/Alberi/SM_Albero_LatifogliaB` | **3** | (−95,5; 161,7), (−59,6; 159,7), (−23,5; 166); scala 0,91-1,02 |
+| `Arte_GiardiniPubblici_PinoDomestico` | `SM_Morin_PinoDomestico` | **2** | (−79; 161,3), (−42,6; 166); scala 0,88-1,12 |
+
+Totale **125 istanze** (86 moduli di siepe, 39 alberi); nessun asset nuovo (solo riuso). Gli alberi della fila posteriore stanno a ≥ 7 m dai
+platani esistenti; dietro la casa del blockout vanno a Y 166. Nessun oggetto sotto Y 145 (marciapiede, ciclabile e varco del teletrasporto liberi).
+**Perché la fascia alta:** con la sola siepe da 2 m restava una fessura fra la cima della siepe e la base delle chiome (magnolie da ~2,5-3 m,
+latifoglie a tronco nudo fino a ~5 m) da cui si vedevano la casa bianca del blockout e i palazzi in fondo; il secondo gradino di arbusti la
+chiude e dà un bordo a due altezze, più naturale di un muro unico. Deroga all'altezza 1,8-2,2 m indicata: solo per la fascia interna.
+
+### D. Catture (SceneCapture2D unico + RT unico 1280 × 720, Lit, `always_persist_rendering_state`, 12 di riscaldamento + 2 passate, FOV 80, occhio +170 uu sul suolo; script `giardini_cap.py` in scratchpad)
+- `strisce`: (1525; −12300), yaw −52,5, pitch −2 (= `uefn_luce_schiarita_pin.png`, verso il Pin: invariata, i giardini sono fuori campo);
+- `sinistra`: (1525; −12300), yaw −125, pitch 2 (girata verso i giardini);
+- `spawn`: (1700; −9750) mira a (1000; −12600; 300).
+
+File: `docs/qa/uefn_giardini_prima_{strisce,sinistra,spawn}.png` e `docs/qa/uefn_giardini_dopo_{strisce,sinistra,spawn}.png`.
+Iterazioni (scratchpad `gcap/v1…v5_*`): v1 siepe + 2 file → auto sparite ma fessura con la casa bianca; v2 +8 magnolie; v3 + fascia alta;
+v4 +2 magnolie davanti alla casa; v5 fascia a 3,5 m davanti alla casa → a sinistra solo verde (siepe a due gradini + chiome), nessuna auto,
+nessun buco evidente. Capture e render target rimossi, `r.Streaming.FullyLoadUsedTextures` 0, `collect_garbage`.
+
+### E. Chat vocale di prossimità (compito aggiuntivo autorizzato dall'utente)
+Device `IslandSettings0` (`Device_ExperienceSettings_V2_UEFN_C`, Impostazioni isola), opzioni classiche (`SetClassicDeviceOption`):
+
+| Opzione (nome / nome nel pannello) | Prima | Dopo |
+|---|---|---|
+| `VoiceChat` / Portata della chat vocale | All (TUTTI) | invariata |
+| **`bIsProximityChatEnabled` / Attenua voce** | False (DISABILITATO) | **True (ABILITATO)** |
+| `ProximityChatDistanceInMeters` / Distanza del volume completo | 5,0 (inattiva) | **5,0** (5 m = 500 uu, ora attiva) |
+| `AdditionalFalloffDistanceInMeters` / Distanza di smorzamento | 35,0 (inattiva) | **25,0** |
+
+Lo smorzamento è una distanza **aggiuntiva** oltre il volume pieno e accetta solo passi di 5 m (0, 5 … 50, 60): per "zero a ~28 m"
+si è scelto 25 → **silenzio a 30 m** (5 + 25; l'alternativa 20 darebbe 25 m). Rilette tutte le 287 opzioni: cambiate solo queste due.
+Salvato il pacchetto del device (`__ExternalActors__/LasPezia_Island/2/47/NXCDMEI8PZPMRV0QIYLWSC`). Non provata in gioco (la prova la fa l'utente).
+
+### F. Validazione e stato
+`ValidateAssets` sulla mappa 1/1 valida, 0 avvisi; `EditorValidatorSubsystem` VALID su `IslandSettings0`, i 5 HISM nuovi,
+`Arte_Viale_DiazAuto_19`, `Arte_VialeLC_Auto_B_v2_Argento`, `Arte_VialeLC_Auto_C_v2_BluScuro`. Attori 526 → **531** (+5 HISM).
+Salvato dopo ogni passo; 0 pacchetti sporchi alla fine. Memory Calculation non ricalcolata (richiede un avvio, lo fa l'utente): impatto
+atteso minimo (nessun asset nuovo).
+
+## 53. Reimport degli asset corretti da blender-artist: arredi Garibaldi, cartelli, Viale Diaz (2026-11-26, pomeriggio)
+
+Sorgenti: `exports/piazza_garibaldi/` (8 asset × LOD0/1/2), `exports/incrocio/` e `exports/parcheggio/` (3 cartelli × LOD0/1/2),
+`exports/viale_lato_citta/SM_Viale_Diaz_Imbocco.fbx` (LOD unico); FBX del 26/11 13:16-13:21. Nessun attore né asset cancellato, nessuna
+sessione di gioco, luce, varco del teletrasporto e impostazioni dell'isola non toccati. Attori 531 (invariati).
+
+### A. Metodo (§12, stessi percorsi in UEFN: HISM e attori restano collegati)
+- 34 temporanei nuovi `LaSpezia/_Temp/TMPFIX53_<asset>_LOD0/1/2` (`StaticMeshToolset.ImportFile`, materiali/texture off, combine on);
+  **MI messe sui temporanei per nome di slot prima della copia** (0 slot mancanti), così `reuse_existing_material_slots` non sbaglia.
+- Sull'asset esistente: `remove_lods`, `set_lod_from_static_mesh(dest, i, tmp_i, 0, True)` ×3 (×1 per Diaz), `agg_geom` del temporaneo LOD0,
+  Use Simple Collision As Complex, Nanite off, soglie 1,0/0,2/0,08 (Diaz 1,0). MinLOD per livello di qualità non toccato.
+- Controllo sezione per sezione (slot del temporaneo ↔ slot del dest per nome): **0 sezioni da correggere** con `set_lod_material_slot`.
+- **`SM_Garibaldi_Intarsio`: collisione lasciata a 0 convessi** come da §49.B (era stata tolta apposta perché a filo del suolo); l'UCX del
+  FBX non è stato copiato.
+- **`SM_Viale_Diaz_Imbocco`:** dopo la copia lo slot 4 `M_Pav_Terra` (ultimo, nessuna sezione) è stato tolto da `static_materials`; gli altri
+  indici non cambiano. L'attore `Arte_Viale_Diaz_Imbocco` non ha override.
+
+### B. Asset (triangoli letti in UEFN = attesi)
+| Asset | Tri LOD0/1/2 | Bbox locale (uu) | Convessi | Slot → MI |
+|---|---|---|---|---|
+| `Garibaldi/Arredi/SM_Garibaldi_Totem` | 880 / 716 / 44 (prima 880/436/44) | X ±52,5 · Y ±20 · Z 0..229 | 1 | `MI_Garibaldi_Dettagli` |
+| `SM_Garibaldi_PaloSegnaletica` | 841 / 404 / 134 | X −66,5..18 · Y −4..6,1 · Z 0..343 | 2 | `MI_Garibaldi_Dettagli`, `MI_Garibaldi_Segnaletica` (sezioni [0,1] in tutti i LOD) |
+| `SM_Garibaldi_Targhe_A` | 606 / 293 / 60 | X −24,5..432 · Y 0..4,6 · Z 229,5..432 | 1 | `MI_Garibaldi_Dettagli` |
+| `SM_Garibaldi_Bicicletta` | 1148 / 568 / 167 | X ±92,4 · Y ±28 · Z −0,2..111,2 | 1 | idem |
+| `SM_Garibaldi_Scooter` | 400 / 194 / 46 | X −91,3..94,3 · Y ±36 · Z 0..135 | 1 | idem |
+| `SM_Garibaldi_Moto` | 400 / 200 / 52 | X ±102,2 · Y ±38 · Z 0..103,4 | 1 | idem |
+| `SM_Garibaldi_Monopattino` | 316 / 156 / 37 | X ±55,7 · Y ±24 · Z 0..113,5 | 1 | idem |
+| `SM_Garibaldi_Intarsio` | 56 / 40 / 28 | X ±130 · Y ±130 · **Z 0,6..1,8** (prima 0,3..0,4: strati a 6/12/18 mm) | 0 | idem |
+| `Arte/Incrocio/SM_Morin_CartelloPrecedenza` | 56 / 50 / 14 | X −5..3,2 · Y ±45 · Z 0..294 | 1 | `MI_Incrocio_Props` |
+| `Arte/Incrocio/SM_Morin_CartelloObbligoDestra` | 100 / 70 / 28 | X −5..3,2 · Y ±30 · Z 0..229 | 1 | `MI_Incrocio_Props` |
+| `Arte/Parcheggio/SM_Morin_CartelloDivieto` | 154 / 94 / 48 | X −5,5..3,6 · Y ±30 · Z 0..270 | 1 | `MI_Morin_Cartelli` |
+| `Arte/VialeLatoCitta/SM_Viale_Diaz_Imbocco` | 207 (prima 215) | X −3000..5000 · Y −30300..−13875 · Z −5..30 | 1 | `MI_Molo_Asfalto`, `MI_Molo_Masselli`, `MI_Pav_Fascia`, `MI_Viale_LatoCitta_Atlas` (4 slot, nessuno vuoto) |
+
+### C. Override del cartello di precedenza tolto
+HISM `Arte_Incrocio_CartelliPrecedenza` (1 istanza): `override_materials` svuotato → slot 0 = `MI_Incrocio_Props`. `MI_Incrocio_Props_DueFacce`
+resta nel progetto senza utilizzatori (cancellabile con conferma).
+
+### D. Catture (SceneCapture2D unico + RT unico 1280 × 720, Lit `SCS_FINAL_TONE_CURVE_HDR`, `always_persist_rendering_state`, 10-12 di riscaldamento + 2)
+- `docs/qa/uefn_fix_totem_vicino.png` (3 m, FOV 60) e `uefn_fix_totem_lontano.png` (10 m, FOV 22): "LA SPEZIA / ESTATE IN PIAZZA" e il riquadro
+  giallo "CONCERTI AL TRAMONTO" nitidi, nessuno sfarfallio, pannello blu visibile da entrambi i lati. Prova con LOD forzato a 10 m: LOD0 e LOD1
+  identici e puliti (forzatura tolta subito, `forced_lod_model` 0). A 10 m con FOV 40 le lettere gialle (~10 px) si sbriciolano: aliasing
+  della cattura senza antialiasing temporale, non z-fighting. Oltre ~15 m (soglia 0,08) il LOD2 da 44 tri non ha le scritte (voluto in Blender).
+- `uefn_fix_cartello_fronte.png` (camera del §50.J dal lato passeggiata): precedenza bianco con bordo rosso, obbligo a destra blu con freccia.
+  `uefn_fix_cartello_retro.png` (dal lato città): retro grigi.
+- `uefn_fix_cartelli_altri.png` (due inquadrature affiancate): divieto di sosta (istanza 0 di `Arte_Parcheggio_CartelliDivieto`) blu con bordo e
+  barra rossi; obbligo a destra da vicino. Controllati in scratchpad anche i retro del divieto: grigi.
+- `uefn_fix_diaz.png`: stessa camera di `uefn_giardini_dopo_sinistra.png` ((1525; −12300; +170), yaw −125, pitch 2, FOV 80): composizione
+  identica, asfalto e marciapiedi corretti, nessun piazzale.
+- **Riserva sulla luce delle catture:** in questa sessione le catture escono senza illuminazione indiretta (chiome e lati in ombra quasi neri,
+  cielo più saturo) anche con 40 catture di riscaldamento, `SCS_FINAL_COLOR_LDR`, viewport realtime acceso (`editor_set_viewport_realtime(True)`)
+  e `recapture_sky` sulla SkyLight della sequenza (valori della luce invariati: sole 8,0, cielo 2,5). Confronto con `uefn_luce_schiarita_pin.png`
+  (stessa camera): oggi molto più scura. È lo stato di render dell'editor dopo il riavvio, non la luce del gioco: le geometrie e i materiali si leggono.
+- Capture e RT rimossi, `collect_garbage`, `r.Streaming.FullyLoadUsedTextures` 0.
+
+### E. Validazione e stato
+`ValidateAssets` sui 12 asset + `MI_Incrocio_Props`, `MI_Incrocio_Props_DueFacce` + mappa: **15/15 validi, 0 avvisi**. Salvato dopo ogni passo,
+0 pacchetti sporchi. Memory Calculation non ricalcolata (richiede un avvio, lo fa l'utente): impatto trascurabile.
+
+### F. Temporanei e problemi aperti
+- ~~34 nuovi `LaSpezia/_Temp/TMPFIX53_*_LOD0/1/2`~~: cancellati (G).
+- ~~`MI_Incrocio_Props_DueFacce` senza utilizzatori~~: cancellata (G).
+- ~~4 auto nascoste del §52.B~~: rimosse (G).
+- Catture senza Lumen in questa sessione (D): da ricontrollare la luce in editor/gioco dall'utente.
+
+### G. Pulizia (2026-11-26, sera, cancellazioni autorizzate esplicitamente dall'utente)
+- **Asset:** controllo con l'asset registry (`get_referencers`, riferimenti hard + soft + management) e
+  `EditorAssetLibrary.find_package_referencers_for_asset` → **0 referencer** per tutti i 34 `LaSpezia/_Temp/TMPFIX53_*` (StaticMesh) e per
+  `LaSpezia/Arte/Incrocio/MI_Incrocio_Props_DueFacce`. Cancellati **35 asset** (34 + 1), nessuna eccezione. Gli altri 68 temporanei di
+  `_Temp` non toccati.
+- **Auto del §52.B** (individuate per posizione: X −320 e Z −100000 per le istanze, posizione originale per l'attore):
+  - attore `Arte_Viale_DiazAuto_19` (−320; −15840; 30), nascosto: **cancellato**;
+  - `Arte_VialeLC_Auto_B_v2_Argento`: rimossa l'istanza a (−320; −15300; −100000) (era i4, l'ultima) → **4 istanze**, i0-i3 invariate
+    ((620; −19310), (1280; −16780), (1280; −17320), (1280; −18400));
+  - `Arte_VialeLC_Auto_C_v2_BluScuro`: rimosse le istanze a (−320; −15570; −100000) e (−320; −16650; −100000) (i0 e i1, le uniche) →
+    **HISM vuoto (0 istanze)**; l'attore HISM resta nel livello (cancellarlo richiede una conferma a parte).
+  - Indici: nell'Argento nessuno slittamento (tolta l'ultima istanza); nel BluScuro non restano istanze. Gli indici "i4", "i0/i1" del §52.B
+    non valgono più: il §52.B resta solo come storico.
+- Attori **531 → 530**. `ValidateAssets` sulla mappa 1/1 valida, 0 avvisi; `EditorValidatorSubsystem` VALID sui due HISM. Salvati i 3
+  pacchetti di attori esterni toccati, **0 pacchetti sporchi**. Nessuna sessione di gioco.

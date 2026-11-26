@@ -456,9 +456,10 @@ def build_cartello_precedenza(coll, lod=0, name="SM_Morin_CartelloPrecedenza"):
     h = s * math.sqrt(3) / 2
     tri = [(x, s / 2, zt), (x, -s / 2, zt), (x, 0.0, zt - h)]          # visto da -X: +Y a sinistra
     uvs = [cell_uv("precedenza", 0.05, 0.93, 0), cell_uv("precedenza", 0.95, 0.93, 0), cell_uv("precedenza", 0.5, 0.07, 0)]
-    B.poly(tri, uvs)
+    # fix 2026-11-26: ordine dei vertici invertito SOLO nelle facce (i bordi restano costruiti su tri): fronte verso -X, retro verso +X
+    B.poly(tri[::-1], uvs[::-1])
     back = [(x + 0.015, -s / 2, zt), (x + 0.015, s / 2, zt), (x + 0.015, 0.0, zt - h)]
-    B.poly(back, [cell_uv("retro", 0, 1), cell_uv("retro", 1, 1), cell_uv("retro", 0.5, 0)])
+    B.poly(back[::-1], [cell_uv("retro", 0.5, 0), cell_uv("retro", 1, 1), cell_uv("retro", 0, 1)])
     if lod < 2:
         b = B._mark()
         for p, q in ((tri[0], tri[1]), (tri[1], tri[2]), (tri[2], tri[0])):
@@ -489,7 +490,7 @@ def build_cartello_obbligo(coll, lod=0, name="SM_Morin_CartelloObbligoDestra"):
         b = B._mark()
         for k in range(n):
             p, q = ring[k], ring[(k + 1) % n]
-            pk._quad(B.bm, [q, p, (p[0] + 0.015, p[1], p[2]), (q[0] + 0.015, q[1], q[2])])
+            pk._quad(B.bm, [p, q, (q[0] + 0.015, q[1], q[2]), (p[0] + 0.015, p[1], p[2])])   # fix 2026-11-26: bordo verso l'esterno
         B._cell(b, "retro")
     o = B.finish(name + _sfx(lod), coll)
     if lod == 0:

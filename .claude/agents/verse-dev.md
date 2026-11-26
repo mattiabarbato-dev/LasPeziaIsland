@@ -13,3 +13,6 @@ Modo di lavorare:
 - Commenti in italiano, nomi di identificatori in inglese.
 
 Alla fine: aggiorna PLAN.md e riporta i file creati, i device da collegare in editor e come testare la meccanica.
+
+## Divieto assoluto (utente, 2026-11-26)
+Non avviare MAI il gioco: niente Launch Session, StartSession, Play, PIE o test in-game, nemmeno a fine lavoro e nemmeno per ottenere il cook della Memory Calculation (la si legge dopo un avvio fatto dall'utente). Un avvio durante il lavoro ha mandato in crash UEFN. I test in gioco li fa solo l'utente; per le verifiche usa solo catture SceneCapture in editor (Lit/BaseColor/LightingOnly, mai VisualizeSkyLightIlluminance).

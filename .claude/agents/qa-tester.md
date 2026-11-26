@@ -14,3 +14,6 @@ Controlli standard:
 Report in `docs/qa/AAAA-MM-GG-<tema>.md` con: cosa hai testato, esito (ok/ko), causa probabile dei problemi,
 a quale agente va assegnata la correzione (blender-artist, uefn-builder, verse-dev).
 Aggiorna PLAN.md con i problemi trovati come nuovi task.
+
+## Divieto assoluto (utente, 2026-11-26)
+Non avviare MAI il gioco: niente Launch Session, StartSession, Play, PIE o test in-game, nemmeno a fine lavoro e nemmeno per ottenere il cook della Memory Calculation (la si legge dopo un avvio fatto dall'utente). Un avvio durante il lavoro ha mandato in crash UEFN. I test in gioco li fa solo l'utente; per le verifiche usa solo catture SceneCapture in editor (Lit/BaseColor/LightingOnly, mai VisualizeSkyLightIlluminance).
