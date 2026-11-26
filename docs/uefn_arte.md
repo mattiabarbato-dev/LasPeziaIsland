@@ -3077,7 +3077,7 @@ in alternativa i CSV v3/v1 restano validi.
 | `Arte_B2_Fascia_Fine_v2` (idem) | — | (55240, 0, 0) | |
 | `Arte_Arredi_Gazebo` | (2550, −9300, 15) | **(4040, −9320, 15)** | |
 | `Arte_Molo_Lampione2Globi_00` | (1300, −10600, 15) | **(1530, −10190, 15)** | |
-| `Arte_B2_Pav_Scritta_Morin` | (0, 0, 0) | **(420, 0, 0)** | |
+| `Arte_B2_Pav_Scritta_Morin` | (0, 0, 0) | **(420, 0, −15)** | Z −15 aggiunto il 2026-11-21: sul piazzale (quota 0) le lettere galleggiavano di 15 cm |
 | Camminamento B1/B2 (58/77), cordolo B1/B2 (27/34) | | invariati | già identici al CSV v5 |
 
 **Nascosti, non cancellati** (metodo §14, spostati nelle cartelle `Arte/Pavimentazione/Sostituiti` e `Arte/Blocco2/pav/Sostituiti`):
@@ -3415,3 +3415,122 @@ Un componente `HierarchicalInstancedStaticMesh` per attore, con `modify()` su at
 4. Guardie: camminano su camminamento e pontili (navmesh)? Quelle dei Blocchi 1-2 percorrono il percorso dalla X 60 m al molo? Ti vedono da
    lontano e ti inseguono? Si incastrano su palme o panchine? Arrivano allo spawn troppo presto (allora: vista 250 → 60 m o percorso da X 100)?
 5. Per spegnere il combattimento senza cancellare: i 4 generatori `EnabledAtGameStart` DISATTIVATO.
+
+## 49. Piazza Garibaldi in UEFN: import, posa, barriere, teletrasporti, strisce magiche (2026-11-26, ~02:45-04:10 ora locale)
+
+Sorgenti: `exports/piazza_garibaldi/` (47 asset × LOD0/1/2 = 141 FBX), CSV `garibaldi_arredi.csv` (119 istanze), texture
+`blender/textures/garibaldi/` (60 + 2 scritte generate in UEFN). Scheda `ref/piazza_garibaldi.md` §11-§13. Nessun attore preesistente
+cancellato; tre barriere del lato città **spostate/ridimensionate** (sotto, E). Attori nel livello 407 → **489** (+82).
+
+### A. Collocazione (§13)
+- **Traslazione della terna locale: T = (27500, −150000, 30000) uu** in XYZ nativo UE (LUF: Forward 27500, Left 150000, Up 30000).
+  Locale (X; Y; Z) m → UE = (27500 + 100·X, −150000 − 100·Y, 30000 + 100·Z); yaw locale → yaw UE = −yaw. Tutti gli asset hanno origine
+  (0,0,0) → posa = sola traslazione, yaw 0 (verificato: bbox in UE coerenti con la scheda, Y invertita).
+- Cioè **1,4 km verso la città** (dietro lo spawn) **e 300 m sopra lo zero**. Motivo: a 1-2 km a terra ci sono le mesh senza collisione del
+  fondale (colle cittadino, colline N/NO/O: quota massima 61-121 m entro 300 m dai punti candidati, letta dai vertici); a +300 m non
+  c'è nulla, il sole arriva libero (le colline non fanno ombra, la città sì ma è sotto) e la piazza è chiusa da facciate e fondali.
+- **Invisibile dalla passeggiata:** `LDMaxDrawDistance` 40000 uu (400 m) su tutti i componenti della piazza (HISM anche
+  `InstanceEndCullDistance` 40000). Dallo spawn la piazza è a 1,43 km: non viene disegnata (nemmeno le ombre). Catture puntate esattamente
+  sulla piazza: `docs/qa/uefn_garibaldi_invisibile_da_spawn.png`, `_invisibile_da_ponte.png` (solo cielo). Dentro la piazza il punto più
+  lontano visibile (torre del fondale Prione) è a ~180 m: nessun taglio.
+- La costruzione è già disattivata su tutta l'isola (`IslandSettings0.AllowBuilding` = NESSUNO, §47.D).
+
+### B. Asset (`LaSpezia/Garibaldi/{Suolo,Facciate,Fondali,Fontana,Arredi,Andata,Texture,Materiali}`)
+- Metodo §12/§43: LOD0 col nome finale (`StaticMeshToolset.ImportFile`, materiali/texture off, combine on), `_LOD1/_LOD2` come
+  `LaSpezia/_Temp/TMPG_Garibaldi_*` (94 temporanei, nessuna MI, nessun referencer), `remove_lods` + `set_lod_from_static_mesh(..., True)` e
+  rimappatura delle sezioni per nome di slot (0 slot mancanti). Nanite off, Use Simple Collision As Complex, soglie 1,0/0,2/0,08,
+  MinLOD Low/Medium 2 solo sugli arredi. UCX arrivati con l'import: suolo 8, facciate 1-2, fondali 2 (solo i muri laterali), fontana 21.
+  Rimossa la collisione automatica (1 convesso) da `SM_Garibaldi_Fontana_Acqua` (deve essere senza) e `SM_Garibaldi_Intarsio` (a filo del suolo).
+- 47 mesh, triangoli totali **75 758 / 42 326 / 13 137** (LOD0/1/2). Bbox (uu, locali): suolo X −5000..4500 · Y −5600..8200 · Z 0..12;
+  fontana X −682..643 · Y ±643 · Z −3..321; acqua ±396 · Z 70..107; facciate Z 0..1840-2420; fondale Prione fino a Y 18044 e Z 5102 (torre).
+- Arredi dal CSV: 9 attori singoli (`Garibaldi_Arredo_*`, duplicati da `Arte_Arredi_Gazebo`) + 16 HISM (`Garibaldi_Arredi_*`, da
+  `Arte_Arredi_Tombini` + `clear_instances`), 119 istanze, colonne `ue_x/ue_y/ue_z/ue_yaw/scala` sommate a T. Riusati senza override
+  `SM_Molo_*`, `SM_Morin_*`, `SM_Albero_LatifogliaA/B` (scala 0,7).
+
+### C. Materiali (31 MI, 3 master nuovi, `LaSpezia/Garibaldi/Materiali`)
+| MI | Master | Texture |
+|---|---|---|
+| `MI_Garibaldi_{Lastre,Cubetti,Asfalto,Dettagli,Marmo,MarmoLastre,MarmoScultura,CubettiMarmo,PietraScura,FontanaDettagli,ArchiA,Segnaletica}` | `M_Morin_Master_PBR` (`Macro_Int` 0) | proprie D/N/ORM |
+| `MI_Garibaldi_Intonaco_<9 colori>` | idem | `_D` propria, `Intonaco_N/ORM` condivise |
+| `MI_Garibaldi_Bugnato_Arenaria/_Grigio` · `_Crema` | idem | `Bugnato_N/ORM` · **`BugnatoLiscio_N/ORM`** |
+| `MI_Garibaldi_Ringhiere` | **`M_Garibaldi_Master_Ringhiere`** (masked, two-sided, clip 0,33): PBR masked + emissivo = D × maschera (UV.v > 0,75, riga "luminarie" dell'atlante, e R > 0,85) × `Emissive_Intensita` 6 | Ringhiere_D (alfa)/N/ORM |
+| `MI_Garibaldi_Acqua` · `_Schiuma` | **`M_Garibaldi_Master_Acqua`** (Translucent, Surface Per Pixel Lighting): due campionamenti in panner di `T_Garibaldi_Acqua_N` (`Velocita` 0,03, `Normal_Int` 0,6), `Roughness` 0,05, `Opacita` 0,55; schiuma: `Texture_Mix` 0, tinta (0,85; 0,90; 0,90), opacità 0,85 | Acqua_D/N |
+| `MI_Garibaldi_StrisceMagiche_Andata/_Ritorno`, `MI_Garibaldi_Scritta_Andata/_Ritorno` | **`M_Garibaldi_Master_StrisceMagiche`** (masked): emissivo che pulsa con un'onda che corre lungo `Direzione` (posizione mondo / `Lunghezza_Onda_uu` 600 − tempo / `Periodo` 1,6 s, `Minimo` 0,25-0,45, `Esponente` 3); maschera = canale R della scritta se `Usa_Testo` 1 | `T_Garibaldi_Scritta_*` |
+
+- Texture: 60 importate (D sRGB, Compress Without Alpha tranne `Ringhiere_D`; N Normalmap senza flip, DirectX; ORM Masks), LODBias 0,
+  tutte con dati (GetSize > 32). Scritte: `T_Garibaldi_Scritta_Andata/_Ritorno` 2048 × 1024 disegnate con `Canvas.draw_text` (Roboto Bold
+  runtime a 300 px, font temporaneo `_Temp/TMPG_Font_Scritte`, lettere allungate 3:1 per la lettura radente), PNG in `blender/textures/garibaldi/`.
+- Andata oro (1,0; 0,78; 0,30), `Emissivo` 5 (strisce) / 3 (scritta), onda verso la città (−Y UE); ritorno azzurro (0,35; 0,75; 1,0),
+  3 / 2,5, onda verso il fondo del Prione.
+
+### D. Barriere invisibili (`Garibaldi/Barriere`, duplicati di una barriera esistente, materiale INVISIBILE)
+- Le collisioni dei fondali sono **solo i muri laterali**: la parete di fondo e il pavimento delle vie oltre il suolo non hanno collisione.
+- `Garibaldi_Barriera_Fondale_<Via>` (6): profondità 0,5 unità, altezza 10 (Z 0..31,4 m), faccia esterna 0,5 m prima del fondo, larghezza
+  Fiume/Torino/Prione 3 unità, Isengard 2, Spallanzani 4, Viale 7. Assi delle vie ricavati dai muri laterali (trace) e fondo dai vertici delle
+  mesh: le vie sono più lunghe della scheda (fondo a ~61 m dallo sbocco per Fiume/Torino, 65 Viale, 91 Prione, 33 Isengard, 58 Spallanzani).
+- `Garibaldi_Barriera_Pavimento_<Via>` (5): lastre di barriera alte 0,05 unità con il piano a Z 0 sotto i tratti delle vie senza collisione
+  (2373 celle da 1 m senza suolo trovate dalla prova di riempimento; dopo le lastre 0).
+- `Garibaldi_Barriera_Soffitto`: 40 × 50 unità a +27 m (sopra il cornicione più alto, F 24,2 m).
+- **Controllo dei 4 punti** (Torino O, Fiume E, Prione E, Spallanzani S): trace laterali ogni 3 m dallo sbocco al fondo: collisione continua
+  facciata → fondale (es. Torino O `Facciata_TorinoO` fino a 12 m, poi `Fondale_Torino`; Prione E `Facciata_D_Piazza` → `Fondale_Prione` a 6-9 m).
+- **Prova di riempimento** (BFS a passi di 1 m e trace a 1 m da terra, barriere come impronte 2D, perché i trace non vedono le barriere):
+  7245 celle raggiungibili dall'arrivo, **0 fughe**, tutte e 6 le barriere di fondo toccate, area raggiungibile X −75..72 · Y −141..84 m locali.
+
+### E. Andata (soluzione b, `Garibaldi/Andata`) — coordinate di progetto
+- **Varco X 14,0-16,5** fino a Y 123,1: `Barriera_LatoCitta_SO` **larghezza 10 → 9 unità**, centro X −9,5 → **−11,6** (ora X −34,64..11,44);
+  `Barriera_LatoCitta_RaccordoSO` spostata X 15,73 → **12,72** (ora X 11,44..14,00, stesso Y 118,65-123,77: muro sinistro del varco);
+  `Barriera_LatoCitta_Parcheggio` spostata X 61,44 → **62,58** (ora X 16,50..108,66, stesso Y: muro destro); nuova `Garibaldi_Varco_Fondo`
+  (0,5 × 0,5 unità) X 13,97-16,53 · Y 123,10-125,66: il giocatore non arriva alla corsia delle auto (Y ≥ 124,2). Per tornare com'era: SO
+  larghezza 10 e X −9,5; RaccordoSO X 15,73; Parcheggio X 61,44; disattivare i teletrasporti d'andata.
+- **Pavimento:** sotto le barre c'è già la collisione di `Blockout_Fondale_v5` a Z 0 (trace a Y 121-122,5): la box non serve; l'asfalto
+  dell'incrocio (Z +0,02) finisce a Y 120,85, quindi 2 cm di gradino in discesa.
+- `Garibaldi_Teletrasporto_Andata_0/_1` (`PID_Device_Teleporter`) a (14,62 / 15,88; 122,0; 0), yaw UE −90: le due fenditure (capsula
+  0,7 × 1,3 m) coprono X 13,97-16,53. Gruppo **G** → destinazione **H**.
+- `Garibaldi_Andata_StrisceMagiche` (HISM, 16 istanze di `SM_Garibaldi_StrisciaMagica` 2,5 × 0,5 m, Z +0,035) sopra tutte le barre
+  dell'attraversamento (Y 121,5 + k, k 0-9; 132,4 + k, k 0-5): l'onda dorata corre verso la città anche oltre la barriera.
+- `Garibaldi_Andata_Scritta` "VAI VERSO / PIAZZA GARIBALDI" (`SM_Garibaldi_Scritta_Andata` 9 × 9 m scalato 0,36 in Y) a (15,25; 115,9), Y
+  114,28-117,52, sull'asfalto dell'incrocio. Leggibile dallo spawn: `docs/qa/uefn_garibaldi_andata_spawn.png` (dal PlayerStart 2, girandosi
+  verso la città). Mesh piane create con GeometryScript (`create_new_static_mesh_asset_from_mesh`), senza collisione né ombre.
+- **Accensione da trigger: non fatta.** I device classici non cambiano un parametro di materiale; si è usato il ripiego previsto: strisce e
+  scritta pulsano sempre. Un'accensione vera richiede Verse (verse-dev) o una luce `PID_Device_PointLight` + volume.
+
+### F. Arrivo e ritorno (`Garibaldi/Device`)
+- `Garibaldi_Teletrasporto_Arrivo` locale (−2; −31), yaw UE −86,3 (guarda la fontana), gruppo **H** → destinazione **Z** (vuota: inerte).
+- `Garibaldi_Teletrasporto_Ritorno_0/1/2` all'imbocco del Prione, 8,5 m dentro la via (centro locale (−9,26; −65,07)), a −1,3 / 0 / +1,3 m
+  di lato (copertura ~3,9 m su 9,4), yaw UE 108,2; gruppo **I** → **J**. `Garibaldi_Ritorno_StrisceMagiche` (5 barre azzurre lungo la via)
+  e `Garibaldi_Ritorno_Scritta` "TORNA ALLA / PASSEGGIATA MORIN" (8 × 3,6 m, 3,5 m dentro la via). Si può passare di lato e visitare il resto
+  del Prione (91 m).
+- `Garibaldi_Teletrasporto_Destinazione` sulla passeggiata a (15,25; 112,0; 0,01), yaw UE 90 (verso il mare), gruppo **J** → **Y** (inerte):
+  9 m prima delle fenditure d'andata, 2,3 m prima della scritta.
+- Opzioni comuni: fenditura invisibile, orienta il giocatore SÌ, posizione relativa NO, conserva quantità di moto NO, effetti visivi e sonori SÌ.
+  `PlaceDevice` ha ruotato i teletrasporti di +90° (come §47): yaw corretti con `set_actor_location_and_rotation` e riletti.
+
+### G. Verifiche
+- Trace verticali: suolo Z 0 ovunque nella piazza; fontana piattaforma 0,16 (r 5-6,3 m), bordo-sedile **0,94** (r 4,2-4,7: gradino 78 cm
+  dalla piattaforma, è il sedile reale: si sale saltando), fondo vasca 0,35 (r 2-3,8), basamento/scultura 1,4-2,35; acqua senza collisione.
+- Catture (`docs/qa/`, 1600 × 900, `r.Streaming.FullyLoadUsedTextures 1`, doppio render): `uefn_garibaldi_arrivo.png`, `_prione.png`,
+  `_prione_luminarie.png` (lampadine accese), `_andata_spawn.png`, `_invisibile_da_spawn.png`, `_invisibile_da_ponte.png`, `_alto.png`.
+- **Memoria (Memory Calculation, sorgente "Pubblica"):** prima **22.264.842 byte** (7,08 %, cook del 25/11 18:22) → dopo
+  **26.580.901 byte** (**8,45 %** di 314.572.800; cook della sessione del 26/11 03:03). +4,3 MB.
+- Sessione: avviata (cook riuscito) e chiusa subito: nessuna prova di gioco possibile (lo strumento non muove il giocatore). Nel log del client
+  9 righe `LogMaterial: Error: Loading a material resource None with an invalid ShaderMap!` al fotogramma 9 dell'avvio, prima del caricamento
+  della mappa: non attribuibili alla piazza, da tenere d'occhio.
+- `ValidateAssets` su `LaSpezia/Garibaldi` (146 asset) + mappa: **147/147 validi, 0 avvisi** (corretto un errore di compilazione del master
+  Ringhiere: maschera di canale a 2 componenti). Salvataggio: 0 pacchetti sporchi.
+
+### H. Temporanei e problemi aperti
+- `_Temp/TMPG_Garibaldi_*` (94 mesh) e `_Temp/TMPG_Font_Scritte`: senza referencer, eliminabili con conferma dell'utente.
+- Fenditure dei teletrasporti: capsule strette (0,7 × 1,3 m); al Prione si può passare a lato (voluto). Da provare in sessione.
+- Barriere-pavimento delle vie a Z 0, marciapiedi del fondale a +12 cm: in fondo alle vie i piedi affondano di 12 cm sui marciapiedi.
+- Il teletrasporto d'arrivo potrebbe mostrare una base anche con la fenditura nascosta: verificare in gioco.
+
+### I. Da provare in sessione (utente)
+1. Allo spawn girarsi verso la città: si legge "VAI VERSO / PIAZZA GARIBALDI" e le barre pulsano in oro verso il viale?
+2. Entrare nel varco (fra il semaforo e il parcheggio): si cammina sulle barre senza cadere? Il teletrasporto scatta su entrambe le metà del
+   varco? Oltre Y 123 si è fermati prima della corsia delle auto?
+3. Arrivo: si compare a ~31 m dalla fontana guardandola (palazzo G con gli archi dietro)? Nessuna base strana sotto i piedi?
+4. Giro della piazza: nessun punto da cui si esce o si vede il vuoto (fondo delle 6 vie, tetti); si cammina in fondo alle vie
+   (barriere-pavimento)? Si sale sul bordo della fontana e si entra nell'acqua bassa?
+5. Ritorno: strisce azzurre e "TORNA ALLA PASSEGGIATA MORIN" all'imbocco del Prione portano davanti alle strisce d'andata guardando il mare,
+   senza rimbalzare in piazza?
+6. Dalla passeggiata, dal ponte e dal Molo Italia la piazza non si vede mai in cielo.

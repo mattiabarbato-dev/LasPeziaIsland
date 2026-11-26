@@ -1439,10 +1439,27 @@ illuminano vicino allo spawn con la scritta a terra "VAI VERSO PIAZZA GARIBALDI"
       va in una vasca), arredi (dehors, ombrelloni, fioriere, tende, lanterne, totem, panchina, cestini, monopattini, moto, alberi del
       Viale); lampioni quando arrivano le foto. Texture anche dalle foto web W1-W10 [WEB] (senza filigrane, persone, targhe).
       Coordinate dalla GeoJSON locale; **fontana e scultura dallo schizzo quotato di `ref/piazza_garibaldi.md` §5.8** (misure §5.3-5.7).~~ (fatto: voce sopra)
-- [ ] (uefn-builder) Scegliere il punto dell'isola (vincoli in scheda §13), importare e posare la piazza (solo traslazione, yaw 0),
-      barriere invisibili davanti ai fondali, build disattivato o soffitto sopra i cornicioni, spawn d'arrivo, teletrasporti andata/ritorno,
-      strisce magiche (materiale emissivo acceso da trigger) e scritte a terra "VAI VERSO PIAZZA GARIBALDI" / "TORNA ALLA PASSEGGIATA MORIN".
-- [ ] (verse-dev, solo se i device non bastano) accensione in sequenza delle strisce magiche.
+- [x] (uefn-builder, 2026-11-26) **Piazza in UEFN** (`docs/uefn_arte.md` §49): terna locale traslata a **T = (27500, −150000, 30000) uu**
+      (1,4 km verso la città e 300 m in quota, fuori dalle mesh del fondale; draw distance 400 m su tutto: invisibile dalla passeggiata,
+      catture di controllo). 47 mesh in `LaSpezia/Garibaldi/` con LOD1/2 dagli FBX (75 758 / 42 326 / 13 137 tri), 119 arredi dal CSV
+      (9 attori + 16 HISM), 62 texture, 31 MI + 3 master nuovi (Ringhiere con lampadine emissive, Acqua translucida con normal in panner,
+      StrisceMagiche pulsanti). Outliner `Garibaldi/*`, 82 attori nuovi (407 → 489). Barriere: 6 davanti ai fondi delle vie, 5 pavimenti
+      invisibili in fondo alle vie (i fondali hanno collisione solo sui muri laterali), soffitto a +27 m; prova di riempimento: 0 fughe.
+      Andata (b): varco X 14,0-16,5 (SO 10 → 9 unità e spostata, RaccordoSO e Parcheggio spostate, nuova `Garibaldi_Varco_Fondo` a Y 123,1),
+      2 teletrasporti sulle barre, 16 strisce dorate pulsanti, scritta "VAI VERSO / PIAZZA GARIBALDI" leggibile dallo spawn. Arrivo (−2; −31)
+      verso la fontana. Ritorno: 3 teletrasporti + strisce azzurre + "TORNA ALLA / PASSEGGIATA MORIN" all'imbocco del Prione → passeggiata
+      (15,25; 112) verso il mare. Memoria 22,26 → **26,58 MB (8,45 %)**. Validazione 147/147, salvato. Catture `docs/qa/uefn_garibaldi_*.png`.
+      Aperti: accensione da trigger non fatta (pulsano sempre); temporanei `_Temp/TMPG_Garibaldi_*` (95) da eliminare con conferma;
+      prova in sessione dell'utente (§49.I).
+- [x] (utente, 2026-11-26) Prova in sessione: **il teletrasporto funziona bene**. La scritta/strisce non pulsano (bassa priorità, da
+      rivedere più avanti). Osservazione: le vie della piazza **non devono finire a vicolo cieco** (nella realtà proseguono): si devono
+      vedere le vie che continuano, con palazzi solo in lontananza.
+- [ ] (blender-artist + uefn-builder) **Vie aperte**: togliere le case trasversali che chiudono le 6 vie, prolungare le vie in prospettiva
+      (facciate a dettaglio decrescente fino a 150-300 m, palazzi lontani), barriera invisibile al limite giocabile.
+- [ ] (geo-scout → blender-artist → uefn-builder) **Lato città davanti alle strisce d'andata** (Viale Italia): ciò che si vede dalle strisce
+      del teletrasporto — padiglione del "Pin" nei Giardini pubblici, siepe rossa e recinzione, semafori, portali dell'attraversamento,
+      spartitraffico — dalle foto `ref/foto/vista/pin*.png`, `giardini*.png`, `giostre*.png`, `attraversamento_pedonale_*`, `viale armando diaz.png`.
+- [ ] (verse-dev, facoltativo, bassa priorità) strisce magiche che pulsano davvero / si accendono all'avvicinarsi (oggi non pulsano in gioco).
 
 ---
 
@@ -1465,3 +1482,4 @@ illuminano vicino allo spawn con la scritta a terra "VAI VERSO PIAZZA GARIBALDI"
 | 2026-11-21 | Prova di combattimento (TEST) sul Molo Italia: forziere + generatori di armi, Generatore di guardie senza Verse, teletrasporti spawn ↔ molo, `DropAllItemsOverride` ForceKeep | Richiesta dell'utente per capire il combattimento; reversibile (cartella `Test_Combattimento`), la modalità resta rimandata; dettagli in `docs/uefn_arte.md` §47 |
 | 2026-11-21 | L'isola diventa una **sandbox di esplorazione con combattimento facoltativo**: NPC di popolamento, casse sparse, 12 guardie distribuite con percorso di pattuglia, spawn all'inizio della passeggiata (X 17 m) verso Sirena e ponte | Richiesta dell'utente dopo la prova del §47; la corsa a tempo (CLAUDE.md §1) resta rimandata; CLAUDE.md non modificato; dettagli in `docs/uefn_arte.md` §48 |
 | 2026-11-25 | **Piazza Garibaldi** come zona separata a teletrasporto (strisce magiche "VAI VERSO PIAZZA GARIBALDI" vicino allo spawn, ritorno dalla piazza), a 1-2 km dalla passeggiata, racchiusa dalle facciate; terna locale con origine al centro della fontana e assi come il progetto (X az 41,3°) | Decisione dell'utente; scheda `ref/piazza_garibaldi.md` (geo-scout); dettagli in `docs/decisioni.md` |
+| 2026-11-26 | Piazza Garibaldi in UEFN a T = (27500, −150000, 30000) uu (1,4 km verso la città, +300 m), draw distance 400 m; varco d'andata ottenuto spostando/ridimensionando 3 barriere esistenti; strisce magiche sempre pulsanti (niente trigger) | Fuori dalle mesh del fondale e invisibile dalla passeggiata; nessuna cancellazione; i device classici non accendono un materiale; dettagli in `docs/uefn_arte.md` §49 e `docs/decisioni.md` |

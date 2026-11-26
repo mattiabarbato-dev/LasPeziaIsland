@@ -421,3 +421,6 @@ di un portale immobiliare) e W3 (filigrana Dreamstime). Nessuna persona, targa o
   (serranda px (60,180)-(180,350), sbarre px (455,150)-(470,380)). Nessuna persona, targa o scritta copiata.
 - `T_Garibaldi_Segnaletica_D/N/ORM` (nuova, 1024): pannello grigio-azzurro a righe con frecce in cerchi rossi e pittogrammi blu, disco blu "i" + QR;
   **grafica inventata** sul modello di `oggetti.png` [SV] (nessun logo né QR reale). Nomi delle mete in testo geometrico (luoghi reali).
+
+### Scritte a terra della Piazza Garibaldi (uefn-builder, 2026-11-26)
+- `blender/textures/garibaldi/T_Garibaldi_Scritta_Andata.png`, `T_Garibaldi_Scritta_Ritorno.png`: testo disegnato in UEFN con il font **Roboto** (Google, Apache License 2.0, incluso nel motore); nessuna foto.
