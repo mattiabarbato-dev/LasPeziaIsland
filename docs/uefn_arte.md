@@ -3981,3 +3981,236 @@ resta nel progetto senza utilizzatori (cancellabile con conferma).
     non valgono più: il §52.B resta solo come storico.
 - Attori **531 → 530**. `ValidateAssets` sulla mappa 1/1 valida, 0 avvisi; `EditorValidatorSubsystem` VALID sui due HISM. Salvati i 3
   pacchetti di attori esterni toccati, **0 pacchetti sporchi**. Nessuna sessione di gioco.
+
+## 54. Sessione multiplayer aperta (hangout senza fine partita) (2026-11-26, sera)
+
+Richiesta dell'utente: chi entra nell'isola finisce nella sessione condivisa con chi è già dentro, senza fare il gruppo, e la partita
+non finisce mai. Toccate **solo** le impostazioni dell'isola. Nessun attore cancellato o aggiunto (530), nessuna sessione di gioco
+avviata, nessuna pubblicazione. Chat di prossimità (§52.E: Attenua voce, 5 m + 25 m) invariata.
+
+### A. Lettura completa di `IslandSettings0`
+Device `IslandSettings0` (`Device_ExperienceSettings_V2_UEFN_C`, `...LasPezia_Island:PersistentLevel.IslandSettings_0`),
+`ListClassicDeviceOptions`: **287 opzioni** lette (dump prima/dopo nello scratchpad della sessione, non versionato). Valori rilevanti:
+
+| Opzione (nome interno / pannello) | Valore prima | Note |
+|---|---|---|
+| `MaxPlayers` / Giocatori max | 16 | valori ammessi 1-16, 20, 24, 30, 32, 40, 48, 50, 60, 70, 80, 90, 100 (max **100**) |
+| `Matchmaking_MinPlayers` / Minimo di giocatori | 1 | 1-100; "si applica solo alle partite pubbliche" |
+| `Matchmaking_OvertimePlayerTarget` / Target giocatori fase supplementare | 1 | solo partite pubbliche |
+| `Matchmaking_QueueMainDuration` / Durata fase principale coda | 0 s | 0-120 s; solo partite pubbliche |
+| `Matchmaking_QueueOvertimeDuration` / Durata fase supplementare coda | 0 s | 0-120 s; solo partite pubbliche |
+| `JoinInProgressBehavior` / Comportamento Ingresso in corso | **SpawnDuringNewRound** (GENERAZIONE DURANTE NUOVO ROUND) | con un solo round senza fine chi entrava aspettava un round che non arriva mai |
+| `bJoinInProgressAssignedTeamOverride` / Sovrascrivi squadra assegnata durante Ingresso in corso | NO | `JoinInProgressAssignedTeam` = 1 |
+| `MMSBackfill` / Riempimento slot giocatori SMM | ABILITATO | il matchmaking riempie gli slot liberi di una sessione in corso |
+| `SocialJoining` / Ingresso tramite spazio social | ABILITATO | unirsi a un amico già in partita; "non influenza le partite private" |
+| `CreativeMatchmakingPrivacy` / Privacy di matchmaking dell'isola | Public (SOLO PUBBLICHE) | i giocatori non possono scegliere una partita privata: sempre matchmaking pubblico |
+| `TeamFillOption` / Opzioni riempimento squadra | MustFill | inattiva (serve Squadre = indice, dimensione ≥ 2) |
+| `Teams` / Squadre | **FreeForAll** (TUTTI CONTRO TUTTI) | 102 valori: COOPERATIVA, TUTTI CONTRO TUTTI, PERSONALIZZATA, 2…100 squadre |
+| `TeamSize` / Dimensione squadra | Dynamic (DINAMICA) | tooltip: PERSONALIZZATA + DINAMICA blocca il matchmaking (non è il nostro caso) |
+| `bAllowFriendlyFire` / Consenti fuoco amico | NO | |
+| `TeamRotation` / Rotazione squadra | DISABILITATO | |
+| `TotalRounds` / Round totali | 1 | 1-100 |
+| `RoundTimeLimit` / Limite di tempo | NESSUNO | |
+| `AutoStart` / Avvio automatico | **0** (disattivato) | 0-90 s. Tooltip: disattivato = sui server privati attende l'avvio manuale, sui pubblici conto alla rovescia di **90 s**; "si applica solo alle isole pubblicate" |
+| `GameStartCountdown` / Conto alla rovescia avvio del gioco | 0 s | |
+| `bForceStartAtMaxPlayers` / Forza inizio con massimo di giocatori | SÌ | `ForceStartDelay` 5 s |
+| `bLastStandingEndsGame` / Chi resta in piedi termina la partita | NO | |
+| `bAllTeamsMustFinish` / `bEndGameOnMatchPointWin` / `bFastestTimeWin` | NO / NO / DISABILITATO | |
+| `GameWinCondition` / Condizione di vittoria partita | MostRoundWins | senza condizioni di fine non scatta |
+| `EliminationsToEnd`, `AIEnemyEliminationsToEnd`, `ObjectivesToEnd`, `CollectItemsToEnd`, `StatToEnd` | NO (tutte) | nessuna condizione di fine partita |
+| `RoundWinConditionFilter` / Condizione di vittoria del round | NESSUNO | |
+| `SpawnLocation` / Luogo di generazione | SpawnPads (PEDANE DI GENERAZIONE) | `SpawnPadSelection` CASUALE |
+| `RespawnWaveType` / Tipo di rigenerazione | INDIVIDUALE | `RespawnTime` 1 s |
+| `SpawnLimit` / Limite di generazioni | vuoto (illimitato) | `AfterLastSpawnGoTo` = SPETTATORE, mai raggiunto |
+| `bOnlyAllowRespawnIfSpawnPadsFound` | NO | |
+| `bIsPlayerTriggeredRespawnAllowed` / Consente la rigenerazione manuale | SÌ | |
+| `bInvincibility` / Invincibilità | NO | |
+| `PickaxeDamagePreset` / Danni del piccone | GIOCATORI E GUARDIE | con squadra unica e fuoco amico NO non colpisce gli altri giocatori |
+| `DropAllItemsOverride` / `AllowBuilding` | TIENI / NESSUNO | §47.D |
+| `PostGameSpawnLocation` / Luogo di generazione post-partita | AVVIO ISOLA | |
+
+**Device che possono terminare la partita nel livello: nessuno.** Nessun End Game device, Timer, Round Settings, Score Manager né device
+Verse (`creative_device`) piazzato. Classi di device presenti: 34 Barriere V2, 9 Personaggi V2 + 1 Generatore di personaggi (NPC),
+7 Teletrasporti V2, 8 Acqua V2, 4 Generatori di oggetti V3 (armi/cura del §47), 1 Day Sequence Modifier, 1 Lettore audio, 1 Sequenza
+cinematica, 3 pedane di generazione (`BP_Creative_Player_Spawner_Prop_C`, cartella `Device/Spawn`), casse e munizioni (`Tiered_*`).
+Pedane: tutte "Sempre", squadra QUALSIASI, Usa come avvio isola SÌ; **`Player 2 Spawn Pad` ha Classe giocatore = CLASSE 4**, mentre
+la classe predefinita dell'isola è NESSUNA CLASSE: probabilmente lì non nasce nessuno (si usano le pedane 1 e 3). Non modificata: da
+decidere con l'utente (portarla a QUALSIASI).
+
+### B. Modifiche (`SetClassicDeviceOption`)
+| Opzione (nome interno / pannello) | Prima | Dopo |
+|---|---|---|
+| `JoinInProgressBehavior` / Comportamento Ingresso in corso | SpawnDuringNewRound (GENERAZIONE DURANTE NUOVO ROUND) | **SpawnImmediately (GENERAZIONE IMMEDIATA)** |
+| `Teams` / Squadre | (TeamType=FreeForAll,TeamIndex=1) TUTTI CONTRO TUTTI | **(TeamType=Cooperative,TeamIndex=1) COOPERATIVA**: tutti nella stessa squadra |
+| `AutoStart` / Avvio automatico | 0 (disattivato → 90 s sui server pubblici) | **1 s** |
+
+Restano come erano perché già adatte: `MaxPlayers` 16, `Matchmaking_MinPlayers` 1, `MMSBackfill` e `SocialJoining` ABILITATO, privacy
+SOLO PUBBLICHE, `TotalRounds` 1, `RoundTimeLimit` NESSUNO, tutte le condizioni di fine NO, `bAllowFriendlyFire` NO (con la squadra unica
+= niente danni fra giocatori), respawn individuale 1 s illimitato sulle pedane. Rilette le 287 opzioni dopo: cambiate solo queste 3;
+`TeamSize` resta DINAMICA (irrilevante con COOPERATIVA). Per tornare indietro: `Teams` = `(TeamType=FreeForAll,TeamIndex=1)`,
+`JoinInProgressBehavior` = `SpawnDuringNewRound`, `AutoStart` = `0`.
+
+Scelte motivate:
+- **Giocatori max 16 (invariato).** Il massimo ammesso è 100. Non alzato senza una prova di prestazioni (livello denso: 530 attori, NPC,
+  texture 2-4K) che qui non si può fare; con poco traffico 16 bastano. Se l'utente vuole di più: 20, 24, 32 … (valori ammessi).
+- **Squadre COOPERATIVA** invece di "tutti contro tutti": un'unica squadra, quindi niente danni tra giocatori (fuoco amico NO, anche il
+  piccone). Guardie/NPC ostili, armi del §47 e danni da caduta restano. Non esiste un'opzione "PvP off" separata; `bInvincibility` non toccata.
+- **Avvio automatico 1 s**: la partita parte subito anche con un solo giocatore; da lì chi arriva entra "in corso" e nasce subito.
+
+### C. Cosa NON si controlla dall'editor
+- Matchmaking, riempimento (`MMSBackfill`), opzioni `Matchmaking_*` e `AutoStart` valgono **solo sull'isola pubblicata / partite pubbliche**
+  (fonte: tooltip delle opzioni, "si applica solo alle partite pubbliche", "si applica solo alle isole pubblicate"; `SocialJoining`: "non
+  influenza le partite private"). Le sessioni di modifica e le versioni private / codici di prova non uniscono sconosciuti: ci entrano solo
+  i membri del team e gli invitati (conoscenza generale di UEFN, non trovata nella documentazione interna del progetto).
+- Quanti giocatori si incontrano dipende dal traffico e dalla regione di matchmaking: il servizio apre un nuovo server quando uno è pieno,
+  e giocatori di regioni diverse finiscono su server diversi.
+- Quanto resta acceso un server (vuoto o pieno) lo decide Epic, non le impostazioni dell'isola.
+- Non provato in gioco (divieto di avvio): la prova la fa l'utente, idealmente sull'isola pubblicata con due account.
+
+### D. Validazione e stato
+Salvato il pacchetto del device (`__ExternalActors__/LasPezia_Island/2/47/NXCDMEI8PZPMRV0QIYLWSC`), **0 pacchetti sporchi**.
+`ValidateAssets` sulla mappa 1/1 valida, 0 errori, 0 avvisi; `EditorValidatorSubsystem` (MANUAL) su `IslandSettings0`: VALID. Attori 530.
+
+### E. PvP tra giocatori: Squadre di nuovo TUTTI CONTRO TUTTI (2026-11-27)
+Decisione dell'utente 2026-11-27: **PvP sì**. Su `IslandSettings0` cambiata **solo** `Teams`:
+`(TeamType=Cooperative,TeamIndex=1)` COOPERATIVA → **`(TeamType=FreeForAll,TeamIndex=1)` TUTTI CONTRO TUTTI** (ogni giocatore
+è nemico di tutti gli altri, quindi i danni fra giocatori valgono senza bisogno del fuoco amico). Restano `JoinInProgressBehavior` =
+SpawnImmediately, `AutoStart` = 1 s, chat di prossimità (Attenua voce, smorzamento 25 m) e tutto il resto. Rilette le 287 opzioni prima
+e dopo: l'unica differenza (valore o stato attivo) è `Teams`.
+
+Opzioni che riguardano il danno fra giocatori (lette, **nessuna cambiata**; nessuna impedisce il PvP):
+
+| Opzione (nome interno / pannello) | Valore | Effetto sul PvP |
+|---|---|---|
+| `bInvincibility` / Invincibilità | NO | i giocatori possono subire danni |
+| `bInvincibilityEnabled` / Invincibilità (sezione Modalità Modifica) | NO | solo modalità modifica |
+| `bAllowFriendlyFire` / Consenti fuoco amico | NO | irrilevante con TUTTI CONTRO TUTTI (non ci sono compagni) |
+| `PickaxeDamagePreset` / Danni del piccone | GIOCATORI E GUARDIE | il piccone colpisce i giocatori... |
+| `Enabled` / Inizia con un piccone | **NO** | ...ma i giocatori **non nascono col piccone**: il PvP passa dalle armi dei Generatori di oggetti V3 e delle casse (§47). Per il PvP a mani nude andrebbe portato a SÌ (non toccato, da decidere con l'utente) |
+| `WeaponQueryIndex` / Filtro arma danneggia l'utilizzatore | TUTTI | |
+| `DamageToDeal` / Danno a sé all'impatto | 0 | |
+| `MaxHealth` / `StartingHealthPercentage` | 100 / 100 % | |
+| `StartingShieldPercentage` / `MaxShields` | NESSUNO SCUDO / 100 | si parte senza scudo |
+| `AllowHealthRecharge` / `AllowShieldRecharge` | NO / NO | niente rigenerazione automatica |
+| `HealthSiphonValue` / Salute guadagnata all'eliminazione | 0 | |
+| `DropAllItemsOverride` / Oggetti giocatori eliminati | TIENI | chi viene eliminato non perde le armi |
+| `EliminationsToEnd` / Eliminazioni per finire | NO | le eliminazioni non chiudono la partita |
+| `StatMultiplier` / Punteggio eliminazione | 0 | le eliminazioni non danno punti |
+| `bShouldDisplayKillFeed` / Mostra Feed eliminazioni | SÌ | |
+| `bFallDamageV2` / Danni da caduta | SÌ, ma opzione non attiva (nascosta da altre impostazioni) | non riguarda il PvP |
+| `RespawnWaveType` / `RespawnTime` | INDIVIDUALE / 1 s, illimitato | chi viene eliminato rinasce subito sulle pedane |
+
+Salvato il pacchetto del device (`__ExternalActors__/LasPezia_Island/2/47/NXCDMEI8PZPMRV0QIYLWSC`), **0 pacchetti sporchi**.
+`ValidateAssets` sulla mappa 1/1 valida, 0 errori, 0 avvisi; `EditorValidatorSubsystem` (MANUAL) su `IslandSettings0`: VALID. Attori 530.
+Nessuna sessione avviata: la prova del PvP la fa l'utente (servono due giocatori). Per tornare alla cooperativa:
+`Teams` = `(TeamType=Cooperative,TeamIndex=1)`.
+
+### F. Piccone, giocatori max 32, pedana 2 (2026-11-27, l'utente ha detto "sì a tutto")
+`SetClassicDeviceOption` su `IslandSettings0` e sulla pedana; 287 opzioni rilette prima e dopo: cambiate **solo** queste due.
+
+| Device / opzione (nome interno / pannello) | Prima | Dopo |
+|---|---|---|
+| `IslandSettings0` · `Enabled` / Inizia con un piccone | NO | **SÌ** |
+| `IslandSettings0` · `MaxPlayers` / Giocatori max | 16 | **32** (valore ammesso; scelta prudente: livello denso, prestazioni non misurabili da qui) |
+| `Player 2 Spawn Pad` · `PlayerClass` / Classe giocatore | `(ClassType=ClassSlot,ClassSlot=4)` CLASSE 4 | **`(ClassType=Any,ClassSlot=1)` QUALSIASI** |
+
+- `PickaxeDamagePreset` resta **GIOCATORI E GUARDIE** (non toccato): col piccone in mano e TUTTI CONTRO TUTTI ci si colpisce anche a mani nude.
+- Pedane 1 e 3: già **QUALSIASI** (classe e squadra); tutte e tre: Sempre, squadra QUALSIASI, Usa come avvio isola SÌ, visibili in gioco.
+- **Nessun conflitto con 32 giocatori:** `Teams` TUTTI CONTRO TUTTI e `TeamSize` DINAMICA (nessuna dimensione fissa di squadra),
+  `TeamFillOption` inattiva, `Matchmaking_MinPlayers` 1 e `Matchmaking_OvertimePlayerTarget` 1 (≤ 32), `bForceStartAtMaxPlayers` SÌ con
+  ritardo 5 s (scatta solo a 32), `JoinInProgressBehavior` GENERAZIONE IMMEDIATA, `MMSBackfill` ABILITATO, `AutoStart` 1 s. Il limite
+  massimo dell'opzione è 100.
+- Da tenere d'occhio: con 32 giocatori e 3 pedane a 3 m l'una dall'altra più giocatori nascono nello stesso punto (Fortnite li sposta);
+  se in gioco si incastrano, aggiungere pedane nella fascia palme (non fatto, non richiesto).
+- Per tornare indietro: `Enabled` = `False`, `MaxPlayers` = `16`, pedana 2 `PlayerClass` = `(ClassType=ClassSlot,ClassSlot=4)`.
+- Salvati i pacchetti di `IslandSettings0` (`__ExternalActors__/LasPezia_Island/2/47/NXCDMEI8PZPMRV0QIYLWSC`) e della pedana 2; validazione nel §55.E.
+
+## 55. Casse e munizioni per il PvP tutti contro tutti (2026-11-27)
+
+Richiesta dell'utente: più casse e munizioni in tutta la mappa. **27 attori nuovi**, tutti nella cartella Outliner **`Gioco/Casse`**. Nessun attore
+preesistente toccato o cancellato (le 11 casse del §48 in `Combattimento/Casse` e il `Test_Forziere` del §47 restano dove sono). Nessuna sessione
+di gioco, nessuna pubblicazione, nessun commit. Attori nel livello 530 → **557**.
+
+### A. Classi usate
+- **Forziere:** `Tiered_Chest_Athena_C` (bottino casuale delle tabelle di Fortnite), duplicato di `Forziere_01_FiancoPanchina`.
+- **Cassa di munizioni:** `Tiered_Ammo_Athena_C` (munizioni casuali), duplicato di `Munizioni_01_FiancoPanchina`. Entrambe le classi vengono
+  dal playset `PID_019_PG_Props_S_Loot` ("Galleria forziere e munizioni", §47.C/§48.B); nel catalogo dei device non c'è un device "cassa
+  munizioni" a sé (`ListDeviceAssets` con Ammo/Chest/Munizion: solo il playset).
+- **Generatori di munizioni:** Generatore oggetti (`Device_ItemSpawner_V3_C`, creato da `PlaceDevice` passando la definizione dell'oggetto, come le armi
+  del §47) con `/Game/Athena/Items/Ammo/AthenaAmmoDataBulletsMedium` (medie, fucile d'assalto), `AthenaAmmoDataShells` (cartucce, pompa),
+  `AthenaAmmoDataBulletsLight` (leggere, pistola). Riferimento verificato nei file OFPA salvati. Prima comparsa **0 s**, rigenerazione **15 s**
+  (come le armi), base visibile, abilitati all'avvio. Esistono anche `AthenaAmmoDataBulletsHeavy`, `AthenaAmmoDataRockets`, `AthenaAmmoDataEnergyCell` (non usati).
+
+### B. Metodo di posa
+- Coordinate UE (X avanti, Y destra); progetto = (X/100; −Y/100). Piazza Garibaldi: UE = (27500 + 100X, −150000 − 100Y, 30000 + 100Z).
+- Ogni punto: trace verticale (canale Visibility) dall'alto → Z del suolo; 9 trace a ±70 uu (dislivello ≤ 4 uu, normale verticale); box di
+  ingombro 180 × 180 × 150 uu sopra il suolo libero; distanza da pedane, teletrasporti, NPC e casse esistenti; per la piazza trace orizzontale
+  dal centro (punto sul lato della piazza, non dietro le facciate). Scartati e spostati: 2 punti sulle aiuole di bosso (Blocco 1), 1 sul gradino
+  del marciapiede del Molo Italia, 1 a 3,6 m dal medikit del §47, 1 sotto la rampa del ponte chiuso dal pianerottolo di Mirabello, 3 punti della
+  piazza che risultavano dietro le facciate C, H ed E.
+- Corsia del camminamento (Y progetto 80-89, UE −8000..−8900) sempre libera: le casse della passeggiata stanno nel varco centrale della fascia
+  palme (UE Y −9610, fra le coppie di palme) o sul prato dei Giardini a Mare (UE Y −10450..−10800), dentro le barriere lato città (UE Y ≈ −11930).
+- Duplicazione e posa in una transazione (`duplicate_actor` + `set_actor_location_and_rotation`, `Rotator(roll, pitch, yaw)`): yaw riletti tutti
+  uguali a quelli chiesti; i generatori da `PlaceDevice` hanno rispettato lo yaw 90.
+
+### C. Tabella (Outliner `Gioco/Casse`)
+| Etichetta | Classe | Posizione UE (X, Y, Z) | Yaw | Suolo / note |
+|---|---|---|---|---|
+| `Cassa_Passeggiata_01` | `Tiered_Chest_Athena_C` | (24840, −9610, 15) | 90 | `Arte_Pav_FasciaPalme_8m`, varco fra le palme, X 248 m |
+| `Cassa_Passeggiata_02` | `Tiered_Chest_Athena_C` | (35240, −9610, 15) | 90 | `Arte_B2_Pav_FasciaPalme_8m`, X 352 m |
+| `Cassa_Passeggiata_03` | `Tiered_Chest_Athena_C` | (45640, −9610, 15) | 90 | idem, X 456 m |
+| `Cassa_Ponte_01` | `Tiered_Chest_Athena_C` | (−900, 1500, 0) | 0 | `Blockout_Passeggiata_v5`, testata lato passeggiata, molo d'accesso a sinistra della rampa |
+| `Cassa_Imbarco_01` | `Tiered_Chest_Athena_C` | (7150, −6000, −34) | 90 | `Arte_Imbarco_Pontile_Imbarco_v2`, pontile dell'imbarco battelli, ~8 m dalla punta |
+| `Cassa_MoloItalia_01` | `Tiered_Chest_Athena_C` | (61700, 25300, 0) | −45 | `Arte_B3_Suolo`, secondo braccio, fra la svolta e il faro |
+| `Cassa_Garibaldi_01` | `Tiered_Chest_Athena_C` | (27500, −152500, 30000) | 90 | `Garibaldi_Suolo`, davanti ai portici del palazzo G ("Banca del Salvadanaio"), guarda la fontana |
+| `Cassa_Garibaldi_02` | `Tiered_Chest_Athena_C` | (28434, −148039, 30000) | −115,5 | idem, davanti alla facciata A, guarda la fontana |
+| `Munizioni_Passeggiata_01` | `Tiered_Ammo_Athena_C` | (14500, −10450, 8) | 90 | `Arte_Viale_Prato`, Giardini a Mare |
+| `Munizioni_Passeggiata_02` | `Tiered_Ammo_Athena_C` | (22000, −10700, 8) | 90 | idem |
+| `Munizioni_Passeggiata_03` | `Tiered_Ammo_Athena_C` | (30440, −10800, 8) | 90 | `Arte_B2_Morin_Prato_Giardini_B2` |
+| `Munizioni_Passeggiata_04` | `Tiered_Ammo_Athena_C` | (40000, −10800, 8) | 90 | idem |
+| `Munizioni_Passeggiata_05` | `Tiered_Ammo_Athena_C` | (50000, −10800, 8) | 90 | idem |
+| `Munizioni_Spawn_01` | `Tiered_Ammo_Athena_C` | (3240, −9610, 15) | 90 | `Arte_Pav_FasciaPalme_8m`, 18 m dalle pedane, 8 m oltre il teletrasporto del §48.E |
+| `Munizioni_Ponte_01` | `Tiered_Ammo_Athena_C` | (700, 1500, 0) | 180 | `Blockout_Passeggiata_v5`, testata lato passeggiata, a destra della rampa |
+| `Munizioni_Ponte_02` | `Tiered_Ammo_Athena_C` | (−1300, 18900, 0) | 90 | `Arte_Mirabello_Suolo`, testata Mirabello, subito oltre il pianerottolo |
+| `Munizioni_Mirabello_01` | `Tiered_Ammo_Athena_C` | (600, 18700, 0) | 180 | `Arte_Mirabello_Suolo`, piazzale |
+| `Munizioni_Imbarco_01` | `Tiered_Ammo_Athena_C` | (6000, −9600, 15) | 90 | fascia palme di fronte alla biglietteria |
+| `Munizioni_MoloItalia_01` | `Tiered_Ammo_Athena_C` | (56250, 3100, 0) | 0 | `Arte_B3_Suolo`, zona di combattimento del §47, ~6 m oltre il medikit |
+| `Munizioni_MoloItalia_02` | `Tiered_Ammo_Athena_C` | (56800, 14000, 0) | 180 | primo braccio, a metà |
+| `Munizioni_MoloItalia_03` | `Tiered_Ammo_Athena_C` | (64500, 29600, 12) | −45 | secondo braccio, sul marciapiede (Z 12), 29 m dal forziere del faro |
+| `Munizioni_Garibaldi_01` | `Tiered_Ammo_Athena_C` | (26290, −152000, 30000) | 58,8 | davanti alla facciata F (farmacia), guarda la fontana |
+| `Munizioni_Garibaldi_02` | `Tiered_Ammo_Athena_C` | (29725, −152000, 30000) | 138 | davanti alla facciata H |
+| `Munizioni_Garibaldi_03` | `Tiered_Ammo_Athena_C` | (25574, −148664, 30000) | −34,7 | lato ovest, verso lo sbocco del Viale |
+| `MunizioniGen_MoloItalia_Medie` | `Device_ItemSpawner_V3_C` (`AthenaAmmoDataBulletsMedium`) | (56700, 1550, 0) | 90 | accanto a `Test_Arma_FucileAssalto` |
+| `MunizioniGen_MoloItalia_Cartucce` | `Device_ItemSpawner_V3_C` (`AthenaAmmoDataShells`) | (56700, 1850, 0) | 90 | accanto a `Test_Arma_FucilePompa` |
+| `MunizioniGen_MoloItalia_Leggere` | `Device_ItemSpawner_V3_C` (`AthenaAmmoDataBulletsLight`) | (56700, 2150, 0) | 90 | accanto a `Test_Arma_Pistola` |
+
+**Totali nel livello:** 17 forzieri (8 nuovi + 8 del §48 + `Test_Forziere`) e 19 casse di munizioni (16 nuove + 3 del §48), più 3 generatori di
+munizioni e i 4 generatori arma/cura del §47.
+
+### D. Catture (SceneCapture2D unico + render target unico 1280 × 720, Lit `SCS_FINAL_TONE_CURVE_HDR`, `always_persist_rendering_state`, 10 di riscaldamento + 2; rimossi alla fine)
+- `docs/qa/uefn_casse_passeggiata.png`: dal camminamento, `Cassa_Passeggiata_02` nel varco fra le palme, corsia libera.
+- `docs/qa/uefn_casse_piazza.png`: `Cassa_Garibaldi_01` davanti ai portici del palazzo G, `Munizioni_Garibaldi_01` davanti alla farmacia.
+- `docs/qa/uefn_casse_molo.png`: zona del §47; a sinistra i 3 generatori di munizioni (anteprima dei proiettili), al centro le armi, a destra il forziere.
+
+### E. Salvataggio e validazione
+- `save_dirty_packages(True, True)`: 31 pacchetti (27 attori nuovi, `IslandSettings0`, pedana 2, 2 oggetti esterni), poi **0 pacchetti sporchi**.
+  Nota: `save_dirty_packages(False, True)` salva solo i pacchetti di contenuto, non gli OFPA degli attori (sono pacchetti di mappa).
+- `ValidateAssets` sulla mappa: 1/1 valida, 0 errori, 0 avvisi. `EditorValidatorSubsystem` (MANUAL) sui 27 attori nuovi + `IslandSettings0` +
+  `Player 2 Spawn Pad`: **29/29 VALID**.
+
+### F. Da provare in sessione (utente)
+1. Si nasce col piccone e lo si usa contro un altro giocatore?
+2. Le casse si aprono tutte? In particolare `Cassa_Imbarco_01` sul pontile (Z −34) e `Munizioni_MoloItalia_03` sul marciapiede.
+3. I generatori del Molo danno munizioni (medie, cartucce, leggere) subito e dopo 15 s?
+4. Con molti giocatori: prestazioni, spawn sovrapposti sulle 3 pedane.
+
+### G. Upload di una versione privata dagli strumenti (controllo solo in lettura, nulla eseguito)
+Nessun tool di `unreal-mcp` né funzione dell'API Python di UEFN crea o carica una **versione privata** ("Carica su server privato") né pubblica l'isola.
+Trovati solo, e **non chiamati**:
+- `ValkyrieFortniteToolset.SessionToolset.StartSession` (parametri facoltativi `location`, `rotation`; "Upload the open project and launch a
+  play-in-client session"): è **Avvia sessione** (carica il progetto sul server di modifica e avvia il client), vietato dall'utente, non una
+  versione privata. Nello stesso toolset `PushChanges` (`bVerseOnly`) rimanda le modifiche a una sessione già connessa.
+- `ValkyrieEditor.ValkyrieRevisionControl.CheckIn` (`description`): registra le modifiche su Lore/Perforce (controllo di revisione), non sull'isola.
+- API Python: solo la struttura `CreativePublishOptions` (`user_title`, `user_description`, `description_tags`, `activate_link`, `clear_persistent_data`,
+  `use_legacy_publish`) e utilità di gioco (`FortCreativeMyIslandUtils.can_publish`, `get_creator_portal_publish_url`), senza una funzione che le usi.
+La versione privata si crea solo dall'interfaccia di UEFN (menu di pubblicazione / Creator Portal), a mano dall'utente.

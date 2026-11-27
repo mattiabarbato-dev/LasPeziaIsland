@@ -1589,6 +1589,29 @@ illuminano vicino allo spawn con la scritta a terra "VAI VERSO PIAZZA GARIBALDI"
 - [x] (uefn-builder, 2026-11-26, autorizzato dall'utente) **Chat vocale di prossimità**: `IslandSettings0` → "Attenua voce"
       (`bIsProximityChatEnabled`) **ABILITATO**, volume pieno **5 m**, smorzamento aggiuntivo **25 m** (35 → 25; passi da 5 m: silenzio a 30 m
       invece di 28). §52.E. Da provare in gioco dall'utente.
+- [x] (uefn-builder, 2026-11-26, `docs/uefn_arte.md` §54) **Sessione multiplayer aperta** (hangout, niente fine partita): `IslandSettings0`
+      → `JoinInProgressBehavior` GENERAZIONE DURANTE NUOVO ROUND → **GENERAZIONE IMMEDIATA**, `Teams` TUTTI CONTRO TUTTI → **COOPERATIVA**
+      (squadra unica, fuoco amico NO = niente danni fra giocatori), `AutoStart` 0 → **1 s**. Già a posto e lasciati: giocatori max 16
+      (max ammesso 100), minimo 1, riempimento SMM e ingresso social ABILITATI, privacy SOLO PUBBLICHE, 1 round, nessun limite di tempo né
+      condizione di fine, respawn illimitato 1 s sulle pedane. Nessun device di fine partita nel livello. Salvato, 0 pacchetti sporchi.
+  - [ ] (utente) Provare sull'isola **pubblicata** con due account (il matchmaking fra sconosciuti non funziona in modifica/versione privata).
+  - [x] (utente → uefn-builder, 2026-11-27) Giocatori max **16 → 32**; `Player 2 Spawn Pad` classe **CLASSE 4 → QUALSIASI** (pad 1 e 3 erano
+        già QUALSIASI). §54.F.
+- [x] (uefn-builder, 2026-11-27, decisione dell'utente: **PvP sì**, `docs/uefn_arte.md` §54.E) `IslandSettings0` → `Teams` COOPERATIVA →
+      **TUTTI CONTRO TUTTI** (`(TeamType=FreeForAll,TeamIndex=1)`); nient'altro cambiato (287 opzioni rilette: unica differenza `Teams`).
+      Invincibilità NO, danni del piccone GIOCATORI E GUARDIE, fuoco amico NO (irrilevante senza compagni): nulla impedisce il PvP.
+      Salvato, 0 pacchetti sporchi, validazione 1/1, attori 530.
+  - [x] (utente → uefn-builder, 2026-11-27) "Inizia con un piccone" (`Enabled`) **NO → SÌ**; danni del piccone restano GIOCATORI E GUARDIE. §54.F.
+  - [ ] (utente) Provare il PvP in gioco con due giocatori.
+- [x] (uefn-builder, 2026-11-27, `docs/uefn_arte.md` §54.F e §55) **Impostazioni PvP e casse**: `IslandSettings0` piccone SÌ e giocatori max 32
+      (nessun conflitto: squadre TUTTI CONTRO TUTTI, dimensione DINAMICA, minimo 1, target supplementare 1, inizio forzato al massimo SÌ);
+      pedana 2 QUALSIASI. **27 attori nuovi** in Outliner `Gioco/Casse`: 8 forzieri `Tiered_Chest_Athena_C` + 16 casse di munizioni
+      `Tiered_Ammo_Athena_C` (duplicati di quelli del §48) su passeggiata, spawn, testate del ponte, Mirabello, imbarco, Molo Italia, Piazza
+      Garibaldi; 3 Generatori oggetti con munizioni medie/cartucce/leggere accanto alle armi del §47. Totale nel livello: 17 forzieri
+      (incluso `Test_Forziere`) e 19 casse di munizioni. Ogni punto: trace verticale, 9 trace di planarità, box di ingombro, distanze.
+      Catture `docs/qa/uefn_casse_{passeggiata,piazza,molo}.png`. Validazione 29/29 VALID, mappa 1/1, 0 pacchetti sporchi, attori 530 → **557**.
+  - [ ] (utente) In gioco: si aprono tutte le casse? Il forziere sul pontile dell'imbarco (Z −34) e quelli in piazza sono raggiungibili?
+        Con 32 giocatori le prestazioni reggono (livello denso, non misurabile da qui)? Con 3 pedane i giocatori nascono sovrapposti/sparsi bene?
 - [ ] (verse-dev, facoltativo, bassa priorità) strisce magiche che pulsano davvero / si accendono all'avvicinarsi (oggi non pulsano in gioco).
 
 ---
@@ -1613,3 +1636,6 @@ illuminano vicino allo spawn con la scritta a terra "VAI VERSO PIAZZA GARIBALDI"
 | 2026-11-21 | L'isola diventa una **sandbox di esplorazione con combattimento facoltativo**: NPC di popolamento, casse sparse, 12 guardie distribuite con percorso di pattuglia, spawn all'inizio della passeggiata (X 17 m) verso Sirena e ponte | Richiesta dell'utente dopo la prova del §47; la corsa a tempo (CLAUDE.md §1) resta rimandata; CLAUDE.md non modificato; dettagli in `docs/uefn_arte.md` §48 |
 | 2026-11-25 | **Piazza Garibaldi** come zona separata a teletrasporto (strisce magiche "VAI VERSO PIAZZA GARIBALDI" vicino allo spawn, ritorno dalla piazza), a 1-2 km dalla passeggiata, racchiusa dalle facciate; terna locale con origine al centro della fontana e assi come il progetto (X az 41,3°) | Decisione dell'utente; scheda `ref/piazza_garibaldi.md` (geo-scout); dettagli in `docs/decisioni.md` |
 | 2026-11-26 | Piazza Garibaldi in UEFN a T = (27500, −150000, 30000) uu (1,4 km verso la città, +300 m), draw distance 400 m; varco d'andata ottenuto spostando/ridimensionando 3 barriere esistenti; strisce magiche sempre pulsanti (niente trigger) | Fuori dalle mesh del fondale e invisibile dalla passeggiata; nessuna cancellazione; i device classici non accendono un materiale; dettagli in `docs/uefn_arte.md` §49 e `docs/decisioni.md` |
+| 2026-11-26 | Isola come **sessione aperta senza fine partita**: ingresso in corso con generazione immediata, squadra unica COOPERATIVA (niente danni fra giocatori), avvio automatico 1 s, 16 giocatori | Richiesta dell'utente (hangout esplorativo, si entra dove ci sono già altri senza fare il gruppo); dettagli in `docs/uefn_arte.md` §54 |
+| 2026-11-27 | **PvP sì**: `Teams` torna TUTTI CONTRO TUTTI (resto del §54 invariato: generazione immediata, avvio 1 s, 16 giocatori, niente fine partita) | Decisione dell'utente; dettagli in `docs/uefn_arte.md` §54.E |
+| 2026-11-27 | Si nasce **col piccone**, giocatori max **32** (scelta prudente, non 100), pedana 2 QUALSIASI, **+8 forzieri e +16 casse di munizioni** in tutta la mappa (`Gioco/Casse`) | Decisione dell'utente ("sì a tutto"); dettagli in `docs/uefn_arte.md` §54.F e §55 |
