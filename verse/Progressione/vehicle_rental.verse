@@ -1,15 +1,18 @@
 # Tappa 2: noleggio dei veicoli a pagamento con la PILA.
-# - Un pulsante (button_device) per tipo: motoscafo, tavola da surf, moto da cross.
-# - Gli spawner restano disabilitati (nessun mezzo) finché qualcuno non paga; pagando, lo spawner si abilita,
-#   il mezzo compare e il giocatore viene messo alla guida (AssignDriver).
+# - Un pulsante (button_device) per tipo: motoscafo, tavola da surf, moto da cross. In gioco il pulsante è
+#   invisibile: si interagisce ai piedi del cartello "NOLEGGIO ..." (pannello + cartellone).
+# - Gli spawner hanno "Abilitato durante la fase" = NESSUNA: nessun mezzo esiste finché qualcuno non paga.
+#   Pagando, lo spawner si abilita, il mezzo compare e il giocatore viene messo alla guida (AssignDriver).
+#   Se il mezzo non compare entro ~1 s la PILA viene restituita.
 # - Il noleggio finisce quando il mezzo viene distrutto, quando chi l'ha noleggiato lo lascia per
 #   RentAbandonSeconds secondi o esce dalla partita: lo spawner si disabilita e il mezzo torna disponibile.
 # - Un noleggio attivo per giocatore per tipo; chi ripreme il pulsante viene rimesso sul suo mezzo, gratis.
-#
-# Limiti dell'API (digest Fortnite): non esiste un modo per riservare un mezzo a un solo guidatore né per
-# far scendere qualcuno. Un altro giocatore può salire su un mezzo noleggiato (PvP aperto): riceve solo un avviso.
+# - Niente mezzi gratis (richiesta dell'utente 2026-11-28): chi sale su un mezzo senza averlo noleggiato
+#   viene fatto scendere (fort_vehicle.RemoveAgent). Sul mezzo noleggiato possono stare passeggeri solo
+#   mentre il noleggiatore è a bordo, e mai alla guida. Un mezzo comparso senza noleggio viene tolto.
 
 using { /Fortnite.com/Devices }
+using { /Fortnite.com/Vehicles }
 using { /Verse.org/Simulation }
 using { /UnrealEngine.com/Temporary/Diagnostics }
 
@@ -37,6 +40,12 @@ RentKindName(Kind:int)<transacts>:string = if (N := RentKindNames[Kind]) then N 
 RentKindPlural(Kind:int)<transacts>:string = if (N := RentKindPlurals[Kind]) then N else "mezzi"
 RentKindTitle(Kind:int)<transacts>:string = if (N := RentKindTitles[Kind]) then N else "NOLEGGIO"
 
+# Riesce se Agent è nell'elenco.
+IsAgentIn(Agent:agent, Agents:[]agent)<transacts><decides>:void =
+    Found := for (A : Agents, A = Agent):
+        A
+    Found.Length > 0
+
 # ---------------------------------------------------------------------------
 # Un posto di noleggio = uno spawner
 # ---------------------------------------------------------------------------
@@ -44,9 +53,12 @@ rental_slot := class:
     Owner:vehicle_rental_device
     Spawner:vehicle_spawner_device
     Kind:int
+    Price:int
     Label:string
     var Renter:?player = false
     var RenterInside:logic = false
+    # Diventa vero quando lo spawner segnala un mezzo comparso dopo l'ultimo Start.
+    var SpawnedSinceStart:logic = false
     # Cambia a ogni inizio/fine noleggio: ferma il controllo del noleggio precedente.
     var Token:int = 0
 
@@ -54,7 +66,9 @@ rental_slot := class:
         Spawner.AgentEntersVehicleEvent.Subscribe(OnEnter)
         Spawner.AgentExitsVehicleEvent.Subscribe(OnExit)
         Spawner.DestroyedEvent.Subscribe(OnDestroyed)
-        # All'avvio nessun mezzo: "Distruggi il veicolo quando disabilitato" è SÌ sugli spawner.
+        Spawner.SpawnedEvent.Subscribe(OnSpawned)
+        # Sicurezza: con la fase NESSUNA lo spawner è già spento; se un mezzo fosse comparso lo stesso
+        # ("Distruggi il veicolo quando disabilitato" è SÌ) sparisce qui.
         Spawner.Disable()
 
     IsRentedBy(Player:player)<transacts><decides>:void =
@@ -64,17 +78,57 @@ rental_slot := class:
     IsFree()<transacts><decides>:void =
         not Renter?
 
-    OnEnter(Agent:agent):void =
+    # Chi può restare sul mezzo: il noleggiatore; un passeggero solo se il noleggiatore è a bordo e
+    # il passeggero non è alla guida. Senza noleggio nessuno.
+    CanStay(Agent:agent, Drivers:[]agent)<transacts><decides>:void =
+        R := Renter?
+        (Agent = R) or (RenterInside? and (not IsAgentIn[Agent, Drivers]))
+
+    # Fa scendere Agent e gli spiega dove si noleggia.
+    Eject(Vehicle:fort_vehicle, Agent:agent):void =
+        if (Vehicle.RemoveAgent[Agent]):
+            Print("[Noleggio] {Label}: fatto scendere un giocatore senza noleggio")
         if (Player := player[Agent]):
-            if (IsRentedBy[Player]):
-                set RenterInside = true
-            else if (Renter?):
-                Print("[Noleggio] {Label}: un altro giocatore è salito su un mezzo noleggiato")
-                Owner.Progression.ShowMessage(Player, "MEZZO A NOLEGGIO", "Questo mezzo l'ha noleggiato un altro giocatore")
+            if (Renter?):
+                Owner.Progression.ShowMessage(Player, "MEZZO A NOLEGGIO",
+                    "Questo mezzo l'ha noleggiato un altro giocatore")
+            else:
+                Owner.Progression.ShowMessage(Player, "MEZZO A NOLEGGIO",
+                    "Noleggialo al cartello NOLEGGIO: {Price} PILA")
+
+    # Controlla tutti gli occupanti del mezzo e fa scendere chi non ha diritto.
+    Enforce():void =
+        if (Vehicle := Spawner.Vehicle?):
+            Drivers := Vehicle.GetDrivers()
+            for (Agent : Vehicle.GetOccupants()):
+                if (not CanStay[Agent, Drivers]):
+                    Eject(Vehicle, Agent)
+
+    OnEnter(Agent:agent):void =
+        if (Player := player[Agent], IsRentedBy[Player]):
+            set RenterInside = true
+        else if (not Renter?):
+            # Mezzo comparso senza noleggio (non dovrebbe succedere): via chi sale e via il mezzo.
+            if (Vehicle := Spawner.Vehicle?):
+                Eject(Vehicle, Agent)
+            else if (Player := player[Agent]):
+                Owner.Progression.ShowMessage(Player, "MEZZO A NOLEGGIO",
+                    "Noleggialo al cartello NOLEGGIO: {Price} PILA")
+            Print("[Noleggio] {Label}: mezzo senza noleggio, tolto")
+            Spawner.DestroyVehicle()
+            Spawner.Disable()
+        else:
+            # Mezzo noleggiato da un altro: resta solo come passeggero del noleggiatore, mai alla guida.
+            Enforce()
 
     OnExit(Agent:agent):void =
         if (Player := player[Agent], IsRentedBy[Player]):
             set RenterInside = false
+            # Sceso il noleggiatore, nessun altro resta a bordo.
+            Enforce()
+
+    OnSpawned(Vehicle:fort_vehicle):void =
+        set SpawnedSinceStart = true
 
     OnDestroyed():void =
         if (Renter?):
@@ -83,21 +137,34 @@ rental_slot := class:
     Start(Player:player):void =
         set Renter = option{Player}
         set RenterInside = false
+        set SpawnedSinceStart = false
         set Token += 1
         MyToken := Token
-        # "Rigenera il veicolo quando abilitato" è SÌ: abilitando, il mezzo compare.
         Spawner.Enable()
         spawn{ RunRental(MyToken, Player) }
+
+    HasVehicle()<transacts><decides>:void =
+        Spawner.Vehicle? or SpawnedSinceStart?
 
     RunRental(MyToken:int, Player:player)<suspends>:void =
         Sleep(0.3)
         if (Token <> MyToken):
             return
-        if (not Spawner.Vehicle?):
+        if (not HasVehicle[]):
+            # "Rigenera il veicolo quando abilitato" non è attivo (rigenerazione automatica NO): lo chiediamo noi.
             Spawner.RespawnVehicle()
-            Sleep(0.3)
+            Sleep(0.7)
             if (Token <> MyToken):
                 return
+        if (not HasVehicle[]):
+            # Il mezzo non è comparso: si chiude il posto e si restituisce la PILA.
+            Release("mezzo non comparso, PILA restituita")
+            if (Player.IsActive[]):
+                Owner.Progression.AddAnchors(Player, Price)
+                Owner.Progression.ShowMessage(Player, "NOLEGGIO NON RIUSCITO",
+                    "Il {RentKindName(Kind)} non è disponibile: PILA restituita")
+            return
+        Enforce()
         Spawner.AssignDriver(Player)
         Print("[Noleggio] {Label}: noleggio iniziato")
         var Idle:float = 0.0
@@ -108,6 +175,8 @@ rental_slot := class:
             if (not Player.IsActive[]):
                 End("giocatore uscito")
                 return
+            # Anche chi cambia posto (passeggero che passa alla guida) viene fatto scendere.
+            Enforce()
             if (RenterInside?):
                 set Idle = 0.0
             else:
@@ -116,17 +185,23 @@ rental_slot := class:
                 End("mezzo lasciato")
                 return
 
-    # Fine del noleggio: il posto si libera prima di distruggere il mezzo, così il DestroyedEvent
-    # generato qui sotto non chiude una seconda volta.
+    # Libera il posto: prima si azzera il noleggio, poi si distrugge il mezzo, così il DestroyedEvent
+    # generato qui sotto non chiude una seconda volta. Restituisce il noleggiatore, se c'era.
+    Release(Reason:string):?player =
+        Old := Renter
+        set Renter = false
+        set RenterInside = false
+        set Token += 1
+        Spawner.DestroyVehicle()
+        Spawner.Disable()
+        Print("[Noleggio] {Label}: noleggio finito ({Reason})")
+        Old
+
     End(Reason:string):void =
-        if (Player := Renter?):
-            set Renter = false
-            set RenterInside = false
-            set Token += 1
-            Spawner.DestroyVehicle()
-            Spawner.Disable()
-            Print("[Noleggio] {Label}: noleggio finito ({Reason})")
-            if (Player.IsActive[]):
+        if (Renter?):
+            # Release ha effetti (distrugge il mezzo): va chiamata fuori dalla condizione dell'if.
+            Old := Release(Reason)
+            if (Player := Old?, Player.IsActive[]):
                 Owner.Progression.ShowMessage(Player, "NOLEGGIO TERMINATO", "Il {RentKindName(Kind)} è tornato al noleggio")
 
 # ---------------------------------------------------------------------------
@@ -136,7 +211,7 @@ vehicle_rental_device<public> := class(creative_device):
     @editable
     Progression:progression_manager = progression_manager{}
 
-    # Punti di noleggio (pulsanti).
+    # Punti di noleggio (pulsanti, invisibili in gioco, ai piedi dei cartelli NOLEGGIO).
     @editable
     BoatButton:button_device = button_device{}
     @editable
@@ -166,14 +241,14 @@ vehicle_rental_device<public> := class(creative_device):
 
     OnBegin<override>()<suspends>:void =
         set Slots = array:
-            rental_slot{Owner := Self, Spawner := Boat1, Kind := RentKindBoat, Label := "Motoscafo_01"}
-            rental_slot{Owner := Self, Spawner := Boat2, Kind := RentKindBoat, Label := "Motoscafo_02"}
-            rental_slot{Owner := Self, Spawner := Boat3, Kind := RentKindBoat, Label := "Motoscafo_03"}
-            rental_slot{Owner := Self, Spawner := Surf1, Kind := RentKindSurf, Label := "Surf_01"}
-            rental_slot{Owner := Self, Spawner := Surf2, Kind := RentKindSurf, Label := "Surf_02"}
-            rental_slot{Owner := Self, Spawner := Surf3, Kind := RentKindSurf, Label := "Surf_03"}
-            rental_slot{Owner := Self, Spawner := Cross1, Kind := RentKindCross, Label := "Cross_01"}
-            rental_slot{Owner := Self, Spawner := Cross2, Kind := RentKindCross, Label := "Cross_02"}
+            rental_slot{Owner := Self, Spawner := Boat1, Kind := RentKindBoat, Price := RentPriceBoat, Label := "Motoscafo_01"}
+            rental_slot{Owner := Self, Spawner := Boat2, Kind := RentKindBoat, Price := RentPriceBoat, Label := "Motoscafo_02"}
+            rental_slot{Owner := Self, Spawner := Boat3, Kind := RentKindBoat, Price := RentPriceBoat, Label := "Motoscafo_03"}
+            rental_slot{Owner := Self, Spawner := Surf1, Kind := RentKindSurf, Price := RentPriceSurf, Label := "Surf_01"}
+            rental_slot{Owner := Self, Spawner := Surf2, Kind := RentKindSurf, Price := RentPriceSurf, Label := "Surf_02"}
+            rental_slot{Owner := Self, Spawner := Surf3, Kind := RentKindSurf, Price := RentPriceSurf, Label := "Surf_03"}
+            rental_slot{Owner := Self, Spawner := Cross1, Kind := RentKindCross, Price := RentPriceCross, Label := "Cross_01"}
+            rental_slot{Owner := Self, Spawner := Cross2, Kind := RentKindCross, Price := RentPriceCross, Label := "Cross_02"}
         for (Slot : Slots):
             Slot.Init()
         BoatButton.SetInteractionText(RentButtonText(RentKindName(RentKindBoat), RentPriceBoat))
@@ -212,6 +287,7 @@ vehicle_rental_device<public> := class(creative_device):
         # Ha già un mezzo di questo tipo: lo rimettiamo alla guida, senza far pagare di nuovo.
         if (Mine := FindRentedBy[Player, Kind]):
             if (Mine.Spawner.Vehicle?):
+                Mine.Enforce()
                 Mine.Spawner.AssignDriver(Player)
                 Progression.ShowMessage(Player, RentKindTitle(Kind), "Hai già un {What} a noleggio: eccolo!")
             else:

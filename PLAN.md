@@ -1687,7 +1687,15 @@ Decisioni e piano in `docs/design_progressione.md`. Una tappa alla volta, ognuna
   - [x] `vehicle_rental.verse` + `Noleggio_Manager` e 3 pulsanti con cartelloni in `Gioco/Noleggio`; 8 spawner collegati, rigenerazione automatica NO.
         Prezzi surf 20, moto 40, motoscafo 80 PILA; pagamento → mezzo e guida; fine noleggio a mezzo distrutto, 45 s senza noleggiatore o uscita;
         un noleggio per tipo per giocatore. Build 0 errori, 15 attori validi, salvato. Dettagli in `docs/design_progressione.md` "Tappa 2".
-  - [ ] (utente) Prova del noleggio (elenco "Da provare" della tappa 2).
+  - [x] (utente) Prova del noleggio: mezzi prendibili senza pagare; punti d'interazione incomprensibili e "incastrati nel terreno".
+  - [x] (verse-dev, 2026-11-28) **Revisione:** gli unici veicoli guidabili sono gli 8 spawner di `Gioco/Veicoli` (tutti del noleggio; auto e
+        traffico di Viale Italia sono mesh statiche). Spawner con fase **NESSUNA** (prima SEMPRE: il mezzo compariva da solo a inizio partita);
+        Verse: chi sale su un mezzo non suo viene fatto scendere (`fort_vehicle.RemoveAgent`), passeggeri solo col noleggiatore a bordo e mai
+        alla guida, PILA restituita se il mezzo non compare. Punti noleggio: pannello `SM_Viale_PannelloParco` + cartellone blu pieno
+        "NOLEGGIO MOTOSCAFI - 80 PILA" / "SURF - 20" / "MOTO - 40" + pulsante invisibile ai piedi; surf spostato a X 47 m (scaletta a X 44 m).
+        Build 0 errori, salvato, attori 628 → 631. Dettagli `docs/design_progressione.md` "Tappa 2 - revisione".
+  - [ ] (utente) Prova della revisione (elenco "Da provare" della revisione): nessun mezzo all'avvio, cartelli leggibili su una riga,
+        noleggio che parte (se esce "NOLEGGIO NON RIUSCITO" rimettere la fase SEMPRE sugli 8 spawner), secondo giocatore fatto scendere.
 - [x] (verse-dev, 2026-11-27) Livello finale "Spezzino Vero"; popup di benvenuto riscritto (339/350 caratteri, 20 s); NPC informatori Gino e
       Nonna Pina in `NPC/Informatori` (Personaggio + Popup + Cartellone). Dettagli in `docs/design_progressione.md`.
   - [ ] (utente) Provare popup, nomi sopra la testa e dialoghi dei due NPC.
@@ -1703,7 +1711,31 @@ Decisioni e piano in `docs/design_progressione.md`. Una tappa alla volta, ognuna
   - [x] Varco di Garibaldi per giocatore: `Garibaldi_Teletrasporto_Andata_0/_1` fasi NESSUNA (non cancellati), `Garibaldi_Varco_Volume` sulle
         fenditure → teletrasporto verso l'arrivo solo se sbloccata, altrimenti "STRADA CHIUSA" (ogni 5 s al massimo). Ritorno invariato.
   - [x] Salvato; crash di UEFN subito dopo il salvataggio (memoria video/sistema esaurita): verificato dopo la riapertura, nulla perso. Mappa valida. Attori 612 → 617.
-  - [ ] (utente) Prova (elenco "Da provare" della tappa 4): boss e scorta al faro, premio condiviso, arma senza perdere l'inventario, varco chiuso/aperto, ricomparsa dopo 5 min.
+  - [x] (utente) Prova della tappa 4: funziona (riferito dall'orchestratore, 2026-11-27).
+- [~] **Tappa 5 — guardiano del faro e boss di Piazza Garibaldi** (verse-dev, 2026-11-27); dettagli in `docs/design_progressione.md` "Tappa 5"
+  - [x] `faro_keeper.verse` (device `faro_keeper_device`): **Baciccia il guardiano** (`NPC_Faro_Baciccia`, costume Lupo di mare) compare accanto al
+        faro (68300, 32400, 0) quando il Capo delle Ombre è sconfitto e si nasconde quando ritorna; parlandogli: popup con l'indicazione per Piazza
+        Garibaldi (chi l'ha sbloccata) o l'invito a sconfiggere prima il Capo (gli altri). 5,4 m dal faro, 13,5 m dal boss, 21 m dalla scorta; cerchio di 2 m sul suolo.
+  - [x] `boss_encounter.verse` (device riusabile `boss_encounter_device`, tutto @editable): **IL SIGNORE DELLE OMBRE** in Piazza Garibaldi,
+        salute 10000 + scudo 1000, scorta 5 Ombre da 300 + 150, precisione molto elevata per tutti, premio 1000 PILA + 1000 rep + fucile d'assalto
+        **leggendario** (`WID_Assault_Auto_Athena_SR_Ore_T03`), ricomparsa 300 s. `boss_faro.verse` non toccato.
+  - [x] `Boss_Garibaldi_Generatore` (28100, −151800, 30000) e `_Scorta` (27500, −151600, 30000) davanti ai portici del palazzo G: cerchi di 8 m e 7 m
+        tutti sulla pavimentazione libera (797/797, 613/613), 49,6 m dall'arrivo del teletrasporto e 84 m dal ritorno. Campo nuovo
+        `GuardSpawnerGaribaldiEscort` nel `Progressione_Manager`. Nessun campo persistente nuovo.
+  - [x] Build 0 errori, 0 avvisi; salvato (0 pacchetti sporchi). Attori 617 → 626, nessuno cancellato.
+  - [ ] (utente) Prova (elenco "Da provare" della tappa 5).
+- [x] (uefn-builder, 2026-11-28) **"Scrivanie" vicino al parcheggio = i 5 device Verse** (`Progressione_Manager`, `Noleggio_Manager`,
+      `Boss_Faro_Manager`, `NPC_Faro_Baciccia_Manager`, `Boss_Garibaldi_Manager`, UE X 2500-3100, Y −11000/−11300) con "Visibile in gioco" ABILITATO:
+      portato a **DISABILITATO** su tutti e 5 (riletto), nient'altro cambiato. Dettagli `docs/uefn_arte.md` §58.A.
+- [x] (uefn-builder, 2026-11-28) **Distributori automatici** in `Gioco/Distributori`, lato nord del ristorante d'angolo (A1A2), spalle al muro:
+      `Distributore_Armi` (−500, −10780, 1) pistola/pompa/assalto non comuni a 20 legno/30 pietra/40 metallo; `Distributore_Munizioni` (−300, −10780, 1)
+      leggere 60/cartucce 15/medie 60 a 10 legno/pietra/metallo. Suolo e ingombri verificati, passaggio libero 3 m, 7/7 VALID, salvato. §58.B.
+  - [ ] (utente) Prova (§58.C): scrivanie sparite, logica Verse invariata, acquisti, quantità di munizioni.
+  - [ ] **Economia da decidere (utente):** il device costa minimo 1 legno/pietra/metallo/oro e nella mappa non c'è nulla da raccogliere col piccone
+        (materiali forse solo dai forzieri). Proposte: (a) **negozio a PILA** in Verse (verse-dev): pulsante "Compra - N PILA" accanto a ogni
+        distributore → `SpendAnchors` → `vending_machine_device.SpawnItem()` (eroga l'oggetto mostrato; costi del device restano come riserva);
+        (b) impostazione dell'isola `bInfiniteBuildingResources` SÌ (costruzione già NESSUNO): distributori di fatto gratuiti;
+        (c) `GoldSiphonValue` > 0 e prezzi in oro: si paga con le eliminazioni.
 
 ---
 
@@ -1742,3 +1774,6 @@ Decisioni e piano in `docs/design_progressione.md`. Una tappa alla volta, ognuna
 | 2026-11-27 | Testi e meccaniche secondo le regole di pubblicazione Epic (linguaggio per tutte le età, like/segui chiesti ma mai premiati, PILA mai legata a soldi veri, niente alcol/tabacco/azzardo/politica/religione); obiettivo "liberare la città dalle Ombre e diventare Spezzino Vero"; ultimo livello "Spezzino Vero"; Piazza Garibaldi si sbloccherà sconfiggendo il boss del faro (non con una quest) | Decisioni dell'utente; il teletrasporto resta aperto finché il boss non esiste; dettagli in `docs/design_progressione.md` |
 | 2026-11-27 | Tappa 2: noleggio con pulsanti per tipo (non tramite Gino), pagamento → `Enable` + `AssignDriver`; fine noleggio dopo 45 s senza noleggiatore; rigenerazione automatica degli spawner NO | L'API non permette di riservare un mezzo; i pulsanti sono il punto di interazione più robusto; dettagli in `docs/design_progressione.md` "Tappa 2" |
 | 2026-11-27 | Tappa 4: boss del faro con premio a tutti i giocatori che lo hanno danneggiato (non solo al colpo finale), salute 4000 + scudo 1000 (non il massimo 10000), arma epica col Concessore in TIENI TUTTO; sblocco di Garibaldi per giocatore con un volume sulle fenditure e `Teleport` verso l'arrivo, teletrasporti d'andata disabilitati (fasi NESSUNA, non cancellati); generatore del boss non collegato al `Progressione_Manager` (niente premio da guardia in doppio), scorta sì | Richiesta dell'orchestratore; l'API del teletrasporto non filtra per giocatore, il volume più `IsGaribaldiUnlocked` sì; dettagli in `docs/design_progressione.md` "Tappa 4" |
+| 2026-11-27 | Tappa 5: il guardiano del faro (Baciccia) esce solo mentre il Capo delle Ombre è sconfitto (si nasconde quando il boss ritorna), con due popup scelti per giocatore; boss di Garibaldi con un device nuovo riusabile (`boss_encounter_device`, tutto configurabile in editor) invece di modificare `boss_faro.verse`; nessun campo persistente nuovo | Il personaggio è visibile a tutti (non per giocatore) e così non sta mai accanto a un boss attivo; generalizzare il device del faro avrebbe rischiato i collegamenti già provati; dettagli in `docs/design_progressione.md` "Tappa 5" |
+| 2026-11-28 | Noleggio senza mezzi gratis: spawner con fase NESSUNA, `RemoveAgent` per chi sale su un mezzo non suo (passeggeri solo col noleggiatore a bordo), rimborso se il mezzo non compare; punti noleggio = pannello del viale + cartellone a fondo pieno + pulsante invisibile | Richiesta dell'utente dopo la prova; con la fase SEMPRE il mezzo esisteva prima che il Verse lo spegnesse; la piastrina del pulsante non si capiva; dettagli in `docs/design_progressione.md` "Tappa 2 - revisione" |
+| 2026-11-28 | Device Verse con "Visibile in gioco" DISABILITATO (erano le "scrivanie" viste dall'utente vicino al parcheggio); distributori automatici nel vicolo nord del ristorante d'angolo con prezzi in materiali (20/30/40 armi, 10 munizioni) in attesa di decidere l'economia | Il modello del device Verse è visibile in gioco per impostazione predefinita; il distributore nativo non accetta la PILA e non ha costo zero; dettagli in `docs/uefn_arte.md` §58 |

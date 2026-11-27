@@ -4622,3 +4622,57 @@ Cattura `docs/qa/uefn_guardie_passeggiata.png` (dal ciglio a X 287 m verso i gia
 l'anteprima dei generatori non si vede nelle catture).
 Da provare (utente): a metà passeggiata compaiono 7 guardie in ~40 s, restano sul prato e sulla fascia palme, non vanno in acqua; vedono a 40 m,
 quindi chi passa sul camminamento (Y 80-89 m, ~15-25 m) viene notato.
+
+## 58. Distributori di armi e munizioni al ristorante d'angolo; "scrivanie" vicino al parcheggio (2026-11-28)
+
+Richieste dell'utente. Nessuna sessione di gioco avviata, nessuna pubblicazione, nessun attore cancellato. Attori nel livello 626 → **628**.
+
+### A. Le "due scrivanie" vicino alle auto: erano i device Verse
+Nei giardini/parcheggio dietro le pedane (UE X 2500-3100, Y −11000..−11300) ci sono **5 device Verse** (`VerseDevice_C`), il cui modello
+(una console grigia di ~2,5 × 1,2 × 1,6 m, simile a una scrivania) era **visibile in gioco** (opzione "Visibile in gioco" ABILITATO, predefinito):
+| Attore | Posizione UE | Cartella | Funzione |
+|---|---|---|---|
+| `Progressione_Manager` | (2500, −11000, 15) | `Gioco/Progressione` | PILA, reputazione, pannello |
+| `Noleggio_Manager` | (2500, −11300, 15) | `Gioco/Noleggio` | noleggio veicoli |
+| `Boss_Faro_Manager` | (2800, −11000, 15) | `Gioco/Boss` | boss del faro |
+| `NPC_Faro_Baciccia_Manager` | (3100, −11000, 15) | `NPC/Informatori` | guardiano del faro |
+| `Boss_Garibaldi_Manager` | (3100, −11300, 15) | `Gioco/Boss` | boss di Piazza Garibaldi |
+Sono su due file (Y −11000 e −11300): da lontano sembrano due "scrivanie". **Cambiato solo** `VisibleInGame` → **DISABILITATO** su tutti e 5
+(`SetClassicDeviceOption`, riletto; "Abilitato all'avvio" resta ABILITATO, posizione e collegamenti invariati: la logica non cambia).
+I due Concessori `Boss_Faro_Premio` (2800, −11300) e `Boss_Garibaldi_Premio` (3400, −11300) sono invisibili in gioco per costruzione (nessuna
+opzione di visibilità): non sono loro. Gli altri device della zona sono già a posto (pulsanti, personaggi e pedane visibili di proposito; volume,
+moto, percorsi NPC e teletrasporti già invisibili).
+
+### B. Distributori automatici (`PID_Device_VendingMachine` → `Device_VendingMachine_V2_C`, Outliner `Gioco/Distributori`)
+| Attore | Posizione UE | Yaw | Oggetti (slot 1 / 2 / 3) | Costo |
+|---|---|---|---|---|
+| `Distributore_Armi` | (−500, −10780, 1) | 180 | pistola `WID_Pistol_SemiAuto_Athena_UC_Ore_T03` / fucile a pompa `WID_Shotgun_Standard_Athena_UC_Ore_T03` / fucile d'assalto `WID_Assault_Auto_Athena_UC_Ore_T03` (tutte **non comuni**) | 20 legno / 30 pietra / 40 metallo |
+| `Distributore_Munizioni` | (−300, −10780, 1) | 180 | munizioni leggere ×60 / cartucce ×15 / medie ×60 (`AthenaAmmoData*`) | 10 legno / 10 pietra / 10 metallo |
+
+- **Dove:** lato nord del ristorante d'angolo (`Arte_Molo_Edificio_A1A2`), spalle al muro (Y −10673..−10689, 38-48 cm di aria), schermo verso
+  il vicolo pavimentato fra il ristorante e il dehors vetrato (`Arte_Incrocio_DehorsVetrato_v2`, Y −11136). Fuori dal camminamento e dalla strada di
+  servizio, lontano dall'imbocco del ponte (~107 m), non coprono il dehors del ristorante (tavoli e fioriere a X 50-450, Y −9850..−10850) né il
+  dehors vetrato. Passaggio libero davanti: **3,0 m** (≥ 3 m dei passaggi secondari). Dalle pedane ~18 m; si vedono dalla strada di servizio e
+  dall'incrocio (`docs/qa/uefn_distributori_dalla_strada.png`), non dalle pedane (le copre l'edificio).
+- **Verifiche:** 9 trace verticali per distributore → suolo `Arte_Molo_Pav_Masselli_01` a Z 1,0 (dislivello 0), base a Z 1; box del modello
+  (1,2 × 1,1 × 2,3 m) senza sovrapposizioni; trace orizzontali verso muro e dehors vetrato. Schermo verso −Y verificato in cattura.
+- **Come si caricano gli oggetti:** il device non ha un campo nel pannello; gli oggetti stanno in `Minigame_Spawner_Component.ToSpawnList`
+  (lo stesso campo che `PlaceDevice` riempie per i Generatori oggetti del §55). Scritti da Python con `modify()` + `set_editor_property` in transazione:
+  `SetProperties` dello strumento MCP sull'array **perdeva elementi** (2 su 3 armi, 1 su 3 munizioni). Verificato nei file OFPA salvati (3 WID e 3 munizioni).
+- **Economia:** il device accetta solo legno, pietra, metallo o oro, costo **minimo 1** (non esiste "gratis"). L'isola ha raccolta stile Battaglia
+  reale, risorse max 500, contatori di legno/pietra/metallo visibili, oro nascosto e nessuna fonte d'oro (`GoldSiphonValue` 0). Nel livello **non ci sono
+  oggetti raccoglibili col piccone** (gli unici BuildingActor sono casse, forzieri e device): i materiali possono arrivare solo dai forzieri, se il loro
+  bottino ne contiene. Il device non può usare la PILA (Verse espone solo `SpawnItem`, `CycleToNextItem`, `Enable/Disable`, `ItemSpawnedEvent`).
+  Si cambia oggetto colpendo il distributore col piccone.
+- Altre opzioni: abilitato all'avvio SÌ, tempo di interazione 0 s, modello PREDEFINITO, squadra/classe QUALSIASI, munizioni delle armi predefinite
+  (danno munizioni del tipo se il giocatore non ne ha).
+- Catture (Capture "Lit" 1024 × 576 del set di strumenti, nessun attore temporaneo): `docs/qa/uefn_distributori_vicino.png`,
+  `docs/qa/uefn_distributori_dalla_strada.png`.
+- Salvataggio `save_dirty_packages(True, True)`: 8 pacchetti (2 distributori, 5 device Verse, 1 oggetto esterno), **0 sporchi**. `EditorValidatorSubsystem`
+  (MANUAL) sui 7 attori toccati: **7/7 VALID**.
+
+### C. Da provare in gioco (utente)
+1. Le due "scrivanie" vicino al parcheggio non si vedono più; PILA, noleggio, boss e Baciccia funzionano come prima.
+2. I distributori mostrano gli oggetti e i prezzi; col piccone si passa da un oggetto all'altro.
+3. Si riescono a raccogliere legno/pietra/metallo (dai forzieri)? Se no, i distributori non sono usabili: vedi proposte in PLAN.md.
+4. Quante munizioni dà un acquisto (impostate 60/15/60: il valore del campo potrebbe essere ignorato dal device).

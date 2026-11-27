@@ -21,6 +21,10 @@ progression_manager<public> := class(creative_device):
     # NON va collegato qui: il suo premio lo dà boss_faro_device (niente premio doppio).
     @editable
     GuardSpawnerBossEscort:guard_spawner_device = guard_spawner_device{}
+    # Tappa 5: la scorta del Signore delle Ombre in Piazza Garibaldi (premio normale da guardia).
+    # Anche qui il generatore del boss NON va collegato: il suo premio lo dà boss_encounter_device.
+    @editable
+    GuardSpawnerGaribaldiEscort:guard_spawner_device = guard_spawner_device{}
     # Altri generatori futuri: si aggiungono qui dal pannello Dettagli.
     @editable
     ExtraGuardSpawners:[]guard_spawner_device = array{}
@@ -41,7 +45,7 @@ progression_manager<public> := class(creative_device):
     var EliminationCount:int = 0
 
     OnBegin<override>()<suspends>:void =
-        Spawners := array{GuardSpawnerPasseggiataA, GuardSpawnerPasseggiataB, GuardSpawnerMirabello, GuardSpawnerBossEscort} + ExtraGuardSpawners
+        Spawners := array{GuardSpawnerPasseggiataA, GuardSpawnerPasseggiataB, GuardSpawnerMirabello, GuardSpawnerBossEscort, GuardSpawnerGaribaldiEscort} + ExtraGuardSpawners
         for (Spawner : Spawners):
             Spawner.EliminatedEvent.Subscribe(OnGuardEliminated)
         Playspace := GetPlayspace()

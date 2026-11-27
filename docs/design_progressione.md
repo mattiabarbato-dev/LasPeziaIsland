@@ -409,6 +409,84 @@ nel pannello `ShowSpend(Anchors, Title)` e `ShowInfo(Title, Line)` (avviso centr
 - Nessun rimborso se il mezzo viene distrutto subito.
 - Il pulsante è condiviso: la pausa fra due attivazioni (`ResetDelay`) vale per tutti, quindi è lasciata a 0.
 - Il premio di livello "sconto sul noleggio" non è ancora attivo (si può aggiungere usando `GetLevel` in `GetPrice`).
+- (Superato dalla revisione del 2026-11-28 qui sotto: ora chi sale su un mezzo non suo viene fatto scendere.)
+
+## Tappa 2 - revisione: niente mezzi gratis, punti noleggio leggibili (2026-11-28, verse-dev)
+Richiesta dell'utente dopo la prova: "togli i veicoli che si possono prendere liberamente senza pagare" e "gli oggetti dove interagire per i
+noleggi non si capisce cosa sono e sembrano incastrati nel terreno". Nessuna sessione avviata, nessun attore cancellato. Attori 628 → **631**.
+
+### Veicoli guidabili nel livello (censimento completo per classe)
+Gli unici veicoli guidabili sono gli **8 spawner di `Gioco/Veicoli`**, tutti già collegati a `Noleggio_Manager`. Tutte le altre "auto" sono mesh
+statiche non guidabili: `Arte/Parcheggio`, `Arte/Mirabello`, `Arte/MoloItalia/auto`, `Arte/VialeLatoCitta` (attori `Actor` con HISM),
+`Garibaldi_Arredi_Moto` (HISM di `SM_Garibaldi_Moto`) e il traffico di Viale Italia `Arte_Viale_Traffico_00..20` (`FortStaticMeshActor` animati
+da `Device_Cinematica_TrafficoViale`, profilo senza collisione: decorativi, non guidabili). Nessun altro device veicolo nel livello.
+
+**Perché si prendevano gratis:** gli 8 spawner avevano "Abilitato durante la fase" = **SEMPRE**: il mezzo compariva da solo a inizio partita
+(anche in pre-partita, quando il Verse non gira ancora) e restava prendibile finché `OnBegin` del noleggio non lo disabilitava; inoltre chiunque
+poteva salire su un mezzo noleggiato da un altro (la tappa 2 credeva che non esistesse un'API per far scendere qualcuno: esiste,
+`fort_vehicle.RemoveAgent`, modulo `/Fortnite.com/Vehicles`).
+
+| Spawner | Prima | Ora |
+|---|---|---|
+| `Veicolo_Motoscafo_01..03`, `Veicolo_Surf_01..03`, `Veicolo_Cross_01..02` | fase SEMPRE | fase **NESSUNA** (il mezzo non esiste finché qualcuno non paga); resto invariato (rigenerazione NO, distruggi se disabilitato SÌ, collegamenti invariati) |
+
+### Verse (`vehicle_rental.verse`, solo questo file)
+- `using { /Fortnite.com/Vehicles }`; nuova funzione `IsAgentIn`; `rental_slot` ha il campo `Price` e il flag `SpawnedSinceStart` (da `SpawnedEvent`).
+- **Regola d'accesso** (`CanStay` + `Enforce`): sul mezzo può stare il noleggiatore; un passeggero solo se il noleggiatore è a bordo e il passeggero
+  non è alla guida; senza noleggio nessuno. Chi non ha diritto viene fatto scendere con `RemoveAgent` e vede "MEZZO A NOLEGGIO / Questo mezzo
+  l'ha noleggiato un altro giocatore" oppure "MEZZO A NOLEGGIO / Noleggialo al cartello NOLEGGIO: N PILA". Controllo all'ingresso
+  (`AgentEntersVehicleEvent`), quando scende il noleggiatore e ogni secondo durante il noleggio (copre il cambio di posto).
+- **Mezzo comparso senza noleggio** (non dovrebbe più succedere): chi sale viene fatto scendere, il mezzo distrutto e lo spawner spento.
+- **Avvio del noleggio:** `Enable()`; dopo 0,3 s, se non c'è il mezzo, `RespawnVehicle()` e altri 0,7 s. Se il mezzo non è ancora comparso
+  (né `Vehicle` né `SpawnedEvent`) il posto si chiude e la **PILA viene restituita** (`AddAnchors`): "NOLEGGIO NON RIUSCITO / Il motoscafo non è
+  disponibile: PILA restituita". Log `[Noleggio] Motoscafo_01: noleggio finito (mezzo non comparso, PILA restituita)`.
+- `End` ora usa `Release` (azzera il posto, distrugge il mezzo, spegne lo spawner) chiamata **fuori** dalla condizione dell'`if`: una funzione
+  con effetti non si può chiamare in un contesto di fallimento.
+- Prezzi invariati: surf 20, moto 40, motoscafo 80 PILA. Build **0 errori, 0 avvisi**; copia in `verse/Progressione/vehicle_rental.verse`.
+
+### Punti noleggio
+Prima: il Pulsante V2 era una piastrina bianco-blu di ~25 cm a terra (base alla quota del suolo: banchina Z −0,5, fascia palme Z 15, verificato
+con trace; non era sotto terra ma sembrava incastrato) e sopra c'era solo testo oro su fondo trasparente a 1,9-2,05 m.
+Ora ogni punto è un **cartello di noleggio**: pannello informativo del progetto (`SM_Viale_PannelloParco`, 2,2 × 3,05 m, due pali, collisione
+`FortStaticMesh` Query Only come il gazebo) + cartellone a fondo blu notte pieno sul vetro + pulsante **invisibile** ai piedi del cartello.
+
+| Attore | Prima | Ora (UE) | Note |
+|---|---|---|---|
+| `Noleggio_Pannello_Motoscafo` (nuovo, dup. di `Arte_Viale_PannelloParco`) | — | (2900, −8070, −0,5) yaw 0 | 40 cm dal ciglio (Y −8030), fra le bitte di X 26 e 38 m |
+| `Noleggio_Pannello_Surf` (nuovo) | — | (4700, −8070, −0,5) yaw 0 | spostato da X 44 a **47 m**: a X 43,7-44,3 m c'è una scaletta |
+| `Noleggio_Pannello_Moto` (nuovo) | — | (8750, −9040, 15) yaw 180 | fascia palme, faccia verso il camminamento |
+| `Noleggio_Cartello_Motoscafo` | (2900, −8080, 190), testo trasparente | (2900, −8074, 153) yaw 0 | widget 300 × 125 cm, Z 1,72-2,96 m, 5 cm davanti al vetro |
+| `Noleggio_Cartello_Surf` | (4400, −8080, 190) | (4700, −8074, 153) yaw 0 | idem |
+| `Noleggio_Cartello_Moto` | (8750, −9030, 205) | (8750, −9036, 168,5) yaw 180 | widget Z 1,87-3,12 m |
+| `Noleggio_Pulsante_Motoscafo` | (2900, −8080, 0), visibile | (2900, −8095, −0,5), **invisibile** | raggio d'interazione 2 m invariato |
+| `Noleggio_Pulsante_Surf` | (4400, −8080, 0), visibile | (4700, −8095, −0,5), **invisibile** | |
+| `Noleggio_Pulsante_Moto` | (8750, −9030, 15), visibile | (8750, −9010, 15), **invisibile** | |
+
+- Cartelloni: "NOLEGGIO MOTOSCAFI - 80 PILA", "NOLEGGIO SURF - 20 PILA", "NOLEGGIO MOTO - 40 PILA"; Burbank, dimensione 19, oro su blu notte
+  (R 0,01 G 0,04 B 0,15, opaco), contorno leggero, bordo NO, due lati, distanza visuale 6, risoluzione ×2. Il device non accetta a capo.
+- Testo d'interazione (da Verse e nell'opzione del pulsante): "Noleggia motoscafo - 80 PILA", "Noleggia tavola da surf - 20 PILA",
+  "Noleggia moto da cross - 40 PILA".
+- Corsia libera dal pannello verso la città: **8,4 m** (trace a 0,5 e 1,5 m), ≥ 8 m. Impronte libere (trace orizzontali a 5 quote).
+- Punti di comparsa dei mezzi verificati: moto sul camminamento (Z 0, libero 5 × 2,4 m), motoscafi e surf sull'acqua senza pontili o barche sopra.
+- Catture: `docs/qa/uefn_noleggio_v2_motoscafi_surf.png` (cartello surf leggibile su una riga);
+  `docs/qa/uefn_noleggio_v2_moto_testo_precedente.png` (cartello moto con il testo lungo, poi accorciato perché andava a capo tagliando la "N").
+  Le catture finali non sono state rifatte: memoria virtuale libera scesa a 0,8 GB (editor a 16,5 GB), rischio di crash.
+- Salvato due volte, 0 pacchetti sporchi.
+
+### Da provare (utente)
+1. A inizio partita (anche in pre-partita) **nessun mezzo** in acqua né sul camminamento.
+2. I tre cartelli si vedono e si leggono su **una riga** (soprattutto "NOLEGGIO MOTOSCAFI - 80 PILA": se va a capo e taglia lettere, abbassare
+   "Dimensione testo" a 17-18).
+3. Avvicinandosi ai piedi del cartello compare "Noleggia ... - N PILA"; il pulsante non si vede.
+4. Noleggio pagato: il mezzo compare e si è alla guida. **Se invece appare "NOLEGGIO NON RIUSCITO" e la PILA torna**, la fase NESSUNA impedisce
+   a `Enable()` di accendere lo spawner: rimettere "Abilitato durante la fase" = SEMPRE sugli 8 spawner (il Verse li spegne all'avvio e toglie
+   comunque chi sale senza pagare; resterebbe solo la comparsa di un istante a inizio partita).
+5. Con due giocatori: il secondo sale sul mezzo noleggiato dal primo → viene fatto scendere (avviso). Con il noleggiatore alla guida il secondo può
+   salire come passeggero; se il noleggiatore scende, il passeggero viene fatto scendere.
+
+### Limiti noti
+- `RemoveAgent` non è stato provato in gioco; se non facesse scendere, resta l'avviso a schermo come prima.
+- Il pannello ha una sola collisione convessa (lastra 2,2 m × 9 cm × 3,05 m): non si passa fra i pali.
 
 ## Tappa 4 - boss del faro (2026-11-27, verse-dev)
 Un boss, "IL CAPO DELLE OMBRE", sulla testata del ramo 2 del Molo Italia con una scorta di 3 Ombre. Chi lo danneggia riceve PILA, reputazione e un'arma
@@ -533,3 +611,137 @@ Trace verticali (Visibility, da Z +30 m a −30 m). "Terraferma" = colpisce `Art
 - Il premio va a chi è in partita al momento della sconfitta; chi ha fatto danno ed è uscito non riceve nulla.
 - `itemListData` del concessore è stato scritto via proprietà (`templateObjectData` vuoto): se in gioco l'arma non arriva, riassegnarla dal pannello Dettagli.
 - La zona del volume è stretta (2,6 × 3 m) e copre solo le fenditure: chi resta fermo dentro non riceve altri messaggi finché non esce e rientra.
+
+## Tappa 5 - guardiano del faro e boss di Piazza Garibaldi (2026-11-27, verse-dev)
+Dopo la sconfitta del Capo delle Ombre compare accanto al faro **Baciccia il guardiano**, che indica il prossimo boss: **IL SIGNORE DELLE OMBRE**,
+in Piazza Garibaldi con una scorta di 5 Ombre. Nessuna sessione avviata, nessun attore cancellato, `boss_faro.verse` non modificato.
+
+### API verificate nel digest (`Fortnite.digest.verse`)
+- `character_device`: `InteractedWithEvent(agent)`, `Enable()`, `Disable()`, `Show()`, `Hide()`, `PlayEmote()`.
+- `popup_dialog_device`: `Show(Agent)`, `Hide(Agent)`, `SetDescriptionText(message)` (max 350 caratteri), `SetTitleText` (max 32).
+- `billboard_device`: `ShowText()`, `HideText()`, `SetText(message)`.
+- `guard_spawner_device` e `item_granter_device` come nella tappa 4. Un evento (`EliminatedEvent`, `SpawnedEvent`) accetta più ascoltatori:
+  il guardiano ascolta il generatore del boss del faro senza toccare `boss_faro_device`.
+
+### Meccanica - guardiano del faro (`faro_keeper.verse`, device `faro_keeper_device`)
+- **Avvio:** personaggio `Disable` + `Hide`, nome `HideText`. Log `[Guardiano] avviato`.
+- **Comparsa:** `Boss_Faro_Generatore.EliminatedEvent` → `Show` + `Enable` + `ShowText`. **Scomparsa:** `SpawnedEvent` (il boss ritorna, dopo 5 minuti)
+  → di nuovo nascosto. Scelta: il personaggio è visibile a tutti allo stesso modo (nessuna API per giocatore), quindi esce solo mentre il molo è
+  sicuro e non resta mai accanto a un boss attivo; a ogni sconfitta ricompare.
+- **Dialogo** (tasto Interagisci, "Parla con Baciccia", 0 s): Verse sceglie il popup per giocatore (nessun cambio di testo globale, niente conflitti
+  fra due giocatori che parlano insieme). Titolo "Baciccia, guardiano del faro", pulsante OK, chiusura dopo 20 s.
+  - Piazza sbloccata (`DialogUnlocked`, 306 caratteri): "Bravo, socio! Hai sconfitto il Capo delle Ombre e il mio faro torna a splendere. Ma il loro capo vero,
+    il Signore delle Ombre, si è preso Piazza Garibaldi: è molto più forte e ha una scorta numerosa. Ci arrivi dalle strisce dorate a inizio
+    passeggiata, vicino allo spawn, sul lato città. Portati gli amici!"
+  - Piazza non sbloccata (`DialogLocked`, 251 caratteri): "Il Capo delle Ombre è stato sconfitto, ma non da te, socio. Il prossimo boss è in Piazza Garibaldi:
+    le strisce dorate a inizio passeggiata, vicino allo spawn, si aprono solo per chi ha sconfitto il Capo delle Ombre. Quando torna al faro, fatti valere!"
+- Il personaggio non ha salute né IA (non ostile, non eliminabile), collisione attiva. Log `[Guardiano]` a comparsa, scomparsa e dialogo.
+
+### Meccanica - boss di Piazza Garibaldi (`boss_encounter.verse`, device riusabile `boss_encounter_device`)
+Stesso schema del faro (comparsa, vita, lista danneggiatori, premio una volta per vita a chi è ancora in partita, ritirata della scorta, ricomparsa),
+ma tutto si configura dalle proprietà del device (statistiche, premio, tempi, testi): per un boss futuro basta piazzarne un altro.
+- **Avvio:** Verse imposta le statistiche di **boss e scorta** (salute, scudo, precisione MOLTO ELEVATA, vista, barra della salute) e poi abilita i
+  generatori (entrambi "Abilitato all'avvio" DISATTIVATO); controllo dopo 5 s con nuovo tentativo come al faro.
+- **Sconfitta:** a ogni danneggiatore `AddRewardWithTitle(1000 PILA, 1000 rep, "BOSS SCONFITTO!")` + arma; dopo 2,4 s "ARMA LEGGENDARIA / Il fucile
+  d'assalto del Signore delle Ombre è tuo". Nessuno sblocco di zona e nessun contatore persistente (non servono ancora).
+- **Avvisi solo a chi può arrivarci** (`AnnounceOnlyIfGaribaldiUnlocked` SÌ): "IL SIGNORE DELLE OMBRE È STATO SCONFITTO / Tornerà in Piazza
+  Garibaldi tra 5 minuti" a chi non ha partecipato; alla ricomparsa "IL SIGNORE DELLE OMBRE È TORNATO / Sconfiggilo in Piazza Garibaldi: 1000 PILA,
+  1000 rep e un'arma leggendaria".
+- **Premio da guardia:** la scorta dà il premio normale (+10 PILA, +25 rep) tramite il campo nuovo `Progressione_Manager.GuardSpawnerGaribaldiEscort`;
+  il generatore del boss non è collegato (niente premio doppio).
+- Log `[BossGaribaldi]`: avviato (con statistiche e premio), comparso (vita n.), danno da giocatore #k, sconfitto e premiati, premiato #k, ricomparsa.
+
+### Proprietà di `Boss_Garibaldi_Manager` (i predefiniti nel codice sono già i valori voluti)
+`BossHealth` 10000 · `BossShield` 1000 · `EscortMaxHealth` 300 · `EscortMaxShield` 150 · `VisibilityRange` 4000 cm · `AnchorReward` 1000 ·
+`ReputationReward` 1000 · `RespawnSeconds` 300 · `AnnounceOnlyIfGaribaldiUnlocked` SÌ · `LogTag` "BossGaribaldi" · `PlaceName` · testi
+(`ReturnedTitle/Line`, `DefeatedTitle`, `RewardTitle/Line`). Il boss del faro ha ancora le sue costanti in cima a `boss_faro.verse`.
+Nota di compilazione: `BossMaxHealth`, `BossReturnedTitle`, ecc. sono già costanti di modulo in `boss_faro.verse` (stessa cartella = stesso modulo
+`Progressione`); Verse non ammette un campo di classe con lo stesso nome di una definizione di modulo visibile (errori 3588/3532 "ambiguous"),
+quindi i campi del device nuovo si chiamano `BossHealth`, `ReturnedTitle`, ecc.
+
+### File e attori
+- Nuovi `Content/Progressione/boss_encounter.verse`, `faro_keeper.verse`; modificato `progression_manager.verse` (solo il campo
+  `GuardSpawnerGaribaldiEscort`, aggiunto alla lista dei generatori ascoltati). `progression_data.verse` invariato (nessun campo persistente nuovo).
+- Attori nuovi (617 → **626**):
+
+| Attore | Classe | Posizione UE | Yaw | Cartella / note |
+|---|---|---|---|---|
+| `NPC_Faro_Baciccia` | `Device_Character_V2_C` | (68300, 32400, 0) | −134 (verso la radice del braccio, da dove si arriva) | `NPC/Informatori`; costume LUPO DI MARE (`CID_373_..._Pirate01`), inattività Standing_A, emote Saluta, interazione SOLO EVENTO |
+| `NPC_Faro_Baciccia_Nome` | `Device_Billboard_V2_C` | (68300, 32400, 235) | −134 | "Baciccia il guardiano" (stile del cartellone di Gino) |
+| `NPC_Faro_Baciccia_Dialogo` | `Device_PopUpDialog_V2_C` | (68200, 32200, 0) | | popup per chi ha sbloccato la piazza |
+| `NPC_Faro_Baciccia_DialogoChiuso` | `Device_PopUpDialog_V2_C` | (68000, 32300, 0) | | popup per chi non l'ha sbloccata |
+| `NPC_Faro_Baciccia_Manager` | `VerseDevice_C` (`faro_keeper_device`) | (3100, −11000, 15) | 0 | `NPC/Informatori`, giardini accanto agli altri manager |
+| `Boss_Garibaldi_Generatore` | `Device_GuardSpawner_V2_C` | (28100, −151800, 30000) | 99 (verso l'arrivo del teletrasporto) | `Gioco/Boss`; piazza, fra la fontana e i portici del palazzo G |
+| `Boss_Garibaldi_Scorta` | `Device_GuardSpawner_V2_C` | (27500, −151600, 30000) | 99 | `Gioco/Boss`; 6,3 m dal boss verso la fontana |
+| `Boss_Garibaldi_Premio` | `Device_ItemGranter_V2_C` | (3400, −11300, 15) | 0 | `Gioco/Boss`; l'arma va nell'inventario, la posizione non conta |
+| `Boss_Garibaldi_Manager` | `VerseDevice_C` (`boss_encounter_device`) | (3100, −11300, 15) | 0 | `Gioco/Boss` |
+
+- Creati duplicando `NPC_Info_Gino(_Nome/_Dialogo)` e `Boss_Faro_Generatore/_Scorta/_Premio` (stesse opzioni di partenza). **Attenzione:** duplicando
+  il popup di Gino si era copiato anche il collegamento "Gino `OnInteractedWith` → `Show`" verso i due popup nuovi (parlando con Gino sarebbe uscito
+  il testo di Baciccia): **rimossi** entrambi; il collegamento originale di Gino verso il suo popup è intatto (riletto).
+- **Opzioni del boss:** come al faro (Ombre, Animali selvatici e creature, 1 guardia, limite totale 1, infinite NO, usa posizione del device SÌ,
+  pattuglia NO, rimuovi alla disattivazione SÌ, abilitato all'avvio NO) con cosmetico **OMBRA AMMANTATA** (`cid_317_..._winterghoul`, diverso da
+  Mida Ombra del faro), salute 10000/10000, scudo 1000/1000 (il massimo delle opzioni), precisione MOLTO ELEVATA.
+- **Opzioni della scorta:** contatore **5** (faro 3), infinite SÌ, timer 30 s, raggio di comparsa **3 m**, pattuglia 2,5 m, salute **300**, scudo **150**
+  (faro 150 + 50), precisione **MOLTO ELEVATA** (faro ELEVATA), rimuovi alla disattivazione SÌ, abilitato all'avvio NO.
+- **Arma:** `WID_Assault_Auto_Athena_SR_Ore_T03`, quantità 1, in `PickupItemList.itemListData` (riletto con `export_text`). Il WID esiste nel progetto
+  (classe `FortWeaponRangedItemDefinition`, nome "Fucile d'assalto"); nei WID di Fortnite il suffisso **SR** è la rarità leggendaria (VR = epica, quella
+  del faro). La rarità non è leggibile come proprietà dall'editor: va confermata in gioco (colore oro). Concessore copiato dal faro (TIENI TUTTO, ecc.).
+- **Collegamenti** (riletti): `Boss_Garibaldi_Manager`: `Progression` → `Progressione_Manager`, `BossSpawner` → `Boss_Garibaldi_Generatore`,
+  `EscortSpawner` → `Boss_Garibaldi_Scorta`, `RewardGranter` → `Boss_Garibaldi_Premio`. `NPC_Faro_Baciccia_Manager`: `Progression` →
+  `Progressione_Manager`, `BossSpawner` → `Boss_Faro_Generatore`, `Keeper` → `NPC_Faro_Baciccia`, `NameBoard` → `_Nome`, `DialogUnlocked` → `_Dialogo`,
+  `DialogLocked` → `_DialogoChiuso`. `Progressione_Manager.GuardSpawnerGaribaldiEscort` → `Boss_Garibaldi_Scorta` (gli altri 4 campi invariati).
+  `Boss_Faro_Manager`: 8 collegamenti riletti, invariati.
+
+### Verifiche di posizione
+- **Faro (lezione del §57.H di `docs/uefn_arte.md`):** trace verticali (Visibility, da +30 a −30 m) su un riquadro di 75 × 70 m intorno al faro.
+  La punta del ramo 2 oltre il boss è piccola (ringhiera sul bordo). Punto di Baciccia: suolo `Arte_B3_Suolo` a Z 0; cerchi di 1, 1,5 e 2 m tutti
+  sul suolo (16/16 punti ciascuno; a 3 m 3 punti su 16 cadono oltre la ringhiera), nessun ostacolo in una sfera di 1,1 m. Distanze: faro 5,4 m,
+  generatore del boss 13,5 m (fuori dal cerchio di 7 m verificato nella tappa 4), scorta 21,3 m. Popup a (68200, 32200) e (68000, 32300): suolo verificato.
+- **Piazza Garibaldi:** mappa a passo 0,5 m (25 521 punti, X 215-305 m, Y −1540..−1470 m): punto libero = trace verticale su `Garibaldi_Suolo` a
+  Z 30000 ± 5 uu e nessun attore in una sfera di 0,5 m a 1,1 m d'altezza; poi riempimento a partire dalla piazza (il suolo continua sotto le facciate,
+  che sono gusci: senza il riempimento risultavano "liberi" gli interni dei palazzi). Scelto il punto più lontano dagli ostacoli nella parte sud:
+  - boss: cerchio di **8 m** tutto libero (797/797; 7 m 613/613), nessuna pattuglia;
+  - scorta (3 m di comparsa + 2,5 m di pattuglia + 1 m): cerchio di **7 m** tutto libero (613/613; 6,5 m 529/529);
+  - distanze dal boss: arrivo del teletrasporto 49,6 m (oltre i 40 m di vista: chi arriva non viene visto subito), ritorno nel Prione 84 m, fontana
+    19 m (bordo della piattaforma ~12 m), `Cassa_Garibaldi_01` 9,2 m, munizioni 16-40 m, passanti 10-40 m (neutrali: le Ombre non li attaccano).
+
+### Verifiche
+- Build Verse `BuildAll`: **0 errori, 0 avvisi** (dopo la correzione dei nomi ambigui descritta sopra). Ricompilato anche dopo i collegamenti.
+- Salvataggio `save_dirty_packages(True, True)` riuscito, poi **0 pacchetti sporchi** (mappa e contenuti). Attori 626.
+- **Non** fatte la validazione manuale `EditorValidatorSubsystem` né `ValidateAssets` (era la chiamata in corso al crash per memoria della tappa 4),
+  né catture SceneCapture (personaggi, generatori e cartelloni non vi compaiono). Copie dei .verse in `verse/Progressione/` identiche (cmp).
+
+### Da provare (utente)
+1. All'inizio: al faro **nessun** Baciccia (né il nome sopra la testa). Parlando con Gino deve uscire solo il popup di Gino.
+2. Sconfiggere il Capo delle Ombre: Baciccia compare accanto al faro, sulla punta del molo, girato verso chi arriva, con "Baciccia il guardiano".
+3. Parlargli con chi ha partecipato: popup "Bravo, socio! ..."; con un giocatore che non ha mai sconfitto il Capo: popup "... ma non da te, socio ...".
+4. Dopo 5 minuti il Capo ritorna e Baciccia sparisce; sconfiggendolo di nuovo ricompare.
+5. Andare in Piazza Garibaldi (strisce dorate): davanti ai portici a sud della fontana il Signore delle Ombre (aspetto Ombra ammantata, barra della
+   salute 11000) con 5 Ombre più resistenti (450) e precisissime. Chi arriva dal teletrasporto non deve essere attaccato appena atterra.
+6. Eliminare una guardia della scorta: "GUARDIA ELIMINATA! +10 PILA +25 rep".
+7. Sconfiggere il boss in due: entrambi "BOSS SCONFITTO! +1000 PILA +1000 rep", poi "ARMA LEGGENDARIA"; il fucile d'assalto **oro** nell'inventario
+   senza perdere le altre armi; la scorta sparisce. Un giocatore che ha sbloccato la piazza ma non ha partecipato vede "IL SIGNORE DELLE OMBRE È STATO
+   SCONFITTO"; uno che non l'ha sbloccata non vede nulla.
+8. Dopo 5 minuti: "IL SIGNORE DELLE OMBRE È TORNATO" (solo a chi ha sbloccato la piazza), boss e scorta di nuovo in piazza.
+9. Le guardie restano sulla pavimentazione e non bloccano il ritorno dal Prione. Registro: righe `[Guardiano]` e `[BossGaribaldi]`.
+
+### Limiti noti
+- Baciccia è visibile a tutti allo stesso modo: chi arriva al faro mentre il boss è vivo non lo trova (voluto). Se si preferisce che resti sempre
+  dopo la prima sconfitta, basta togliere l'iscrizione a `SpawnedEvent` in `faro_keeper.verse`.
+- `Hide()` del personaggio: il digest non dice se toglie anche la collisione. Se in gioco c'è un ostacolo invisibile accanto al faro con Baciccia
+  nascosto, mettere "Abilita collisione personaggi" NO su `NPC_Faro_Baciccia`.
+- Il cartellone del nome ha gli stessi limiti di quello di Gino (resa da controllare in gioco). La rarità leggendaria dell'arma va confermata in gioco.
+- In combattimento le guardie inseguono i giocatori e possono uscire dai cerchi verificati (in piazza non c'è acqua: al massimo finiscono sotto i portici
+  o all'imbocco delle vie). L'arma del boss dipende dal tipo Ombre (nessuna opzione).
+- Con 10000 + 1000 di salute il boss è pensato per un gruppo; da solo servono molti colpi (si abbassa da `BossHealth` nel pannello del device).
+- Il premio va solo a chi è in partita alla sconfitta e ha fatto danno con un'arma (non con veicoli), come al faro.
+
+## Device Verse invisibili in gioco e distributori (2026-11-28, uefn-builder)
+- I 5 device Verse (`Progressione_Manager`, `Noleggio_Manager`, `Boss_Faro_Manager`, `NPC_Faro_Baciccia_Manager`, `Boss_Garibaldi_Manager`) avevano
+  "Visibile in gioco" ABILITATO: in gioco si vedeva il loro modello (le "scrivanie" vicino al parcheggio). Ora DISABILITATO; la logica non cambia.
+  **Per i device Verse futuri:** impostare subito `VisibleInGame` = DISABILITATO.
+- Distributori automatici al ristorante d'angolo (`docs/uefn_arte.md` §58.B): prezzi nativi in materiali. **Proposta per la PILA** (da fare con
+  verse-dev se l'utente sceglie): `vending_machine_device` in Verse ha solo `SpawnItem()`, `CycleToNextItem()`, `Enable/Disable` e `ItemSpawnedEvent`;
+  un pulsante "Compra - N PILA" accanto al distributore → `SpendAnchorsWithTitle` → `SpawnItem()` eroga l'oggetto mostrato. Il prezzo in PILA
+  dovrebbe dipendere dall'oggetto mostrato (il device non lo comunica a Verse): più semplice un distributore per oggetto, o un solo oggetto per distributore.
