@@ -1613,6 +1613,48 @@ illuminano vicino allo spawn con la scritta a terra "VAI VERSO PIAZZA GARIBALDI"
   - [ ] (utente) In gioco: si aprono tutte le casse? Il forziere sul pontile dell'imbarco (Z −34) e quelli in piazza sono raggiungibili?
         Con 32 giocatori le prestazioni reggono (livello denso, non misurabile da qui)? Con 3 pedane i giocatori nascono sovrapposti/sparsi bene?
 - [ ] (verse-dev, facoltativo, bassa priorità) strisce magiche che pulsano davvero / si accendono all'avvicinarsi (oggi non pulsano in gioco).
+- [x] (uefn-builder, 2026-11-27, `docs/uefn_arte.md` §56) **Passanti, guardie, benvenuto, inventario veicoli.** Attori 557 → **583** (+26),
+      nessun attore preesistente toccato. **5 passanti** (`NPC/Passanti`, Generatore di PNG + 5 `NPCDef_Passante_*` in `LaSpezia/NPC/`: tipo
+      Personalizzato, comportamento predefinito, invulnerabili, squadra Neutra, niente armi): 2 nella fascia palme (X 122 e 320 m), 2 intorno alla
+      fontana di Piazza Garibaldi, 1 a Mirabello. 18 nodi di pattuglia `NPC_Percorso_*` posati ma **non usati** (il percorso non è ammesso per il tipo
+      Personalizzato: validazione). **2 generatori di guardie** (`Gioco/Nemici`): Molo Italia primo braccio (3) e braccio del faro (2), Ombre,
+      ostili a tutti, sostituzione ogni 90 s, pattuglia 20/12 m, vista 40 m, precisione moderata. **Popup di benvenuto** `UI_Benvenuto_Popup`
+      (`Device/UI`): AVVIO DEL GIOCO (anche a chi entra dopo, non a ogni rinascita), OK, timeout 10 s. **Veicoli: solo inventario e proposte**
+      (golfo per motoscafo, strada del Molo Italia per auto/quad, camminamento per driftboard/moto, niente Viale Italia; niente bici/monopattini nel
+      catalogo). Catture `docs/qa/uefn_npc_*.png` (6). Validazione mappa + definizioni 6/6, attori 26/26 VALID, 0 pacchetti sporchi.
+  - [ ] (utente) In gioco: popup una sola volta; i passanti camminano e restano in zona (raggio non controllabile senza Verse); guardie del Molo.
+  - [x] (utente → uefn-builder, 2026-11-27, §56.H) **Veicoli piazzati** in `Gioco/Veicoli` (attori 583 → **591**): 3 motoscafi
+        (`PID_Device_Boat_SpawnerV2`, X 400/452/500 m, 25 m dal ciglio davanti alle scalette B2, razzi disattivati, rigenerazione 30 s),
+        3 tavole da surf (`PID_Device_Surfboard_SpawnerV2`, X 304/352/404 m, 4,5 m dal ciglio, 15 s), 2 moto da cross (`PID_CP_Devices_DirtBike`,
+        camminamento X 80 e 95 m, 30 s); tutti a yaw 0 lungo la passeggiata, basi invisibili in gioco. Niente moto a Mirabello (piazzale troppo
+        piccolo). Trace/sweep: nessuna mesh sotto o attorno. Catture `docs/qa/uefn_veicoli_*.png` (3). 8/8 VALID, mappa 1/1, 0 pacchetti sporchi.
+  - [ ] (utente) In gioco: motoscafi e surf raggiungibili dalle scalette, moto sul camminamento; un mezzo abbandonato non torna da solo (solo se distrutto).
+  - [ ] (utente) Decidere se tenere o cancellare i 18 nodi `NPC_Percorso_*`.
+- [x] (uefn-builder, 2026-11-27 sera, `docs/uefn_arte.md` §57) **Correzioni dopo la prova dell'utente.** Attori 591 → **598**.
+      - 3 motoscafi e 3 surf **spostati** vicino allo spawn: specchio libero fra molo d'accesso e imbarco (X 26-56 m, 17 m dal ciglio per i
+        motoscafi, 4,8 m per i surf), scaletta a X 44 m; sweep: nessuna mesh attorno o sotto.
+      - **Guardie ferme** [diagnosi ERRATA, vedi §57.G]: dal registro del client della prova la sessione è rimasta in **pre-partita** per tutto il tempo (scene
+        `UIScene_Minigame_Pregame`/`Warmup` dalle 18:09 all'uscita): l'avvio automatico vale solo sull'isola pubblicata, in sessione UEFN la
+        partita va avviata dal menu. Navmesh, collisioni, squadra e percezione controllati: nessun difetto trovato nel livello. Dubbio residuo
+        sui volumi d'acqua sotto la terraferma (test: passanti di Garibaldi vs passeggiata).
+      - Passanti in Piazza Garibaldi **2 → 7** (5 nuove definizioni `NPCDef_Passante_Garibaldi_3..7`); guardie **5 → 11** (Molo 4, Faro 3, nuovo
+        `Nemici_Guardie_Mirabello` 4 a (−800, 20200, 0), pattuglia 12 m).
+      - **Fondale del mare** `Arte_Mare_Fondale` (`SM_Morin_FondaleMare`, 8 lastre = 8 volumi d'acqua, top Z −490, 8 box di collisione,
+        `MI_Morin_FondaleMare` fango scuro, niente navigazione): 0 buchi, 0 sporgenze all'asciutto.
+      - Catture `docs/qa/uefn_fix2_*.png` (6). Validazione 8/8 asset, 22/22 attori, 0 pacchetti sporchi.
+  - [x] (uefn-builder, §57.F) ~~Diagnosi "pre-partita"~~ **ERRATA**: lo screenshot dell'utente mostra "Termina partita", la partita era avviata (§57.G).
+  - [x] (uefn-builder, 2026-11-27 ~21:00, §57.G) **Guardie che non compaiono: causa = timer di generazione 90 s** (il device crea una guardia per
+        volta, una ogni `SpawnTimer`; predefinito 3 s): nelle prove di 3-4 min ne arrivavano 0-2. `SpawnTimer` **90 → 10 s** sui 3 generatori.
+        I "PNG immobili che non muoiono" sono quasi certamente i 9 dispositivi Personaggio del §48 (statue animate). Passanti fermi: causa non
+        certa (il comportamento predefinito del tipo Personalizzato probabilmente non passeggia; Epic fornisce a parte `CharacterDefinition_RandomMovement`).
+  - [x] (utente) Prova col timer a 10 s: le guardie compaiono, ma quelle del Molo finivano in mare.
+  - [x] (uefn-builder, 2026-11-27, §57.H) Generatori del Molo **spostati a metà passeggiata** e rinominati: `Nemici_Guardie_Passeggiata_A`
+        (26500, −10550, 8) 4 guardie e `_B` (31000, −10550, 8) 3 guardie, sul prato dei Giardini a Mare; comparsa 3 m, pattuglia 10 m (prima 20/12 m:
+        il cerchio di pattuglia del Molo era per il 45 % sopra il mare). Cerchio di 11 m: 377/377 punti sulla terraferma, 25 m dal ciglio, 13,8 m dalla
+        barriera. Mirabello verificato (tutto terraferma), invariato. Cattura `docs/qa/uefn_guardie_passeggiata.png`.
+  - [ ] (utente) Provare a metà passeggiata (X 265-310 m): 7 guardie in ~40 s, restano sulla terra, si muovono, sparano, muoiono?
+  - [ ] (utente) Approvare una prova per far camminare i passanti: definizione basata su `CharacterDefinition_RandomMovement` su un passante, o Verse.
+  - [ ] (verse-dev, se servisse) `npc_behavior` per i passanti: passeggiata fra i nodi già posati (gruppi 21, 22, 23, 25).
 
 ---
 
@@ -1639,3 +1681,8 @@ illuminano vicino allo spawn con la scritta a terra "VAI VERSO PIAZZA GARIBALDI"
 | 2026-11-26 | Isola come **sessione aperta senza fine partita**: ingresso in corso con generazione immediata, squadra unica COOPERATIVA (niente danni fra giocatori), avvio automatico 1 s, 16 giocatori | Richiesta dell'utente (hangout esplorativo, si entra dove ci sono già altri senza fare il gruppo); dettagli in `docs/uefn_arte.md` §54 |
 | 2026-11-27 | **PvP sì**: `Teams` torna TUTTI CONTRO TUTTI (resto del §54 invariato: generazione immediata, avvio 1 s, 16 giocatori, niente fine partita) | Decisione dell'utente; dettagli in `docs/uefn_arte.md` §54.E |
 | 2026-11-27 | Si nasce **col piccone**, giocatori max **32** (scelta prudente, non 100), pedana 2 QUALSIASI, **+8 forzieri e +16 casse di munizioni** in tutta la mappa (`Gioco/Casse`) | Decisione dell'utente ("sì a tutto"); dettagli in `docs/uefn_arte.md` §54.F e §55 |
+| 2026-11-27 | **NPC e nemici, pochi**: 5 passanti invulnerabili e neutrali (fascia palme, Piazza Garibaldi, Mirabello) e 5 guardie Ombre solo sul Molo Italia (sostituzione ogni 90 s); popup di benvenuto all'ingresso (non a ogni rinascita); veicoli solo proposti | Richieste dell'utente; dettagli in `docs/uefn_arte.md` §56 |
+| 2026-11-27 | **Veicoli**: 3 motoscafi a 25 m dal ciglio del Blocco 2 (non a Y 120-300 m: stessa acqua libera, raggiungibili dalle scalette), razzi del motoscafo spenti; 3 tavole da surf al ciglio; 2 moto da cross sul camminamento a X 80-95 m; niente moto a Mirabello | Scelta dell'utente sulle proposte; dettagli in `docs/uefn_arte.md` §56.H |
+| 2026-11-27 | Mezzi d'acqua **vicino allo spawn** (X 26-56 m davanti al Blocco 1); **guardie 11** (Molo 4, Faro 3, Mirabello 4) e **7 passanti in piazza**; **fondale del mare** a Z −4,9 m sotto tutta l'acqua; diagnosi guardie ferme: prova fatta in pre-partita (partita mai avviata in sessione) | Feedback dell'utente dopo la prova; dettagli in `docs/uefn_arte.md` §57 |
+| 2026-11-27 | Generatori di guardie: `SpawnTimer` **90 → 10 s** (con 90 s le guardie arrivavano una ogni 90 s e nelle prove brevi non comparivano); la diagnosi "partita in pre-partita" del §57.B/F era errata | Screenshot e registri delle prove dell'utente; dettagli in `docs/uefn_arte.md` §57.G |
+| 2026-11-27 | Guardie del Molo Italia **spostate a metà passeggiata** (prato dei Giardini a Mare, X 265 e 310 m), comparsa 3 m e pattuglia 10 m; generatori rinominati `Nemici_Guardie_Passeggiata_A/B` | Richiesta dell'utente (finivano in mare: la pattuglia di 20/12 m copriva l'acqua); dettagli in `docs/uefn_arte.md` §57.H |

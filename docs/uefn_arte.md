@@ -4214,3 +4214,411 @@ Trovati solo, e **non chiamati**:
 - API Python: solo la struttura `CreativePublishOptions` (`user_title`, `user_description`, `description_tags`, `activate_link`, `clear_persistent_data`,
   `use_legacy_publish`) e utilità di gioco (`FortCreativeMyIslandUtils.can_publish`, `get_creator_portal_publish_url`), senza una funzione che le usi.
 La versione privata si crea solo dall'interfaccia di UEFN (menu di pubblicazione / Creator Portal), a mano dall'utente.
+
+## 56. NPC passanti, poche guardie nemiche, messaggio di benvenuto, inventario veicoli (2026-11-27)
+
+Richieste dell'utente: "aggiungere qualche NPC e qualche NPC nemico (non tanti)", "si possono aggiungere dei veicoli?" (solo inventario e
+proposte, **niente piazzato**) e un messaggio di benvenuto del creatore. Nessun attore preesistente toccato o cancellato, nessuna sessione di
+gioco avviata, nessuna pubblicazione. Attori nel livello 557 → **583** (+26). Coordinate UE (X avanti, Y destra); progetto = (X/100; −Y/100).
+Stato di partenza verificato: nel livello **non c'erano guardie** (i 4 generatori del §48 e il percorso di pattuglia erano stati cancellati il
+2026-11-21 su richiesta dell'utente, `docs/decisioni.md`); restavano i 9 Personaggi fermi di `NPC/Popolamento` e `NPC_Prova_Generatore_00` (spento).
+
+### A. Passanti (Generatore di PNG + NPC Character Definition)
+Asset nuovi in `LaSpezia/NPC/` (`NPCCharacterDefinition`, creati con `NPCCharacterDefinitionFactory`): `NPCDef_Passante_GiardiniA`, `_GiardiniB`,
+`_Garibaldi_1`, `_Garibaldi_2`, `_Mirabello`. Tutti: tipo **Personalizzato** (`CharacterType_Custom`), comportamento **predefinito**
+(`CharacterModifier_DefaultBehavior`, `canSwim` NO), modificatori: Estetica (costume Fortnite fisso), Salute **`isVulnerable` NO** (invulnerabili:
+sono arredo vivo, non bersagli), Squadra **Neutra** (`teamOption` Neutral: né alleati né nemici di giocatori e guardie). Nessuna arma.
+
+| Attore (Outliner `NPC/Passanti`) | Classe | Posizione UE | Yaw | Definizione / costume |
+|---|---|---|---|---|
+| `NPC_Passante_GiardiniA` | `Device_CharacterSpawner_C` (`PID_Device_AISpawner_Character`) | (12250, −9610, 15) varco fra i filari di palme, X 122 m | 0 | `CID_A_119_..._M_Golf` |
+| `NPC_Passante_GiardiniB` | idem | (32000, −9610, 15), X 320 m | 180 | `CID_801_..._F_GolfSummer` |
+| `NPC_Passante_Garibaldi_1` | idem | (27844, −149169, 30000), 9 m a NE della fontana | 180 | `CID_A_455_..._F_SummerStride` |
+| `NPC_Passante_Garibaldi_2` | idem | (27156, −150831, 30000), 9 m a SO della fontana | 0 | `CID_A_120_..._M_Golf_B` |
+| `NPC_Passante_Mirabello` | idem | (400, 19050, 0), piazzale di Mirabello, corsia libera fra le auto e il pianerottolo | 180 | `CID_826_..._M_FloatillaCaptain` |
+
+Opzioni dei 5 generatori: Contatore 1, generazioni infinite SÌ con timer **30 s** (se un passante sparisce ne torna uno, mai più di 1 per
+generatore), non attraverso i muri, luogo del dispositivo SÌ, abilitato all'avvio SÌ, genera quando abilitato SÌ. Lo yaw è stato riletto e
+corretto con `set_actor_location_and_rotation` dopo `PlaceDevice`. Suoli verificati con trace: fascia palme Z 15, piazza Z 30000, Mirabello Z 0,
+tutti con `CanEverAffectNavigation` = true.
+
+**Percorsi di pattuglia (non usati dai passanti).** Ho prima dato ai passanti un modificatore Percorso di pattuglia e piazzato 18 nodi
+`PID_CP_Devices_AIPatrolPath` (`NPC/Passanti/Percorsi`, `NPC_Percorso_<zona>_NN`: Giardini_A 3 nodi a Y −9610 da X 90 a 155 m, avanti e indietro,
+gruppo 21; Giardini_B 3 nodi a Y −9610 da X 295 a 345 m, gruppo 22; Garibaldi 8 nodi a ottagono di raggio 9 m intorno alla fontana, circuito,
+gruppo 23; Mirabello 4 nodi a rettangolo X −17..4 m · Y 190,5..202 m, circuito, gruppo 25; `patrolPathIndex` = gruppo, `patrolPathPointIndex` 0..n).
+**`ValidateAssets` ha respinto le definizioni**: "Modificatori non supportati del tipo `CharacterModifier_PatrolPath_C` per l'identità
+`CharacterType_Custom_C`" (il percorso vale solo per le guardie). Tolto il modificatore, le 5 definizioni sono valide. I 18 nodi restano piazzati
+(innocui senza IA assegnata; ogni segmento controllato con sweep: nessun ostacolo) per un eventuale `npc_behavior` in Verse (verse-dev:
+`NavigateTo` da nodo a nodo); si possono cancellare con conferma. Il percorso B era prima a Y −10200: lo sweep basso ha trovato la fila di
+`Arte_B2_Giardini_Morin_PanchinaLunga_Mod` a Y −10118 e l'ho spostato a Y −9610 (anche il generatore).
+
+**Comportamento atteso (da verificare in gioco; in editor non si anima nulla):** il PNG personalizzato col comportamento predefinito gira da sé
+intorno al punto di generazione. Il raggio non è un'opzione né del generatore né della definizione (esiste solo `canSwim`, NO), quindi **non è
+garantito** che resti nella zona: navmesh e `canSwim` NO dovrebbero tenerlo fuori dall'acqua, ma può finire sulla corsia o lontano. Se in gioco
+stanno fermi o si allontanano troppo, le alternative sono (1) un `npc_behavior` Verse con passeggiata fra i nodi già posati, (2) Personaggi
+fermi come quelli del §48.
+
+### B. Guardie nemiche (Generatore di guardie, `Gioco/Nemici`)
+| Attore | Classe | Posizione UE | Yaw | Guardie |
+|---|---|---|---|---|
+| `Nemici_Guardie_MoloItalia` | `Device_GuardSpawner_V2_C` (`PID_Device_GuardSpawner_V2`) | (56450, 8000, 0), primo braccio del Molo Italia, 61 m oltre armi e forziere del §47 | −90 (verso la radice) | 3 |
+| `Nemici_Guardie_MoloItalia_Faro` | idem | (63300, 27200, 0), secondo braccio, ~50 m prima del faro | −135 | 2 |
+
+Opzioni (uguali salvo dove indicato): tipo **OMBRE**, squadra **ANIMALI SELVATICI E CREATURE** (ostile a tutti i giocatori in TUTTI CONTRO TUTTI),
+contatore **3 / 2** (5 guardie al massimo in tutto), generazioni infinite SÌ con **timer 90 s** (una guardia eliminata viene sostituita dopo ~90 s,
+non subito), raggio di generazione 6 / 5 m (`UseDeviceSpawnLocation` NO), non attraverso i muri, pattuglia SÌ entro **20 / 12 m** dal generatore,
+raggio visivo **40 m** solo se ignare, propagazione dell'allerta SÌ, precisione **MODERATA**, salute 100, scudo 0, barra della salute SÌ,
+lasciano l'inventario, abilitati all'avvio, non assoldabili. L'arma dipende dal tipo (Ombre). Distanza dallo spawn (X 17 m): ~340 m a piedi;
+nessuna guardia su passeggiata, Mirabello o piazza (lì ci sono i passanti). Il braccio del faro è largo ~25 m con la scogliera sul lato NO: 12 m di
+pattuglia restano sul suolo `Arte_B3_Suolo` (trace a passo 2,5 m).
+Da verificare in gioco: se col timer a 90 s le prime guardie compaiono subito all'avvio o dopo il primo intervallo (le opzioni non lo dicono).
+Per spegnerle senza cancellare: `EnabledAtGameStart` DISATTIVATO.
+
+### C. Messaggio di benvenuto (`Device/UI`)
+`UI_Benvenuto_Popup`, Finestra di dialogo popup (`Device_PopUpDialog_V2_C`, `PID_Device_PopupDialog`) a (1100, −10600, −300) (sotto il suolo, non
+si vede). Opzioni: Titolo "Benvenuti nella perla sul mare!" (31 caratteri, limite 32); Descrizione "Rispetta gli altri giocatori e sostienimi con
+un like e un segui! Ogni settimana arriva un aggiornamento con un nuovo pezzo della città e tante attività." (limite 350); 1 PULSANTE "OK",
+pulsante Indietro = PULSANTE 1; **Visualizzazione automatica = AVVIO DEL GIOCO**; timeout SÌ **10 s** con conto alla rovescia; sfondo non
+oscurato; abilitato SEMPRE, squadra e classe QUALSIASI.
+**Nessun collegamento alle pedane**: il tooltip di Visualizzazione automatica dice "mostra il messaggio di dialogo per tutti i giocatori validi
+quando i giocatori entrano in questa fase. Inoltre, mostra per i giocatori che si uniscono nel corso della fase". Quindi compare una volta
+all'avvio della partita e una volta a chi entra dopo (ingresso in corso), **non** a ogni rinascita. Un collegamento "On Player Spawned → Show"
+lo avrebbe mostrato dopo ogni morte (respawn di 1 s, molto invasivo) e senza Verse non c'è modo di filtrare "solo il primo spawn".
+Da verificare in gioco con due giocatori (il secondo entra a partita iniziata).
+
+### D. Inventario dei veicoli (catalogo `ListDeviceAssets` + `Fortnite.digest.verse`; **nessuno piazzato**)
+| Device (catalogo) | Classe Verse | Mezzo |
+|---|---|---|
+| `PID_Device_Boat_Spawner(V2)` | `vehicle_spawner_boat_device` | motoscafo |
+| `PID_Device_Surfboard_Spawner(V2)` | `vehicle_spawner_surfboard_device` | tavola da surf (acqua) |
+| `PID_Device_Driftboard_Spawner(V2)` | `vehicle_spawner_driftboard_device` | driftboard (hoverboard) |
+| `PID_CP_Devices_DirtBike` | `vehicle_spawner_dirtbike_device` | moto da cross |
+| `PID_CP_Devices_Sportbike` | `vehicle_spawner_sportbike_device` | moto sportiva |
+| `PID_Device_Quadcrasher_Spawner(V2)` | `vehicle_spawner_quadcrasher_device` | quad |
+| `PID_Device_ATK_Spawner(V2)` | `vehicle_spawner_atk_device` | kart fuoristrada (ATK) |
+| `PID_Device_ShoppingCart_Spawner(V2)` | `vehicle_spawner_shopping_cart_device` | carrello della spesa |
+| `PID_Device_BasicCar_Spawner(V2)` | `vehicle_spawner_sedan_device` | berlina Prevalent |
+| `PID_Device_SportsCar_Spawner(V2)` | `vehicle_spawner_sports_car_device` | Whiplash |
+| `PID_Device_Taxi_Spawner(V2)` | `vehicle_spawner_taxi_device` | taxi |
+| `PID_Device_BasicTruck_Spawner(V2)` | `vehicle_spawner_pickup_truck_device` | pickup |
+| `PID_CP_Devices_ValetSUVSpawner` | `vehicle_spawner_valet_suv_device` | SUV |
+| `PID_CP_Devices_NitroDrifterSedan` | `vehicle_spawner_nitro_drifter_sedan_device` | berlina Nitro Drifter |
+| `PID_Device_BigRig_Spawner(V2)` | `vehicle_spawner_big_rig_device` | camion Mudflap |
+| `PID_CP_Devices_DelMarVehicleSpawner` | `vehicle_spawner_rocketracing_device` | auto di Rocket Racing |
+| `PID_Device_Baller_Spawner(V2)` | `vehicle_spawner_baller_device` | Baller (sfera) |
+| `PID_Device_Biplane_Spawner(V2)` | `vehicle_spawner_biplane_device` | biplano Stormwing |
+| `PID_CP_Devices_TankSpawner(V2)`, `PID_CP_Devices_ArmoredBattleBusSpawner(V2)`, `PID_CP_Devices_WarBusSpawner`, `PID_CP_Devices_ArmoredTruckSpawner` | `vehicle_spawner_tank_device`, `vehicle_spawner_armored_battle_bus_device` | carro armato, bus corazzati, furgone blindato |
+| `PID_Device_Cannon_Spawner(V2)`, `PID_CP_Devices_MountedCannon(V2)`, `PID_CP_Devices_MountedTurret`, `PID_CP_Devices_MountedAntiVehicleTurret(V2)` | `vehicle_spawner_cannon_device`, `vehicle_spawner_heavy_turret_device` | cannoni e torrette fisse |
+
+Accessori: `PID_CP_Devices_ServiceStation`, `PID_Device_FuelPump`, `PID_CP_Devices_VehicleModBoxSpawner`. Nel digest esistono anche Octane,
+Choppa, elicottero, UFO, cannone d'assedio, GetAway, ma **non sono nel catalogo** di questo progetto. **Non esistono** bici, monopattini, scooter,
+moto d'acqua: i mezzi leggeri sono driftboard, moto da cross, moto sportiva, quad, ATK, carrello.
+
+**Dove avrebbero senso** (misure da trace e sweep di questa sessione):
+1. **Golfo (motoscafo, surf).** Acqua V2: 8 volumi, superficie **Z −100**, fondo del volume Z −484 (**3,84 m d'acqua**, §2; correzione: la
+   prima stesura diceva "Z −868..−150, ~7 m", erano i limiti della mesh del device), nessun fondale sotto (le trace verticali non colpiscono nulla).
+   Specchio libero ~450 × 200 m fra Y 120 e 300 m e X 50-500 m (oltre i pontili della marina, fino al Molo Italia), chiuso dalle barriere d'acqua;
+   davanti alla banchina del Blocco 2 (X 300-550 m) l'acqua è libera già dal ciglio (Y 80 m).
+   Pro: grande, piatto, nessun incastro. Contro: marina del Blocco 1 (pontili, 544 barche, yacht) e battelli da evitare; serve un punto d'imbarco
+   (punta del pontile dell'imbarco battelli o un dito del Molo Italia) da controllare con trace prima di posare; chi scende in mezzo al golfo
+   nuota a lungo.
+2. **Molo Italia, primo e secondo braccio (auto, quad, ATK, moto).** Strada asfaltata con segnaletica (`docs/qa/uefn_npc_guardie_molo.png`),
+   larga ~13 m, lunga ~300 m più il braccio del faro, suolo singolo con collisione. È il posto più naturale per un'auto. Contro: ci sono le
+   guardie (combattimento in auto: può piacere) e un'auto con collisione all'imbocco.
+3. **Camminamento della passeggiata (driftboard, moto da cross, moto sportiva, quad).** Corsia di 9 m quasi sgombra per 550 m: lo sweep a
+   Y −84,5/−88 m trova solo l'àncora monumento a X 225 m; vicino al ciglio (Y −81 m) i New Jersey a X 59-65 m, il portale della marina a
+   X 149-152 m e il cannone a X 248-258 m. Pro: lungo, dritto, panoramico. Contro: è la corsia pedonale (CLAUDE.md §2.2) e lo spawn è lì (X 17 m):
+   in PvP un mezzo investe chi è appena nato. Fra i filari (fascia palme) tronchi ogni 8 m, panchine, cestini, aiuole a gradino, casse e passanti:
+   ci passa un driftboard o una moto, non un'auto. Proposta: 1-2 driftboard o moto da cross a X 60-100 m, lontano dalle pedane.
+4. **Viale Italia (lato città): non ora.** È fondale oltre `Barriera_LatoCitta` (Y ≈ 119 m), col traffico finto in sequenza (21 auto animate) e
+   collisioni minime; renderlo guidabile vuol dire spostare barriere e adattare il traffico.
+5. **Piazza Garibaldi: solo il carrello o niente.** Piazza chiusa a +300 m con pavimenti invisibili in fondo alle vie, dehors e fontana; i veicoli
+   non passano dai teletrasporti. Un carrello della spesa è innocuo e divertente, un'auto no.
+Per ogni veicolo: memoria in più (rileggere la Memory Calculation dopo un avvio fatto dall'utente) e, in TUTTI CONTRO TUTTI, un mezzo che investe
+fa danni agli altri giocatori.
+
+### E. Catture (SceneCapture2D unico + RT unico 1280 × 720, Lit `SCS_FINAL_TONE_CURVE_HDR`, `always_persist_rendering_state`, 10 + 2; rimossi, `collect_garbage`)
+`docs/qa/uefn_npc_giardini_a.png` (dal camminamento: anteprima del passante nel varco fra le palme, corsia libera), `uefn_npc_giardini_b.png`,
+`uefn_npc_garibaldi.png` (passante a NE della fontana), `uefn_npc_mirabello.png` (fra le auto e il pianerottolo), `uefn_npc_guardie_molo.png`,
+`uefn_npc_guardie_faro.png` (zone delle guardie: **l'anteprima dei generatori di guardie non compare nelle catture**, componenti solo editor).
+
+### F. Salvataggio e validazione
+`save_dirty_packages(True, True)` dopo ogni passo, alla fine **0 pacchetti sporchi**. `ValidateAssets` su mappa + 5 definizioni: 6/6 valide,
+0 errori, 0 avvisi. `EditorValidatorSubsystem` (MANUAL) sui 26 attori nuovi: **26/26 VALID**. Nel registro solo l'errore innocuo noto
+`BP_AIPatrolPathComponent.ShouldRenderPath` alla posa dei nodi (§48.C) e, al salvataggio delle 5 definizioni, `LogLinker: Error: Invalid
+serialization during save of Export 'NPCDef_Passante_*' ... Object '...Device_CharacterSpawner_C_...' encountered during serialization without
+being previously harvested. This will cause the reference to be null at runtime`: sono i delegati `onCharacterModifierModified` /
+`onCharacterTypeModified` della definizione, che il generatore collega in editor (`CharacterModeChangedEvent_Event`, `CharacterTypeChangedEvent_Event`)
+per aggiornare l'anteprima. Su disco il riferimento diventa nullo, che è quello che serve (in gioco il generatore legge la definizione, non il
+contrario); validazione 6/6 comunque valida. Lo stesso messaggio ricompare a ogni salvataggio di una definizione con la mappa aperta.
+
+### G. Da provare in gioco (utente)
+1. Il popup compare una volta all'ingresso, si chiude con OK o dopo 10 s, non ricompare dopo una morte; un secondo giocatore che entra dopo lo vede.
+2. I passanti camminano? Restano vicino alla loro zona, fuori dall'acqua, senza intralciare la corsia? Le guardie li ignorano?
+3. Guardie sul Molo: compaiono subito, vedono a ~40 m, sparano, si sostituiscono dopo ~90 s, non cadono in acqua.
+
+### H. Veicoli piazzati (2026-11-27, scelta dell'utente sulle proposte del §56.D)
+8 attori nuovi nella cartella Outliner **`Gioco/Veicoli`**. Attori nel livello 583 → **591**. Nessun attore preesistente toccato, i 18 nodi
+`NPC_Percorso_*` lasciati dove sono. `PlaceDevice` ha messo tutti gli spawner a yaw −90 (chiesto 0): corretti a **yaw 0** (asse X = asse della
+passeggiata, parallelo al ciglio) con `set_actor_rotation` in transazione e riletti.
+
+| Attore | Classe (catalogo) | Posizione UE | Yaw | Note |
+|---|---|---|---|---|
+| `Veicolo_Motoscafo_01` | `Device_MotorBoatSpawner_V2_C` (`PID_Device_Boat_SpawnerV2`) | (40000, −5500, −100) | 0 | 25 m davanti alla scaletta B2 di X 400 m |
+| `Veicolo_Motoscafo_02` | idem | (45200, −5500, −100) | 0 | davanti alla scaletta di X 452 m |
+| `Veicolo_Motoscafo_03` | idem | (50000, −5500, −100) | 0 | davanti alla scaletta di X 500 m, ~56 m a ovest del Molo Italia |
+| `Veicolo_Surf_01` | `Device_SurfboardSpawner_V2_C` (`PID_Device_Surfboard_SpawnerV2`) | (30400, −7500, −100) | 0 | 4,5 m dal ciglio, 4 m dalla scaletta di X 300 m |
+| `Veicolo_Surf_02` | idem | (35200, −7500, −100) | 0 | accanto alla scaletta di X 348 m |
+| `Veicolo_Surf_03` | idem | (40400, −7500, −100) | 0 | accanto alla scaletta di X 400 m |
+| `Veicolo_Cross_01` | `Device_DirtBike_C` (`PID_CP_Devices_DirtBike`) | (8000, −8500, 0) | 0 | centro del camminamento, X 80 m |
+| `Veicolo_Cross_02` | idem | (9500, −8500, 0) | 0 | X 95 m |
+
+**Scelta del punto in acqua.** Davanti alla banchina del Blocco 2 l'acqua è libera dal ciglio (nessun pontile, yacht o battello: quelli stanno
+fra X 89 e 316 m e accanto al Molo Italia da X 559 m). Ho messo i motoscafi a **25 m dal ciglio** (Y 55 m di progetto) invece che a Y 120-300 m:
+stessa acqua libera, ma si raggiungono con una nuotata breve o scendendo da una delle scalette (X 400, 452, 500 m) che stanno esattamente
+alla loro altezza. Ciglio a Y −7925..−7970 (trace orizzontale a Z −50 sui moduli `Arte_B2_Banchina_Mod4m_v2` e sulle scalette), piano del
+camminamento a Z 0, acqua a Z −100: dal mare al camminamento c'è 1 m, si risale anche senza scaletta.
+**Verifiche.** Motoscafi: sweep sferico di raggio 6 m da Z +200 a Z −1100 (canali Visibility, WorldStatic, WorldDynamic): nessuna mesh né sotto né
+attorno (solo il volume del device Acqua). Surf: raggio 3 e 4 m, nessun contatto (il ciglio è a 4,5 m). Moto: suolo `Arte_Pav_Camminamento` a Z 0
+in 9 punti a ±1,5 m · ±0,6 m (dislivello 0), sweep di raggio 2 m lungo 6 m a Z 80: niente palme, panchine, lampioni o bitte; dalla cattura il
+camminamento è sgombro fino all'imbarco (biglietteria e NPC della biglietteria a X 68-69 m, 11 m prima della prima moto). Pedane dello spawn a
+X 13-17 m: 63 m.
+**Moto a Mirabello: non messa.** Il piazzale è di 25 × 20 m, pieno di auto con collisione, con il percorso del passante e lo sbarco del
+ponte: una moto lì finirebbe sul ponte pedonale o contro le auto.
+
+Opzioni (`SetClassicDeviceOption`, rilette):
+- Tutti: Abilitato SEMPRE, **rigenerazione SÌ**, rigenera quando abilitato SÌ, squadra e classe QUALSIASI, non indistruttibili, **base dello spawner
+  non visibile in gioco** (la moto aveva SÌ, portato a NO).
+- Motoscafi: tempo di rigenerazione **30 s**, salute 800, **arma del veicolo DISABILITATA** (il motoscafo di Fortnite ha i razzi: in TUTTI
+  CONTRO TUTTI li ho spenti per non trasformarlo in un'arma; si riaccende con `Vehicle Weapon Enabled`), consumo di carburante NO.
+- Surf: rigenerazione **15 s**, salute 800.
+- Moto da cross: rigenerazione **30 s**, salute 550, consumo di carburante NO, variante colore CASUALE, assetto BATTAGLIA REALE ATTUALE,
+  distruzione se bloccata sott'acqua SÌ dopo 5 s (così una moto finita in mare torna allo spawner).
+- **Il veicolo abbandonato non torna da solo**: lo spawner ricrea il mezzo quando è **distrutto**; non c'è un'opzione "rigenera se lasciato
+  lontano" (servirebbe Verse: `RespawnVehicle()` del `vehicle_spawner_device`).
+
+Catture (stesse regole del §56.E, SceneCapture e RT rimossi + `collect_garbage`): `docs/qa/uefn_veicoli_motoscafi.png` (dal camminamento verso
+il golfo con le scalette), `uefn_veicoli_surf.png`, `uefn_veicoli_cross.png` (camminamento a X 80-95 m con l'imbarco sullo sfondo).
+**L'anteprima dei veicoli non compare nelle catture** (come per le guardie, componenti solo editor): le foto mostrano solo che le zone sono libere.
+Validazione: `EditorValidatorSubsystem` (MANUAL) 8/8 VALID, `ValidateAssets` sulla mappa 1/1, 0 errori; **0 pacchetti sporchi**. Nel registro nessun
+errore dai veicoli.
+
+Da provare in gioco (utente):
+4. I motoscafi galleggiano dove sono stati messi (Z −100) e si salgono nuotando dalla scaletta? Con 3,84 m d'acqua non toccano il fondo del volume?
+5. Le tavole da surf si prendono dal ciglio con un salto? Le moto partono sul camminamento senza scivolare in acqua (1 m di salto, nessun parapetto)?
+6. Un mezzo lasciato in giro resta lì finché qualcuno non lo distrugge: se dà fastidio, serve Verse (o un Timer + `Respawn Vehicle` da evento).
+
+## 57. Correzioni dopo la prova dell'utente: veicoli vicino allo spawn, diagnosi guardie, più NPC e guardie, fondale del mare (2026-11-27, sera)
+
+Richieste dell'utente dopo la prova in gioco (sessione delle 18:08-18:14). Nessuna sessione avviata da qui, nessuna pubblicazione, nessun attore
+preesistente cancellato (spostati solo i 6 mezzi d'acqua del §56.H). Attori nel livello 591 → **598**.
+
+### A. Motoscafi e tavole da surf vicino allo spawn (spostati, non ricreati)
+Acqua libera più vicina alle pedane (X 13-17 m, Y 94-100 m di progetto): lo specchio fra il molo d'accesso al ponte (radice, X ≤ ~12 m) e il
+pontile dell'imbarco battelli (X ≥ ~66 m), davanti al ciglio del Blocco 1 (Y −80 m). Griglia di sweep sferici (raggio 1,5 m, da Z +6 a Z −4,5 m)
+ogni 10 m × 8 m su X −10..100 m, Y −76..+76 m: libero fra X 20 e 60 m su tutta la profondità; a X 10 m c'è il `Arte_Dettagli_Pontiletto_Sud` (Y 4-76 m),
+a X 70-80 m il pontile e il battello dell'imbarco, da X 90 m i pontili della marina. Ciglio (trace orizzontale a Z −50) a Y −8024..−8031,
+**scaletta** `Arte_Banchina_Scalette_v2` a X 4400.
+
+| Attore | Prima | Ora (UE) | Distanza dalle pedane |
+|---|---|---|---|
+| `Veicolo_Motoscafo_01` | (40000, −5500, −100) | **(2600, −6300, −100)** | ~33 m |
+| `Veicolo_Motoscafo_02` | (45200, −5500, −100) | **(4100, −6300, −100)**, 17 m davanti alla scaletta di X 44 m | ~41 m |
+| `Veicolo_Motoscafo_03` | (50000, −5500, −100) | **(5600, −6300, −100)**, ~11 m prima del pontile dell'imbarco | ~50 m |
+| `Veicolo_Surf_01` | (30400, −7500, −100) | **(3500, −7550, −100)**, 4,8 m dal ciglio | ~27 m |
+| `Veicolo_Surf_02` | (35200, −7500, −100) | **(3950, −7550, −100)** | ~30 m |
+| `Veicolo_Surf_03` | (40400, −7500, −100) | **(4850, −7550, −100)**, accanto alla scaletta | ~38 m |
+
+Yaw 0 (parallelo al ciglio), opzioni invariate (§56.H). Sweep di verifica: motoscafi raggio 5 m, surf 3 m, da Z +4 a Z −12 m: **nessuna mesh**.
+Dal camminamento al mare 1 m di salto; si risale dalla scaletta di X 44 m o dal bordo. Cattura `docs/qa/uefn_fix2_veicoli_spawn.png`
+(dalla fascia palme vicino alle pedane verso lo specchio d'acqua: le anteprime dei mezzi non si vedono nelle catture, §56.H).
+
+### B. "I nemici non attaccano e non si muovono": diagnosi
+**[ERRATA, vedi §57.G: la partita era avviata]** **Causa più probabile, con prova dal registro del client della prova** (`%LOCALAPPDATA%\FortniteGame\Saved\Logs\FortniteGame.log`, solo lettura):
+**la partita non è mai partita, la sessione è rimasta in pre-partita per tutta la prova.** Alle 18:09:28 il client riceve i tag
+`Minigame.UIExtension.PreGame` e `Minigame.UIExtension.Warmup` e aggiunge `UIScene_Minigame_Pregame`/`UIScene_Minigame_Joining`; queste
+scene vengono rimosse solo alle 18:14:24, all'uscita, e nel registro non c'è nessun passaggio alla fase di gioco. L'avvio automatico di 1 s
+(§54) vale solo sull'isola pubblicata (tooltip di `AutoStart`, §54.C): in una sessione UEFN la partita parte solo quando la si avvia dal menu.
+In pre-partita (modalità Creativa) le guardie e i PNG vengono generati ma non entrano in combattimento: le guardie si vedono nel registro
+(`CR_BP_HenchmanPlayerPawn_C`, 2 generate alle 18:11:33 e 18:11:52 quando l'utente si è avvicinato al Molo) e così i passanti
+(`CR_BP_CustomNPC_Pawn_C`, 7 creazioni). Questa spiegazione è coerente con entrambi i sintomi, ma **in editor non la posso confermare** (il
+registro del server non arriva al client): la prova decisiva la fa l'utente avviando la partita.
+Nella stessa sessione il popup di benvenuto è comparso alle 18:09:30 (`Widget_CrDynamicModalDialog_V2`), cioè già in pre-partita.
+
+**Altre cause controllate ed escluse dai dati dell'editor:**
+- *Navmesh.* In UEFN non serve un NavMeshBoundsVolume: l'opzione `bNavMeshVisualizationEnabled` dell'isola dice "La NavMesh verrà generata solo
+  quando l'isola ha almeno un Generatore IA posizionato" (ce ne sono 14: 11 Generatori di PNG e 3 di guardie); la navigazione si genera in gioco attorno alle IA (invoker
+  `FortAutoDetectNavInvokerClass_C`, agente UEFN/guardie `UEFNMedium`/`HMedium` raggio 42, altezza 150). Suoli di Molo Italia, Mirabello,
+  Piazza Garibaldi, camminamento e fascia palme: `CanEverAffectNavigation` SÌ, collisione Query Only che **blocca** Pawn, PawnAI (`ECC_FCC_OBJECT_PAWN_AI`),
+  Vehicle e Visibility, collisione semplice (convessi), `bHasNavigationData` SÌ su tutte le 292 mesh di progetto. `bUseAutomaticUGCNavigation`
+  NO nelle impostazioni del mondo = navigazione classica (quella nuova è per Scene Graph).
+  Il messaggio `LogCreativeAI: Warning: Was not able to assign this NPC has no NavSys!` (9 volte nel registro, una per IA) è del **client**, che non
+  ha un sistema di navigazione (l'IA gira sul server): non è un errore del livello.
+- *Acqua.* I volumi Acqua V2 sono rilevanti per la navigazione (area `FortAthenaNavArea_Water`) e stanno da Z −484 a −100 sotto **tutta** la
+  terraferma di Blocco 1-2, Mirabello e Molo Italia (le scatole arrivano fino a Y −119,5 m e passano sotto il molo); la terra è 1 m sopra.
+  Con il modificatore d'area normale (espanso di una cella in altezza) la terra non viene marcata come acqua. Resta un dubbio: se Fortnite
+  espandesse l'area dell'acqua di un'intera altezza d'agente (150 uu), la terra fino a Z +50 risulterebbe "acqua" e le IA terrestri non ci
+  camminerebbero. **Test discriminante per l'utente**: a partita avviata, i passanti di Piazza Garibaldi (fuori da ogni volume d'acqua, a Z 30000)
+  camminano e quelli della fascia palme e di Mirabello no? Solo in quel caso la correzione è abbassare il pelo dell'acqua (Acqua V2
+  "Percentuale verticale" 100 → ~75 %, superficie da Z −100 a ~−190) o ridisegnare i volumi: è una scelta visiva dell'utente (pelo a −1,0 m,
+  decisione 2026-11-19), non fatta. Il device "Modificatore di navigazione" (`PID_Device_Nav_Modifier`) offre solo BLOCCA/EVITA, non serve.
+- *Squadra.* "Animali selvatici e creature" è la squadra ostile a tutti i giocatori (come la fauna in TUTTI CONTRO TUTTI); un indice di squadra
+  esplicito non è più sicuro: in TUTTI CONTRO TUTTI ogni giocatore ha una sua squadra e un indice potrebbe coincidere con quello di un giocatore.
+  **Lasciata invariata.**
+- *Percezione/allerta/pattuglia.* Pattuglia SÌ entro 12-20 m (non serve un percorso), visibilità 40 m solo se ignare, allerta SÌ, precisione
+  moderata: valori normali, invariati.
+
+**Cosa deve fare l'utente nella prossima prova:** dopo l'ingresso nella sessione, avviare la partita dal menu di UEFN (Avvia partita / Inizia
+gioco), poi andare al Molo Italia o a Mirabello. Se le guardie restano ferme anche a partita avviata, guardare i passanti di Piazza Garibaldi
+(test dell'acqua qui sopra) e mandare il registro del client di quella prova.
+
+### C. Più passanti in Piazza Garibaldi e più guardie
+**Passanti in piazza: 2 → 7** (`NPC/Passanti`, stessi parametri del §56.A: Personalizzato, comportamento predefinito, invulnerabili, Neutri, 1 per
+generatore, sostituzione 30 s). 5 definizioni nuove duplicate da `NPCDef_Passante_Garibaldi_1`:
+
+| Attore | Posizione UE | Yaw | Costume |
+|---|---|---|---|
+| `NPC_Passante_Garibaldi_3` | (29000, −151300, 30000) | 135 | `CID_A_121_..._M_Golf_C` |
+| `NPC_Passante_Garibaldi_4` | (26100, −148700, 30000) | −45 | `CID_328_..._F_Tennis` |
+| `NPC_Passante_Garibaldi_5` | (27500, −153600, 30000) | 90 | `CID_A_122_..._M_Golf_D` |
+| `NPC_Passante_Garibaldi_6` | (27500, −147900, 30000) | −90 | `CID_468_..._F_TennisWhite` |
+| `NPC_Passante_Garibaldi_7` | (29800, −150000, 30000) | 180 | `Character_CasualCherie` |
+Ogni punto: suolo `Garibaldi_Suolo` a Z 30000 e sweep di raggio 1,5 m fino a 2,5 m d'altezza libero. Scartati due punti che finivano nei portici
+e nelle facciate F e A e uno accanto a moto e scooter parcheggiati. Cattura `docs/qa/uefn_fix2_garibaldi.png`.
+
+**Guardie: 5 → 11** (`Gioco/Nemici`, tutte Ombre, squadra Animali selvatici e creature, infinite con timer 90 s, visibilità 40 m, precisione moderata):
+- `Nemici_Guardie_MoloItalia` contatore 3 → **4**; `Nemici_Guardie_MoloItalia_Faro` 2 → **3**.
+- Nuovo `Nemici_Guardie_Mirabello` (`Device_GuardSpawner_V2_C`) a **(−800, 20200, 0)**, yaw −90 (verso lo sbarco del ponte), contatore **4**,
+  raggio di generazione 4 m, pattuglia **12 m** (resta sul piazzale fra le auto e il multipiano), non attraverso i muri. Distanza dalle pedane in
+  linea d'aria ~290 m, a piedi ~300 m passando dal ponte; con 40 m di vista non vedono né lo spawn né la passeggiata. Il passante di Mirabello
+  è Neutro: le guardie non lo attaccano. Cattura `docs/qa/uefn_fix2_guardie_mirabello.png`.
+
+### D. Fondale del mare
+Prima sotto l'acqua non c'era nulla: le trace verticali dal pelo dell'acqua non colpivano niente fino a −30 m e chi andava a fondo cadeva fuori mappa.
+- Mesh nuova `LaSpezia/Arte/Mare/SM_Morin_FondaleMare` creata con GeometryScript: **8 lastre** (`append_box`, spessore 1 m, origine alla base)
+  che ricalcano esattamente in pianta gli 8 volumi Acqua V2 (letti da `FortWaterBodyCubeVolumeComponent`), UV a proiezione di scatola in metri,
+  96 triangoli, niente Nanite. **Collisione semplice: 8 box** (uno per lastra, scritti in `AggGeom.BoxElems`, `CTF_USE_SIMPLE_AS_COMPLEX`).
+  Prima versione scartata: un'unica lastra 1500 × 690 m sporgeva nelle zone senz'acqua (X 600-1320 m · Y −125..60 m e X −180..340 m · Y 310-565 m)
+  e dall'alto si vedeva una lastra marrone a −4,9 m (cattura di controllo); con le 8 lastre il fondale c'è solo sotto l'acqua.
+- Materiale `LaSpezia/Arte/Mare/MI_Morin_FondaleMare`: istanza di `M_Morin_Master_Pav` con le texture di `MI_Pav_Terra` (terra), `Tinta`
+  (0,30; 0,29; 0,22) verde-fango scuro, `Tile_m` 3, `Roughness_Mult` 1,2.
+- Attore **`Arte_Mare_Fondale`** (`FortStaticMeshActor`, Outliner `Arte/Mare`) a (0, 0, −590): piano superiore a **Z −490** (6 cm sotto il fondo dei
+  volumi a −484), estensione X −171..1313,8 m · Y −119,5..556,8 m come l'acqua. Collisione `BlockAll` Query Only (blocca Pawn, PawnAI, Vehicle,
+  Visibility), **`CanEverAffectNavigation` NO** (le IA non devono trovare un percorso sul fondo del mare), ombre spente.
+- **Controllo dei buchi:** trace verticali ogni 10 m su tutta l'estensione: dentro l'acqua (da Z −150 a −2000) **0 vuoti** (6.712 sul fondale, il
+  resto banchine, moli, scogliere, blockout e battelli che stanno sopra); fuori dall'acqua (dall'alto) **0 punti** in cui si vede il fondale. Sotto
+  il Molo Italia, i pontili e Mirabello il fondale è continuo. Fra il fondo dei moli (Z −300) e il fondale (Z −490) resta uno spazio di ~1,9 m
+  in acqua: ci si passa a nuoto, ma non si cade.
+- Nota (preesistente, non toccata): oltre le barriere lato mare, dove finiscono i volumi d'acqua (es. X −171..341 m · Y 310-557 m), non c'è né acqua
+  né terreno: dall'alto si vede il bordo dell'acqua (`uefn_fix2_fondale_alto.png`, in alto al centro).
+- Catture `docs/qa/uefn_fix2_fondale.png` (sott'acqua a Z −2,5 m: fondale fangoso e scafi della marina) e `uefn_fix2_fondale_alto.png`.
+
+### E. Salvataggio e validazione
+`save_dirty_packages(True, True)` dopo ogni passo, **0 pacchetti sporchi**. `ValidateAssets` su mappa, mesh, materiale e 5 definizioni nuove:
+**8/8 valide**, 0 errori. `EditorValidatorSubsystem` (MANUAL) sui 22 attori di veicoli, passanti, guardie e fondale (nuovi, spostati o modificati): **22/22 VALID**. Nel registro solo il noto
+`LogLinker: Error: Invalid serialization ... NPCDef_Passante_Garibaldi_3..7` (delegati di anteprima dell'editor, §56.F). SceneCapture e RT rimossi,
+`collect_garbage`. Un `PID_Device_Nav_Modifier` piazzato per leggerne le opzioni è stato rimosso subito (creato in questo task, mai salvato).
+
+### F. Seconda prova dell'utente (19:40-19:44) — DIAGNOSI ERRATA, vedi §57.G
+Letto (solo lettura) il registro del client di questa prova, `%LOCALAPPDATA%\FortniteGame\Saved\Logs\FortniteGame.log` (aperto 20:40, sessione
+19:41-19:44). Registri del server non raggiungibili su disco (il server della sessione è remoto; il registro dell'editor non contiene righe di gioco).
+Righe chiave:
+- `19:41:03 LogFort: MatchState changed previous=EnteringMap current=InProgress` e `19:41:05 HandleGamePhaseChanged ... NewPhase = EAthenaGamePhase::None`:
+  è solo il caricamento della mappa, non l'avvio del gioco.
+- `19:41:59 New MinigameUIExtensionTags: (... "Minigame.UIExtension.PreGame" ... "Minigame.UIExtension.Warmup" ...)` e `Adding scene: UIScene_Minigame_Pregame`:
+  si entra in **pre-partita**. Gli stessi tag sono ripetuti alle 19:42:00, 19:42:01, 19:44:04, 19:44:06; `Removing scene: UIScene_Minigame_Pregame`
+  arriva solo alle **19:44:38, all'uscita**. Nessun passaggio alla fase di gioco.
+- `19:43:47` e `19:43:58`: l'utente apre il menu (`WBP_Exit_Settings_Combined_Panel`, `Focused desired target Button_StartGame`, il pulsante
+  **AVVIA PARTITA** è quello evidenziato) e lo richiude dopo 1,6 s e 2,5 s **senza premerlo** (`InputMode: Menu -> Game`, nessun cambio di fase dopo).
+- In tutto il registro **nessuna guardia vera**: zero `CR_BP_HenchmanPlayerPawn_C` (nella prova delle 18:08 ce n'erano 2). Ci sono solo 3 passanti
+  (`CR_BP_CustomNPC_Pawn_C`, 19:42:34 e 19:43:34). Nessun evento di danno sulle IA.
+
+**Causa (certa per questa prova): la partita non è stata avviata.** "Avviare la sessione" (Launch Session) carica l'isola in modalità
+creativa/pre-partita; l'avvio automatico di 1 s vale solo sull'isola pubblicata (§54.C). I Generatori di guardie hanno "Abilitato all'avvio
+del gioco": in pre-partita non generano guardie. Le "guardie immobili che non muoiono" viste dall'utente sono quindi le **anteprime
+olografiche dei generatori** (in pre-partita i dispositivi sono visibili come in editor: non sono personaggi, non si muovono e non prendono danni).
+Anche i passanti in pre-partita restano inerti.
+
+Impostazioni ricontrollate e **non cambiate** (non sono la causa): `bInvincibility` NO, `PickaxeDamagePreset` GIOCATORI E GUARDIE, `Teams`
+TUTTI CONTRO TUTTI, guardie `Invulnerable` NO (salute 100), squadra Animali selvatici e creature. **Nel livello non ho cambiato nulla**: non
+c'è un'opzione che faccia partire le guardie in pre-partita, né un'opzione dell'isola che avvii la partita da sola in una sessione UEFN.
+
+**Cosa deve fare l'utente:** entrare nella sessione, aprire il menu (Esc) e premere **AVVIA PARTITA** (il primo pulsante, già evidenziato),
+aspettare il conto alla rovescia, poi andare al Molo Italia o a Mirabello. Le guardie compaiono con un piccolo effetto; se non ci sono subito,
+aspettare fino a 90 s (timer di generazione, §56.B: non è documentato se la prima ondata arrivi subito). Le anteprime olografiche dei
+generatori in gioco spariscono.
+
+**Se a partita avviata le IA restano ferme** (solo allora) la causa probabile diventa l'acqua sotto la terraferma (§57.B). Opzioni senza
+toccare il pelo dell'acqua, da scegliere con l'utente:
+1. **Restringere i volumi Acqua V2 al solo mare**: `Acqua_Golfo_Device` e `_B2` oggi arrivano fino a Y −119,5 m sotto passeggiata e giardini;
+   ridurre la profondità della zona perché finiscano al ciglio (Y −80 m). Sistema la passeggiata e Mirabello, non il Molo Italia.
+2. **Spezzare `_B2` e `_B3` attorno al Molo Italia** in più volumi (a est e a ovest del primo braccio, attorno al braccio del faro, che è
+   inclinato di 45°: servono volumi ruotati o una scaletta di rettangoli). Più device, bordi da controllare con catture.
+3. In alternativa, solo per le guardie, spostarle su terreno senz'acqua sotto (oggi solo Piazza Garibaldi lo è).
+
+### G. Correzione della diagnosi e terza prova (20:47-20:52): guardie che non compaiono
+**La diagnosi "pre-partita" del §57.B e del §57.F è sbagliata.** Lo screenshot dell'utente della prova delle 20:51 mostra nel menu
+"Termina partita" sotto "Opzioni modalità Creativa": la partita era avviata, anche nelle prove precedenti. Nelle sessioni UEFN il client
+riceve i tag `Minigame.UIExtension.PreGame`/`Warmup` e la scena `UIScene_Minigame_Pregame` anche a partita avviata: non indicano la fase.
+I paragrafi "Causa" del §57.B e del §57.F non valgono più.
+
+**Registro della terza prova** (`FortniteGame.log`, aperto 20:47:58; orari del registro 19:48-19:52):
+- 0 righe `CR_BP_HenchmanPlayerPawn`: nessuna guardia è arrivata al client. Un solo passante (`CR_BP_CustomNPC_Pawn_C_2147482646`, 19:49:25,
+  costume "Ferro fustigatore" = `CID_A_119`, applicato: `is applying variants from a live loadout`).
+- Nessun errore o avviso dei Generatori di guardie o di PNG; l'unico avviso IA è `LogCreativeAI: ... has no NavSys!` del client (normale).
+- Prove precedenti: 18:08 → 2 guardie arrivate al client alle 18:11:33 e 18:11:52 (~3 min dopo l'avvio); 19:41 → 0 guardie.
+
+**Causa certa delle guardie che non compaiono (o compaiono col contagocce): il timer di generazione a 90 s.** Descrizioni delle opzioni
+del device (lette con `ListClassicDeviceOptions`): `SpawnCount` "Quando il generatore si attiva, produrrà **una guardia per volta**";
+`SpawnTimer` "Imposta il **tempo minimo tra le generazioni** di Guardie" (predefinito di un generatore nuovo: **3 s**). Con 90 s ogni
+generatore crea una guardia ogni 90 s: per avere le 4 guardie del Molo servivano 4-6 minuti, e le prove sono durate 3-4 minuti. Torna con la
+prova delle 18:08 (prime 2 guardie dopo ~3 min). In più il client riceve le guardie solo quando il giocatore è abbastanza vicino (rilevanza di
+rete), quindi senza andare al Molo Italia o a Mirabello non se ne vede nessuna.
+**Modifica:** `SpawnTimer` **90 → 10 s** su `Nemici_Guardie_MoloItalia`, `_MoloItalia_Faro`, `Nemici_Guardie_Mirabello` (prima ondata
+completa in ~30-40 s, guardia eliminata sostituita dopo ~10 s, come nel §48). Generazione a timer SÌ, infinite SÌ, abilitati all'avvio SÌ,
+`Invulnerable` NO, salute 100: invariati. Limite dell'isola: 90 IA nemiche attive (siamo a 11). Salvato, 0 pacchetti sporchi.
+
+**"NPC immobili che non muoiono quando gli spari"**: con ogni probabilità sono i **9 dispositivi Personaggio** del §48 (`NPC/Popolamento`:
+3 seduti al dehors, `NPC_Prova_00` vicino allo spawn, 2 alla biglietteria, 1 al chiosco del Molo, 2 sul ponte). Sono statue con un idle
+animato: per costruzione non camminano, non hanno salute e non prendono danni. Non sono guardie.
+
+**Guardie generate ma ferme (prova delle 18:08):** causa non certa. Resta l'ipotesi dell'acqua sotto la terraferma (§57.B), con le opzioni
+del §57.F (restringere i volumi al mare, spezzarli attorno al Molo). Da decidere dopo una prova con il timer corretto.
+
+**Passanti che non si muovono:** causa non certa, nessuna modifica. Indizio: Epic fornisce tre definizioni d'esempio in `/NPCDefault/CharacterDefinitions/`:
+`CharacterDefinition_Default` (tipo Personalizzato, comportamento predefinito, come i nostri), `CharacterDefinition_Idle` e
+`CharacterDefinition_RandomMovement` (tipo **Partecipante** con un comportamento Verse `RandomMovement_NPCCharacterBehavior` nel
+modificatore `CharacterModifier_GuardVerseBehavior`). L'esistenza di una definizione apposta per "movimento casuale" fa pensare che il
+comportamento predefinito del tipo Personalizzato **non** faccia passeggiare il PNG. Proposta (da approvare): una definizione di prova
+basata su `CharacterDefinition_RandomMovement` su un solo passante, oppure un `npc_behavior` Verse (verse-dev) che usi i nodi già posati.
+
+**Cosa deve provare l'utente:** avviare la partita come sempre, andare **subito** al Molo Italia (primo braccio) o a Mirabello e restarci
+almeno 1 minuto: devono comparire le guardie (effetto di generazione, barra della salute), una ogni ~10 s fino a 4/3/4. Controllare se si
+muovono, sparano e muoiono. Se compaiono ma restano ferme, mandare il registro e decidere sui volumi d'acqua.
+
+### H. Guardie spostate a metà passeggiata (2026-11-27, dopo la quarta prova)
+Prova dell'utente con il timer a 10 s: le guardie compaiono, ma quelle del Molo Italia finivano **in mare** ai piedi del molo. Richiesta: "mettile
+a metà passeggiata". I due generatori del Molo sono stati **spostati e rinominati** (non ricreati); Mirabello invariato. Attori 598 (invariati).
+
+**Perché sul Molo finivano in acqua (verificato con trace):** il punto di comparsa era sulla terra (cerchio di 6 m e di 5 m: 49/49 e 33/33 punti
+sul suolo del molo), ma la **pattuglia** si misura dal generatore e copriva l'acqua: sul primo braccio, largo ~13 m, il cerchio di 20 m aveva
+**247 punti su 553 fuori dalla terraferma** (185 sopra il fondale cioè in mare, 62 sulla scogliera sotto Z −0,6 m); sul braccio del faro il cerchio
+di 12 m ne aveva 41 su 197 (39 in mare). La superficie dei volumi Acqua V2 ha collisione che blocca i Pawn ed è rilevante per la navigazione (area
+`FortAthenaNavArea_Water`), quindi le guardie trovano punti di pattuglia anche sull'acqua e ci finiscono dentro.
+**Mirabello** (`Nemici_Guardie_Mirabello`, raggio 4 m, pattuglia 12 m): 20/20 e 197/197 punti sulla terraferma, **nessun rischio**, non toccato.
+
+| Attore (prima → ora) | Posizione UE | Yaw | Guardie | Comparsa / pattuglia |
+|---|---|---|---|---|
+| `Nemici_Guardie_MoloItalia` → **`Nemici_Guardie_Passeggiata_A`** | (56450, 8000, 0) → **(26500, −10550, 8)**, prato dei Giardini a Mare, X 265 m | 90 | 4 | 6 → **3 m** / 20 → **10 m** |
+| `Nemici_Guardie_MoloItalia_Faro` → **`Nemici_Guardie_Passeggiata_B`** | (63300, 27200, 0) → **(31000, −10550, 8)**, X 310 m | 90 | 3 | 5 → **3 m** / 12 → **10 m** |
+
+Resto invariato (Ombre, Animali selvatici e creature, timer 10 s, infinite, visibilità 40 m, precisione moderata). Punti scelti 4,3 m a lato città
+della fila di panchine lunghe (Y −10118): **25 m dal ciglio** (Y −8000) e **13,8 m dalla barriera lato città** (Y −11930), quindi un cerchio di 10 m
+non arriva né al mare né alla barriera. Verifica: trace ogni 1 m su un cerchio di **11 m** (pattuglia + margine) attorno a ciascun generatore,
+**377/377 punti sulla terraferma** (prato, fascia palme, aiuole, panchine, vialetti), tutti fra Y −11800 e −8000. Distanze: 250 m dalle pedane (X 17 m),
+170 m dalle moto (X 80-95 m), > 200 m dai mezzi in acqua (X 26-56 m). Vicino ci sono `Munizioni_Passeggiata_03` (30440, −10800) e il passante
+`NPC_Passante_GiardiniB` (neutrale). Validazione 3/3 VALID, 0 pacchetti sporchi.
+Cattura `docs/qa/uefn_guardie_passeggiata.png` (dal ciglio a X 287 m verso i giardini: camminamento, fascia palme, prato dove pattugliano;
+l'anteprima dei generatori non si vede nelle catture).
+Da provare (utente): a metà passeggiata compaiono 7 guardie in ~40 s, restano sul prato e sulla fascia palme, non vanno in acqua; vedono a 40 m,
+quindi chi passa sul camminamento (Y 80-89 m, ~15-25 m) viene notato.
