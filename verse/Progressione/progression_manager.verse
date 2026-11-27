@@ -17,7 +17,11 @@ progression_manager<public> := class(creative_device):
     GuardSpawnerPasseggiataB:guard_spawner_device = guard_spawner_device{}
     @editable
     GuardSpawnerMirabello:guard_spawner_device = guard_spawner_device{}
-    # Altri generatori futuri (boss del faro, ecc.): si aggiungono qui dal pannello Dettagli.
+    # Tappa 4: la scorta del Capo delle Ombre (premio normale da guardia). Il generatore del boss
+    # NON va collegato qui: il suo premio lo dà boss_faro_device (niente premio doppio).
+    @editable
+    GuardSpawnerBossEscort:guard_spawner_device = guard_spawner_device{}
+    # Altri generatori futuri: si aggiungono qui dal pannello Dettagli.
     @editable
     ExtraGuardSpawners:[]guard_spawner_device = array{}
 
@@ -37,7 +41,7 @@ progression_manager<public> := class(creative_device):
     var EliminationCount:int = 0
 
     OnBegin<override>()<suspends>:void =
-        Spawners := array{GuardSpawnerPasseggiataA, GuardSpawnerPasseggiataB, GuardSpawnerMirabello} + ExtraGuardSpawners
+        Spawners := array{GuardSpawnerPasseggiataA, GuardSpawnerPasseggiataB, GuardSpawnerMirabello, GuardSpawnerBossEscort} + ExtraGuardSpawners
         for (Spawner : Spawners):
             Spawner.EliminatedEvent.Subscribe(OnGuardEliminated)
         Playspace := GetPlayspace()
@@ -135,15 +139,30 @@ progression_manager<public> := class(creative_device):
         if (Hud := Huds[Player]):
             Hud.ShowInfo(Title, Line)
 
-    # Sblocco di Piazza Garibaldi (tappa 3, quest "Benvenuto in città").
-    UnlockGaribaldi<public>(Player:player):void =
+    # Sblocco di Piazza Garibaldi (tappa 4: sconfiggendo il Capo delle Ombre).
+    # Restituisce true solo se lo sblocco è avvenuto adesso (prima volta); false se la piazza era già
+    # sbloccata o se la scrittura non è riuscita.
+    UnlockGaribaldi<public>(Player:player):logic =
         Old := GetProgressionData(Player)
         if (Old.GaribaldiUnlocked?):
-            return
-        NewData := BuildProgressionData(Old.Anchors, Old.Reputation, true, Old.CompletedQuests, Old.GuardsEliminated)
+            return false
+        NewData := BuildProgressionData(Old.Anchors, Old.Reputation, true, Old.CompletedQuests, Old.GuardsEliminated, Old.BossDefeats)
         Ok := WriteAndVerify(Player, NewData)
         if (Ok?):
             Print("[Progressione] {PlayerTag(Player)}: Piazza Garibaldi sbloccata")
+        Ok
+
+    # Tappa 4: +1 al contatore persistente delle sconfitte del boss. Restituisce il totale salvato.
+    RecordBossDefeat<public>(Player:player):int =
+        Old := GetProgressionData(Player)
+        NewDefeats := ClampInt(Old.BossDefeats + 1, 0, MaxBossDefeats)
+        NewData := BuildProgressionData(Old.Anchors, Old.Reputation, Old.GaribaldiUnlocked, Old.CompletedQuests, Old.GuardsEliminated, NewDefeats)
+        Ok := WriteAndVerify(Player, NewData)
+        Saved := GetProgressionData(Player)
+        Print("[Progressione] {PlayerTag(Player)}: boss sconfitti {Old.BossDefeats} -> {Saved.BossDefeats}, scrittura {if (Ok?) then "OK" else "FALLITA"}")
+        Saved.BossDefeats
+
+    GetBossDefeats<public>(Player:player)<transacts>:int = GetProgressionData(Player).BossDefeats
 
     IsGaribaldiUnlocked<public>(Player:player)<transacts><decides>:void =
         GetProgressionData(Player).GaribaldiUnlocked?
@@ -161,7 +180,7 @@ progression_manager<public> := class(creative_device):
         Old := GetProgressionData(Player)
         if (QuestId.Length = 0 or QuestId.Length > MaxQuestIdLength or Old.CompletedQuests.Length >= MaxCompletedQuests):
             return false
-        NewData := BuildProgressionData(Old.Anchors, Old.Reputation, Old.GaribaldiUnlocked, Old.CompletedQuests + array{QuestId}, Old.GuardsEliminated)
+        NewData := BuildProgressionData(Old.Anchors, Old.Reputation, Old.GaribaldiUnlocked, Old.CompletedQuests + array{QuestId}, Old.GuardsEliminated, Old.BossDefeats)
         WriteAndVerify(Player, NewData)
 
     # -----------------------------------------------------------------------
@@ -174,7 +193,7 @@ progression_manager<public> := class(creative_device):
         NewAnchors := ClampInt(Old.Anchors + DeltaAnchors, 0, MaxAnchors)
         NewReputation := ClampInt(Old.Reputation + DeltaReputation, 0, MaxReputation)
         NewGuards := if (IsGuardKill?) then Old.GuardsEliminated + 1 else Old.GuardsEliminated
-        NewData := BuildProgressionData(NewAnchors, NewReputation, Old.GaribaldiUnlocked, Old.CompletedQuests, NewGuards)
+        NewData := BuildProgressionData(NewAnchors, NewReputation, Old.GaribaldiUnlocked, Old.CompletedQuests, NewGuards, Old.BossDefeats)
         Ok := WriteAndVerify(Player, NewData)
         # Il pannello mostra SEMPRE il valore riletto dalla weak_map, non quello calcolato:
         # se la scrittura non ha effetto lo si vede subito a schermo e nel registro.
@@ -209,7 +228,9 @@ progression_manager<public> := class(creative_device):
             Print("[Progressione] {PlayerTag(Player)}: ERRORE scrittura weak_map (giocatore non attivo?)")
             return false
         if (Saved := SavedProgression[Player]):
-            if (Saved.Anchors = NewData.Anchors, Saved.Reputation = NewData.Reputation, Saved.GuardsEliminated = NewData.GuardsEliminated):
+            SameNumbers:logic = if (Saved.Anchors = NewData.Anchors, Saved.Reputation = NewData.Reputation, Saved.GuardsEliminated = NewData.GuardsEliminated, Saved.BossDefeats = NewData.BossDefeats) then true else false
+            SameUnlock:logic = if (Saved.GaribaldiUnlocked = NewData.GaribaldiUnlocked) then true else false
+            if (SameNumbers?, SameUnlock?):
                 return true
             Print("[Progressione] {PlayerTag(Player)}: ERRORE rilettura: salvato {Saved.Anchors}/{Saved.Reputation}, atteso {NewData.Anchors}/{NewData.Reputation}")
             return false
@@ -217,7 +238,7 @@ progression_manager<public> := class(creative_device):
         false
 
     # Etichetta breve per il registro: posizione del giocatore nell'elenco della sessione.
-    PlayerTag(Player:player):string =
+    PlayerTag<public>(Player:player):string =
         var Tag:string = "giocatore ?"
         for (Index -> Other : GetPlayspace().GetPlayers(), Other = Player):
             set Tag = "giocatore #{Index + 1}"

@@ -22,6 +22,7 @@ MaxAnchors<public>:int = 999999
 MaxReputation<public>:int = 9999999
 MaxCompletedQuests<public>:int = 64
 MaxQuestIdLength<public>:int = 32
+MaxBossDefeats<public>:int = 999999
 
 # Versione corrente della struttura dei dati. Va aumentata quando cambia il significato
 # di un campo (i campi nuovi si aggiungono sempre con un valore predefinito).
@@ -50,6 +51,9 @@ progression_data<public> := class<final><persistable>:
     GaribaldiUnlocked<public>:logic = false
     CompletedQuests<public>:[]string = array{}
     GuardsEliminated<public>:int = 0
+    # Tappa 4: quante volte il giocatore ha contribuito a sconfiggere il Capo delle Ombre.
+    # Campo aggiunto con valore predefinito: i salvataggi precedenti restano leggibili (valgono 0).
+    BossDefeats<public>:int = 0
 
 # Costruisce un record con TUTTI i campi espliciti.
 # NON usare un costruttore di copia <constructor> con campi "sovrascritti" nell'archetipo:
@@ -61,7 +65,8 @@ BuildProgressionData<public>(
     InReputation:int,
     InGaribaldiUnlocked:logic,
     InCompletedQuests:[]string,
-    InGuardsEliminated:int
+    InGuardsEliminated:int,
+    InBossDefeats:int
 )<transacts>:progression_data =
     progression_data:
         Version := ProgressionDataVersion
@@ -70,6 +75,7 @@ BuildProgressionData<public>(
         GaribaldiUnlocked := InGaribaldiUnlocked
         CompletedQuests := InCompletedQuests
         GuardsEliminated := InGuardsEliminated
+        BossDefeats := InBossDefeats
 
 # La mappa persistente: una voce per giocatore, salvata automaticamente da Fortnite.
 var SavedProgression:weak_map(player, progression_data) = map{}

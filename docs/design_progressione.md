@@ -409,3 +409,127 @@ nel pannello `ShowSpend(Anchors, Title)` e `ShowInfo(Title, Line)` (avviso centr
 - Nessun rimborso se il mezzo viene distrutto subito.
 - Il pulsante è condiviso: la pausa fra due attivazioni (`ResetDelay`) vale per tutti, quindi è lasciata a 0.
 - Il premio di livello "sconto sul noleggio" non è ancora attivo (si può aggiungere usando `GetLevel` in `GetPrice`).
+
+## Tappa 4 - boss del faro (2026-11-27, verse-dev)
+Un boss, "IL CAPO DELLE OMBRE", sulla testata del ramo 2 del Molo Italia con una scorta di 3 Ombre. Chi lo danneggia riceve PILA, reputazione e un'arma
+epica e sblocca **per sé** Piazza Garibaldi. Il boss ricompare dopo 5 minuti. Nessuna sessione avviata, nessun attore cancellato.
+
+### API verificate nel digest (`Fortnite.digest.verse`, `Verse.digest.verse`)
+- `guard_spawner_device`: `Enable()`, `Disable()`, `Reset()` (riapre il limite totale), `Spawn()`, `SpawnedEvent(agent)`,
+  `DamagedEvent(device_ai_interaction_result)` (`Source` = chi ha fatto danno, `false` se non è un agente), `EliminatedEvent`; campi `var`
+  `InitialHealth`/`MaxHealth` (1-10000), `InitialShield`/`MaxShield` (1-10000 in Verse, 0-1000 nelle opzioni), `Accuracy`
+  (`guard_spawner_accuracy.VeryHigh`), `VisibilityRange` (cm), `ShowHealthBar`, `Invincible`. "Changing properties will only affect newly
+  spawned guards". **Nessuna opzione per l'arma**: l'arma dipende dal Tipo di guardia (Ombre).
+- `item_granter_device.GrantItem(Agent)`; `teleporter_device`: `Enable/Disable`, `Teleport(Agent)` ("Teleport Agent to this device"),
+  `Activate(Agent)`, `EnterEvent`; `volume_device.AgentEntersEvent(agent)`; `GetSimulationElapsedTime()`, `Floor[]`.
+
+### Meccanica
+- **Avvio:** i due generatori hanno "Abilitato all'avvio" DISATTIVATO. `boss_faro_device` imposta le statistiche del boss, abilita la scorta, poi
+  `Reset` + `Enable` + `Spawn` del boss; se dopo 5 s il boss non c'è ritenta (`[Boss] ATTENZIONE ...`).
+- **Vita del boss:** ogni `SpawnedEvent` apre una "vita" nuova (contatore `BossLife`) e svuota la lista dei danneggiatori.
+- **Danni:** `DamagedEvent` con `Source` giocatore → il giocatore entra nella lista (una voce per giocatore; log solo al primo colpo).
+- **Sconfitta:** una sola volta per vita (`BossAlive`). Il colpo finale entra comunque nella lista. Ogni giocatore della lista ancora in partita riceve
+  `RecordBossDefeat` (+1 al campo persistente `BossDefeats`), `AddRewardWithTitle(500 PILA, 500 rep, "BOSS SCONFITTO!")`, l'arma (`GrantItem`) e
+  `UnlockGaribaldi`. Dopo ~2,4 s "ARMA EPICA / Il fucile d'assalto del Capo delle Ombre è tuo"; la prima volta, dopo altri 2,4 s,
+  "PIAZZA GARIBALDI SBLOCCATA / Attraversa le strisce dorate vicino allo spawn, sul lato città" (l'avviso centrale è uno solo: i messaggi vanno in coda).
+  Chi non ha partecipato vede "IL CAPO DELLE OMBRE È STATO SCONFITTO / Tornerà al faro tra 5 minuti".
+- **Ritirata e ricomparsa:** alla sconfitta si disabilitano boss e scorta ("Rimuovi le guardie alla disattivazione" SÌ: la scorta sparisce e il faro
+  resta libero); dopo `BossRespawnSeconds` si riparte da "Avvio". Alla ricomparsa (non all'inizio della partita) tutti vedono
+  "IL CAPO DELLE OMBRE È TORNATO AL FARO / Sconfiggilo sul Molo Italia: PILA, reputazione e un'arma epica".
+- **Premio da guardia:** il generatore del boss **non** è collegato al `Progressione_Manager` (nessun +10/+25 in doppio); la scorta sì, col campo nuovo
+  `GuardSpawnerBossEscort` (campo singolo: lo strumento MCP non scrive array di device). Ogni guardia della scorta dà il premio normale.
+- **Varco di Garibaldi:** `Garibaldi_Teletrasporto_Andata_0/_1` restano piazzati con "Fasi abilitate" **NESSUNA** (prima TUTTE) e `Disable()` da Verse.
+  Il volume `Garibaldi_Varco_Volume` sulle fenditure: se `IsGaribaldiUnlocked` → `Garibaldi_Teletrasporto_Arrivo.Teleport(Player)` (stesso arrivo di
+  prima); altrimenti "STRADA CHIUSA / Sconfiggi il Capo delle Ombre al faro del Molo Italia", al massimo una volta ogni 5 s per giocatore.
+  Il ritorno (`_Ritorno_0/1/2` → `_Destinazione`) è invariato e libero per tutti.
+  Altri ingressi controllati: nessun altro dei 7 teletrasporti ha come destinazione il gruppo H; a piedi la barriera `Garibaldi_Varco_Fondo` chiude il
+  fondo del varco; la piazza è a Z 300 m e non si raggiunge altrimenti.
+- Log `[Boss]`: avvio, comparsa (vita n.), danno da giocatore #k, sconfitta e numero di premiati, premiato #k (sblocco NUOVO/già fatto),
+  ricomparsa fra N s, teletrasporto CONCESSO/NEGATO; in più `[Progressione] ... boss sconfitti A -> B` e `Piazza Garibaldi sbloccata`.
+
+### Costanti (in cima a `boss_faro.verse`)
+`BossAnchorReward` 500 · `BossReputationReward` 500 · `BossRespawnSeconds` 300,0 · `BossMaxHealth` 4000,0 · `BossMaxShield` 1000,0 ·
+`BossVisibilityRange` 4000,0 cm · `GateMessageCooldown` 5,0 s · testi (`BossReturnedTitle`, `GateClosedLine`, ...).
+Salute: 4000 + 1000 di scudo (50 volte una guardia normale), non il massimo assoluto 10000 + 1000: con un'arma epica a un giocatore solo
+servirebbero diverse centinaia di colpi. Per il massimo basta `BossMaxHealth` 10000,0 (Verse lo applica prima di ogni comparsa).
+
+### Dati persistenti
+Aggiunto **solo** il campo `BossDefeats:int = 0` in `progression_data` (nessun campo tolto, rinominato o cambiato di tipo). `BuildProgressionData` ha il
+parametro `InBossDefeats` e tutte le chiamate passano `Old.BossDefeats`. `WriteAndVerify` controlla anche `BossDefeats` e `GaribaldiUnlocked`.
+`UnlockGaribaldi` ora restituisce `logic` (true solo al primo sblocco); nuove `RecordBossDefeat(Player):int` e `GetBossDefeats(Player)`; `PlayerTag` pubblica.
+Nessuna scrittura dentro `not` o condizioni scartate (i `not` nuovi leggono soltanto: `not BossAlive?`, `not Damagers[...]`, `not Player.IsActive[]`).
+
+### File e attori
+- Nuovo `Content/Progressione/boss_faro.verse` (device `boss_faro_device`); modificati `progression_data.verse`, `progression_manager.verse`.
+- Attori nuovi (612 → **617**), cartella `Gioco/Boss` salvo il volume (`Garibaldi/Andata`):
+
+| Attore | Classe | Posizione UE | Yaw | Note |
+|---|---|---|---|---|
+| `Boss_Faro_Generatore` | `Device_GuardSpawner_V2_C` | (67227, 31573, 0) | −134 (verso la radice del braccio) | sull'asse del ramo 2, 13 m prima del faro (67860, 32710) |
+| `Boss_Faro_Scorta` | `Device_GuardSpawner_V2_C` | (66692, 31008, 0) | −134 | sull'asse, 8 m prima del boss |
+| `Boss_Faro_Premio` | `Device_ItemGranter_V2_C` | (2800, −11300, 15) | 0 | giardini dietro le pedane (la posizione non conta: l'arma va nell'inventario) |
+| `Boss_Faro_Manager` | `VerseDevice_C` (`boss_faro_device`) | (2800, −11000, 15) | 0 | accanto a `Progressione_Manager` |
+| `Garibaldi_Varco_Volume` | `Device_Volume_C` | (1525, −12180, 100) | 0 | zona X 1371-1679 · Y −12308..−12052 · Z −92..292 (larghezza 0,6 · profondità 0,5 · altezza 1) |
+
+- **Opzioni del boss:** Ombre, cosmetico **MIDA OMBRA** (per distinguerlo dalle altre Ombre), squadra ANIMALI SELVATICI E CREATURE, contatore 1,
+  generazioni infinite NO, limite totale 1, a timer SÌ (1 s), usa la posizione del device SÌ, pattuglia **NO**, salute 4000/4000, scudo 1000/1000,
+  precisione **MOLTO ELEVATA**, barra della salute SÌ, vista 40 m (solo se ignaro), non assoldabile, lascia l'inventario SÌ, rimuovi alla
+  disattivazione SÌ, abilitato all'avvio NO.
+- **Opzioni della scorta:** Ombre, stessa squadra, contatore 3, infinite SÌ, timer 30 s, raggio di comparsa **2 m**, pattuglia SÌ **2,5 m** (il minimo),
+  salute 150, scudo 50, precisione ELEVATA, barra SÌ, vista 40 m, rimuovi alla disattivazione SÌ, abilitato all'avvio NO.
+- **Arma:** `WID_Assault_Auto_Athena_VR_Ore_T03` (fucile d'assalto **epico**), quantità 1, in `PickupItemList.itemListData`. Concessore: giocatore
+  attivatore, **TIENI TUTTO** (il predefinito LIBERA INVENTARIO avrebbe svuotato l'inventario del premiato), oggetto attuale, condizione sempre, non a
+  ciclo, a terra se l'inventario è pieno (raccoglibile solo dal premiato), 60 munizioni di riserva, audio SÌ.
+- **Collegamenti di `Boss_Faro_Manager`:** `Progression` → `Progressione_Manager`; `BossSpawner` → `Boss_Faro_Generatore`; `EscortSpawner` →
+  `Boss_Faro_Scorta`; `RewardGranter` → `Boss_Faro_Premio`; `GateVolume` → `Garibaldi_Varco_Volume`; `ArrivalTeleporter` →
+  `Garibaldi_Teletrasporto_Arrivo`; `OldGateTeleporter0/1` → `Garibaldi_Teletrasporto_Andata_0/_1`.
+  `Progressione_Manager.GuardSpawnerBossEscort` → `Boss_Faro_Scorta` (gli altri campi invariati, riletti).
+- Modificati: `Garibaldi_Teletrasporto_Andata_0/_1` "Fasi abilitate" TUTTE → **NESSUNA**.
+
+### Verifica dell'acqua (lezione del §57.H di `docs/uefn_arte.md`)
+Trace verticali (Visibility, da Z +30 m a −30 m). "Terraferma" = colpisce `Arte_B3_Suolo` (o arredi) sopra Z −0,6 m; scogliera, fondale e vuoto = fuori.
+- Larghezza calpestabile del ramo 2 vicino al faro (trace ogni 10 cm sulla perpendicolare all'asse, 7 sezioni): **15,5 m** costanti, asse a ~46°.
+- Boss (comparsa sul punto del device, nessuna pattuglia): cerchio di **7 m** a passo 0,5 m, **613/613** punti sulla terraferma (6 m: 441/441).
+- Scorta (2 m di comparsa + 2,5 m di pattuglia + margine): cerchio di **7,5 m** a passo 0,5 m, **709/709** sulla terraferma.
+- Nessun ostacolo entro 1,2 m di raggio fra 0,2 e 2,6 m d'altezza sui due punti; suolo a Z 0 (0,12 m sui cordoli).
+
+### Come tornare alla situazione di prima (varco libero per tutti)
+1. `Garibaldi_Teletrasporto_Andata_0/_1`: "Fasi abilitate" → TUTTE.
+2. In `Boss_Faro_Manager` svuotare `OldGateTeleporter0/1` (altrimenti Verse li disabilita all'avvio).
+3. `Garibaldi_Varco_Volume` può restare: con i teletrasporti accesi chi ha già sbloccato viene portato in piazza dal volume, gli altri dalla fenditura.
+
+### Verifiche
+- Build Verse `BuildAll`: **0 errori, 0 avvisi**. Errori incontrati: 3588 "Ambiguous identifier" su una variabile `Last` (in Verse `Last` è anche
+  l'estensione `operator'.Last'` degli array: rinominata `LastShown`); avviso 2000 "Unreachable code" in `WriteAndVerify` con la condizione dell'`if`
+  spezzata su due righe (la riga di continuazione non è stata presa come parte della condizione; causa esatta non confermata): riscritta con due `logic`.
+- Salvataggio `save_dirty_packages(True, True)` riuscito alle 22:54:54 locali (registro: pacchetti `__ExternalActors__` salvati).
+- **Crash di UEFN subito dopo** (22:55:02): "Out of video memory trying to allocate a rendering resource", memoria di sistema esaurita (15,1 / 16,2 GB
+  fisici, 110 MB di memoria virtuale libera) mentre era aperto anche un client Fortnite da 2,4 GB. In quel momento stava partendo la mia chiamata di
+  validazione manuale (`EditorValidatorSubsystem`) degli attori nuovi; la validazione automatica al salvataggio era appena finita. Non posso escludere
+  che la chiamata abbia dato il colpo finale, ma la causa è la memoria esaurita.
+- **Verifica dopo il crash** (UEFN riaperto dall'utente): **non si è perso nulla**. 617 attori, i 5 nuovi presenti con posizioni e cartelle
+  giuste; collegamenti di `Boss_Faro_Manager` e `Progressione_Manager.GuardSpawnerBossEscort` riletti; opzioni di boss, scorta, concessore
+  (TIENI TUTTO, arma nella lista), volume e teletrasporti d'andata (NESSUNA) rilette; i 3 file .verse su disco intatti; build di nuovo 0 errori;
+  `ValidateAssets` sulla mappa 1/1 valida; mappa non sporca. La validazione al salvataggio delle 22:54:55 aveva dato `FortValidator_FortExposedActors`
+  1 validato, 0 non validi. La validazione manuale attore per attore (`EditorValidatorSubsystem`) non è stata ripetuta, per non rifare la chiamata in
+  corso al momento del crash.
+
+### Da provare (utente)
+1. Andare al faro del Molo Italia: un boss con l'aspetto di Mida Ombra e la barra della salute (5000 fra salute e scudo), 3 Ombre poco prima.
+2. Le guardie non devono finire in acqua (prima di combattere restano ferme o nel raggio di 2,5 m).
+3. Eliminare una guardia della scorta: "GUARDIA ELIMINATA! +10 PILA +25 rep" come le altre.
+4. Sconfiggere il boss in due: entrambi vedono "BOSS SCONFITTO! +500 PILA +500 rep", poi "ARMA EPICA", poi (la prima volta) "PIAZZA GARIBALDI
+   SBLOCCATA". Il fucile epico deve essere nell'inventario **senza** perdere le altre armi. La scorta sparisce.
+5. Prima di sconfiggerlo, entrare nel varco delle strisce: niente teletrasporto, "STRADA CHIUSA" (non più di una volta ogni 5 s). Dopo: teletrasporto in piazza.
+   Il ritorno dal Prione deve funzionare per tutti.
+6. Dopo 5 minuti: "IL CAPO DELLE OMBRE È TORNATO AL FARO" a tutti, boss e scorta di nuovo al faro.
+7. Uscire e rientrare: la piazza resta sbloccata (persistenza; prova certa sulla versione privata).
+8. Registro: righe `[Boss]` (avviato, comparso, danno, sconfitto, premiato, CONCESSO/NEGATO).
+
+### Limiti noti
+- L'arma del boss non si sceglie: dipende dal tipo Ombre (nessuna opzione né API). La precisione è al massimo.
+- In combattimento le guardie inseguono i giocatori e possono comunque uscire dal cerchio verificato: il molo è largo 15,5 m e il bordo resta un rischio.
+- Chi fa danno solo con veicoli o oggetti senza agente come sorgente non viene contato (`Source` vuoto).
+- Il premio va a chi è in partita al momento della sconfitta; chi ha fatto danno ed è uscito non riceve nulla.
+- `itemListData` del concessore è stato scritto via proprietà (`templateObjectData` vuoto): se in gioco l'arma non arriva, riassegnarla dal pannello Dettagli.
+- La zona del volume è stretta (2,6 × 3 m) e copre solo le fenditure: chi resta fermo dentro non riceve altri messaggi finché non esce e rientra.

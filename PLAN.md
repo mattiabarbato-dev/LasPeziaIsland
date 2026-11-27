@@ -1692,7 +1692,18 @@ Decisioni e piano in `docs/design_progressione.md`. Una tappa alla volta, ognuna
       Nonna Pina in `NPC/Informatori` (Personaggio + Popup + Cartellone). Dettagli in `docs/design_progressione.md`.
   - [ ] (utente) Provare popup, nomi sopra la testa e dialoghi dei due NPC.
 - [ ] **Tappa 3 — quest degli NPC** (usa `CompleteQuest`; Garibaldi non si sblocca più con una quest)
-- [ ] **Tappa 4 — boss del faro** (usa `AddRewardWithTitle`, generatore in `ExtraGuardSpawners`); **sblocca Piazza Garibaldi** (`UnlockGaribaldi`): il teletrasporto delle strisce si blocca solo insieme a questa tappa
+- [~] **Tappa 4 — boss del faro** (verse-dev, 2026-11-27); dettagli in `docs/design_progressione.md` "Tappa 4"
+  - [x] `boss_faro.verse` (device `boss_faro_device`, costanti in cima: 500 PILA, 500 rep, ricomparsa 300 s, salute 4000 + scudo 1000);
+        campo persistente nuovo `BossDefeats:int = 0` (solo aggiunto), `BuildProgressionData` e chiamate aggiornate, `UnlockGaribaldi` → `logic`,
+        `RecordBossDefeat`, campo `GuardSpawnerBossEscort` nel `Progressione_Manager`. Build 0 errori, 0 avvisi.
+  - [x] `Boss_Faro_Generatore` (67227, 31573, 0) e `Boss_Faro_Scorta` (66692, 31008, 0) sul ramo 2 del Molo Italia, 13 e 21 m prima del faro:
+        boss Mida Ombra, pattuglia NO, precisione molto elevata, barra della salute; scorta 3 Ombre, raggio 2 m, pattuglia 2,5 m. Trace: cerchi di
+        7 m e 7,5 m tutti sulla terraferma (613/613, 709/709), molo largo 15,5 m.
+  - [x] Premio a tutti i danneggiatori della vita del boss (una volta), + fucile d'assalto epico (`Boss_Faro_Premio`, TIENI TUTTO), sblocco di Garibaldi.
+  - [x] Varco di Garibaldi per giocatore: `Garibaldi_Teletrasporto_Andata_0/_1` fasi NESSUNA (non cancellati), `Garibaldi_Varco_Volume` sulle
+        fenditure → teletrasporto verso l'arrivo solo se sbloccata, altrimenti "STRADA CHIUSA" (ogni 5 s al massimo). Ritorno invariato.
+  - [x] Salvato; crash di UEFN subito dopo il salvataggio (memoria video/sistema esaurita): verificato dopo la riapertura, nulla perso. Mappa valida. Attori 612 → 617.
+  - [ ] (utente) Prova (elenco "Da provare" della tappa 4): boss e scorta al faro, premio condiviso, arma senza perdere l'inventario, varco chiuso/aperto, ricomparsa dopo 5 min.
 
 ---
 
@@ -1730,3 +1741,4 @@ Decisioni e piano in `docs/design_progressione.md`. Una tappa alla volta, ognuna
 | 2026-11-27 | Progressione, correzione 2: mai scritture dentro `not` in Verse (`not` annulla sempre gli effetti del suo operando); `WriteAndVerify` scrive con `if (SetProgressionData[...]) then true else false` | Registro della prova dell'utente ("nessun record dopo la scrittura"); era la causa vera anche del totale fermo a 10/25; dettagli in `docs/design_progressione.md` "Correzione 2" |
 | 2026-11-27 | Testi e meccaniche secondo le regole di pubblicazione Epic (linguaggio per tutte le età, like/segui chiesti ma mai premiati, PILA mai legata a soldi veri, niente alcol/tabacco/azzardo/politica/religione); obiettivo "liberare la città dalle Ombre e diventare Spezzino Vero"; ultimo livello "Spezzino Vero"; Piazza Garibaldi si sbloccherà sconfiggendo il boss del faro (non con una quest) | Decisioni dell'utente; il teletrasporto resta aperto finché il boss non esiste; dettagli in `docs/design_progressione.md` |
 | 2026-11-27 | Tappa 2: noleggio con pulsanti per tipo (non tramite Gino), pagamento → `Enable` + `AssignDriver`; fine noleggio dopo 45 s senza noleggiatore; rigenerazione automatica degli spawner NO | L'API non permette di riservare un mezzo; i pulsanti sono il punto di interazione più robusto; dettagli in `docs/design_progressione.md` "Tappa 2" |
+| 2026-11-27 | Tappa 4: boss del faro con premio a tutti i giocatori che lo hanno danneggiato (non solo al colpo finale), salute 4000 + scudo 1000 (non il massimo 10000), arma epica col Concessore in TIENI TUTTO; sblocco di Garibaldi per giocatore con un volume sulle fenditure e `Teleport` verso l'arrivo, teletrasporti d'andata disabilitati (fasi NESSUNA, non cancellati); generatore del boss non collegato al `Progressione_Manager` (niente premio da guardia in doppio), scorta sì | Richiesta dell'orchestratore; l'API del teletrasporto non filtra per giocatore, il volume più `IsGaribaldiUnlocked` sì; dettagli in `docs/design_progressione.md` "Tappa 4" |
