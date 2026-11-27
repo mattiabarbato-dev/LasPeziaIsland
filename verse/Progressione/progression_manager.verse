@@ -1,0 +1,224 @@
+# Device centrale della progressione (tappa 1).
+# - carica i dati persistenti di ogni giocatore e mostra il pannello a schermo;
+# - premia chi elimina una guardia dei Generatori collegati;
+# - espone le funzioni che useranno le tappe 2-4 (noleggio, quest, boss).
+
+using { /Fortnite.com/Devices }
+using { /Verse.org/Simulation }
+using { /UnrealEngine.com/Temporary/Diagnostics }
+
+progression_manager<public> := class(creative_device):
+
+    # Generatori di guardie che danno la ricompensa. Tre campi singoli invece di un array:
+    # lo strumento MCP di UEFN non riesce a scrivere array di riferimenti a device.
+    @editable
+    GuardSpawnerPasseggiataA:guard_spawner_device = guard_spawner_device{}
+    @editable
+    GuardSpawnerPasseggiataB:guard_spawner_device = guard_spawner_device{}
+    @editable
+    GuardSpawnerMirabello:guard_spawner_device = guard_spawner_device{}
+    # Altri generatori futuri (boss del faro, ecc.): si aggiungono qui dal pannello Dettagli.
+    @editable
+    ExtraGuardSpawners:[]guard_spawner_device = array{}
+
+    # Posizione del pannello sullo schermo (0-1). Predefinito: lato sinistro, sotto la lista del gruppo,
+    # lontano dalla barra della vita (in basso a sinistra) e dalla minimappa (in alto a destra).
+    @editable
+    HudAnchorX:float = 0.012
+    @editable
+    HudAnchorY:float = 0.30
+
+    # Segnalato quando un giocatore sale di livello: (giocatore, nuovo indice di livello 1-3).
+    # Servirà per i premi di livello (tappa 2: sconto noleggio, ecc.).
+    LevelUpEvent<public>:event(tuple(player, int)) = event(tuple(player, int)){}
+
+    var Huds:[player]progression_hud = map{}
+    # Contatore di sessione delle eliminazioni ricevute (solo per il registro).
+    var EliminationCount:int = 0
+
+    OnBegin<override>()<suspends>:void =
+        Spawners := array{GuardSpawnerPasseggiataA, GuardSpawnerPasseggiataB, GuardSpawnerMirabello} + ExtraGuardSpawners
+        for (Spawner : Spawners):
+            Spawner.EliminatedEvent.Subscribe(OnGuardEliminated)
+        Playspace := GetPlayspace()
+        Playspace.PlayerAddedEvent().Subscribe(OnPlayerAdded)
+        Playspace.PlayerRemovedEvent().Subscribe(OnPlayerRemoved)
+        # Giocatori già presenti all'avvio del device.
+        for (Player : Playspace.GetPlayers()):
+            OnPlayerAdded(Player)
+        Print("[Progressione] avviata: {Spawners.Length} generatori di guardie in ascolto")
+
+    # -----------------------------------------------------------------------
+    # Ingresso e uscita dei giocatori
+    # -----------------------------------------------------------------------
+
+    OnPlayerAdded(Player:player):void =
+        if (Huds[Player]):
+            return
+        Hud := MakeProgressionHud(Player)
+        if (set Huds[Player] = Hud) {}
+        Data := GetProgressionData(Player)
+        Hud.Show(HudAnchorX, HudAnchorY, Data.Reputation)
+        Hud.Refresh(Data.Anchors, Data.Reputation)
+
+    OnPlayerRemoved(Player:player):void =
+        var Kept:[player]progression_hud = map{}
+        for (Key -> Hud : Huds, Key <> Player):
+            if (set Kept[Key] = Hud) {}
+        set Huds = Kept
+
+    # -----------------------------------------------------------------------
+    # Guardie
+    # -----------------------------------------------------------------------
+
+    OnGuardEliminated(Result:device_ai_interaction_result):void =
+        # Source è chi ha eliminato la guardia; manca se è morta per l'ambiente.
+        # Subscribe è permanente: questo gestore viene chiamato a ogni eliminazione, finché il device esiste.
+        set EliminationCount += 1
+        if (Agent := Result.Source?, Player := player[Agent]):
+            Print("[Progressione] guardia eliminata n. {EliminationCount} da {PlayerTag(Player)}")
+            ApplyChange(Player, GuardAnchorReward, GuardReputationReward, true, TitleGuardEliminated)
+        else:
+            Print("[Progressione] guardia eliminata n. {EliminationCount} senza giocatore (nessuna ricompensa)")
+
+    # -----------------------------------------------------------------------
+    # API pubblica per le altre tappe
+    # -----------------------------------------------------------------------
+
+    GetAnchors<public>(Player:player)<transacts>:int = GetProgressionData(Player).Anchors
+
+    GetReputation<public>(Player:player)<transacts>:int = GetProgressionData(Player).Reputation
+
+    # Indice del livello: 0 Turista, 1 Foresto, 2 Spezzino, 3 Spezzino Vero.
+    GetLevel<public>(Player:player)<transacts>:int = GetReputationLevel(GetProgressionData(Player).Reputation)
+
+    # Riesce se il giocatore ha almeno Amount di Pila (non la toglie).
+    HasAnchors<public>(Player:player, Amount:int)<transacts><decides>:void =
+        GetProgressionData(Player).Anchors >= Amount
+
+    AddAnchors<public>(Player:player, Amount:int):void =
+        if (Amount > 0):
+            ApplyChange(Player, Amount, 0, false, "")
+
+    AddReputation<public>(Player:player, Amount:int):void =
+        if (Amount > 0):
+            ApplyChange(Player, 0, Amount, false, "")
+
+    # Pila e reputazione insieme (quest, boss): un solo avviso a schermo.
+    AddReward<public>(Player:player, Anchors:int, Reputation:int):void =
+        AddRewardWithTitle(Player, Anchors, Reputation, "")
+
+    # Come AddReward, con il titolo grande sopra l'avviso (es. TitleQuestCompleted, TitleBossDefeated).
+    AddRewardWithTitle<public>(Player:player, Anchors:int, Reputation:int, Title:string):void =
+        if (Anchors > 0 or Reputation > 0):
+            ApplyChange(Player, Max(Anchors, 0), Max(Reputation, 0), false, Title)
+
+    # Toglie Amount di Pila se basta. Restituisce true se il pagamento è riuscito,
+    # false (senza togliere nulla) se il giocatore non ne ha abbastanza.
+    SpendAnchors<public>(Player:player, Amount:int):logic =
+        if (Amount <= 0):
+            return true
+        if (not HasAnchors[Player, Amount]):
+            return false
+        ApplyChange(Player, -Amount, 0, false, "")
+
+    # Come SpendAnchors, con il titolo dell'avviso centrale (es. "NOLEGGIO MOTOSCAFO").
+    SpendAnchorsWithTitle<public>(Player:player, Amount:int, Title:string):logic =
+        if (Amount <= 0):
+            return true
+        if (not HasAnchors[Player, Amount]):
+            return false
+        ApplyChange(Player, -Amount, 0, false, Title)
+
+    # Messaggio centrale senza importi, per le altre tappe (noleggio pieno, PILA insufficiente...).
+    ShowMessage<public>(Player:player, Title:string, Line:string):void =
+        if (Hud := Huds[Player]):
+            Hud.ShowInfo(Title, Line)
+
+    # Sblocco di Piazza Garibaldi (tappa 3, quest "Benvenuto in città").
+    UnlockGaribaldi<public>(Player:player):void =
+        Old := GetProgressionData(Player)
+        if (Old.GaribaldiUnlocked?):
+            return
+        NewData := BuildProgressionData(Old.Anchors, Old.Reputation, true, Old.CompletedQuests, Old.GuardsEliminated)
+        Ok := WriteAndVerify(Player, NewData)
+        if (Ok?):
+            Print("[Progressione] {PlayerTag(Player)}: Piazza Garibaldi sbloccata")
+
+    IsGaribaldiUnlocked<public>(Player:player)<transacts><decides>:void =
+        GetProgressionData(Player).GaribaldiUnlocked?
+
+    IsQuestCompleted<public>(Player:player, QuestId:string)<transacts><decides>:void =
+        Matches := for (Done : GetProgressionData(Player).CompletedQuests, Done = QuestId):
+            Done
+        Matches.Length > 0
+
+    # Segna una quest come completata. Restituisce false se era già completata,
+    # se l'identificatore è troppo lungo o se l'elenco è pieno.
+    CompleteQuest<public>(Player:player, QuestId:string):logic =
+        if (IsQuestCompleted[Player, QuestId]):
+            return false
+        Old := GetProgressionData(Player)
+        if (QuestId.Length = 0 or QuestId.Length > MaxQuestIdLength or Old.CompletedQuests.Length >= MaxCompletedQuests):
+            return false
+        NewData := BuildProgressionData(Old.Anchors, Old.Reputation, Old.GaribaldiUnlocked, Old.CompletedQuests + array{QuestId}, Old.GuardsEliminated)
+        WriteAndVerify(Player, NewData)
+
+    # -----------------------------------------------------------------------
+    # Nucleo: un'unica funzione scrive Pila e reputazione
+    # -----------------------------------------------------------------------
+
+    ApplyChange(Player:player, DeltaAnchors:int, DeltaReputation:int, IsGuardKill:logic, Title:string):logic =
+        Old := GetProgressionData(Player)
+        OldLevel := GetReputationLevel(Old.Reputation)
+        NewAnchors := ClampInt(Old.Anchors + DeltaAnchors, 0, MaxAnchors)
+        NewReputation := ClampInt(Old.Reputation + DeltaReputation, 0, MaxReputation)
+        NewGuards := if (IsGuardKill?) then Old.GuardsEliminated + 1 else Old.GuardsEliminated
+        NewData := BuildProgressionData(NewAnchors, NewReputation, Old.GaribaldiUnlocked, Old.CompletedQuests, NewGuards)
+        Ok := WriteAndVerify(Player, NewData)
+        # Il pannello mostra SEMPRE il valore riletto dalla weak_map, non quello calcolato:
+        # se la scrittura non ha effetto lo si vede subito a schermo e nel registro.
+        Saved := GetProgressionData(Player)
+        Print("[Progressione] {PlayerTag(Player)}: pila {Old.Anchors} -> {Saved.Anchors} (atteso {NewAnchors}), rep {Old.Reputation} -> {Saved.Reputation} (atteso {NewReputation}), guardie {Saved.GuardsEliminated}, scrittura {if (Ok?) then "OK" else "FALLITA"}")
+        if (not Ok?):
+            return false
+        NewLevel := GetReputationLevel(Saved.Reputation)
+        if (Hud := Huds[Player]):
+            Hud.Refresh(Saved.Anchors, Saved.Reputation)
+            # Avviso centrale animato con le quantità effettivamente salvate.
+            GainedAnchors := Saved.Anchors - Old.Anchors
+            GainedReputation := Saved.Reputation - Old.Reputation
+            if (GainedAnchors < 0):
+                Hud.ShowSpend(-GainedAnchors, Title)
+            else if (GainedAnchors > 0 or GainedReputation > 0):
+                Hud.ShowGain(GainedAnchors, GainedReputation, Title)
+            if (NewLevel > OldLevel):
+                spawn{ Hud.FlashLevelUp(NewLevel) }
+        if (NewLevel > OldLevel):
+            LevelUpEvent.Signal((Player, NewLevel))
+        true
+
+    # Scrive il record e lo rilegge: restituisce true solo se la weak_map contiene davvero
+    # i valori appena scritti. Ogni esito negativo finisce nel registro.
+    # ATTENZIONE: mai scrivere `if (not SetProgressionData[...])`. L'operatore `not` annulla sempre gli
+    # effetti del suo operando, anche quando riesce: la scrittura veniva eseguita e poi annullata
+    # (bug "tutto resta a 0", correzione 2). La scrittura va in un `if` che, riuscendo, la conserva.
+    WriteAndVerify(Player:player, NewData:progression_data):logic =
+        Written:logic = if (SetProgressionData[Player, NewData]) then true else false
+        if (not Written?):
+            Print("[Progressione] {PlayerTag(Player)}: ERRORE scrittura weak_map (giocatore non attivo?)")
+            return false
+        if (Saved := SavedProgression[Player]):
+            if (Saved.Anchors = NewData.Anchors, Saved.Reputation = NewData.Reputation, Saved.GuardsEliminated = NewData.GuardsEliminated):
+                return true
+            Print("[Progressione] {PlayerTag(Player)}: ERRORE rilettura: salvato {Saved.Anchors}/{Saved.Reputation}, atteso {NewData.Anchors}/{NewData.Reputation}")
+            return false
+        Print("[Progressione] {PlayerTag(Player)}: ERRORE rilettura: nessun record dopo la scrittura")
+        false
+
+    # Etichetta breve per il registro: posizione del giocatore nell'elenco della sessione.
+    PlayerTag(Player:player):string =
+        var Tag:string = "giocatore ?"
+        for (Index -> Other : GetPlayspace().GetPlayers(), Other = Player):
+            set Tag = "giocatore #{Index + 1}"
+        Tag

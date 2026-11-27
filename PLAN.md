@@ -1658,6 +1658,44 @@ illuminano vicino allo spawn con la scritta a terra "VAI VERSO PIAZZA GARIBALDI"
 
 ---
 
+## Progressione: ancore d'oro, reputazione, noleggio, quest, boss
+Decisioni e piano in `docs/design_progressione.md`. Una tappa alla volta, ognuna provata dall'utente.
+
+- [~] **Tappa 1 — Pila (valuta) e reputazione** (verse-dev, 2026-11-27)
+  - [x] Verse `Content/Progressione/`: `progression_data.verse` (record persistente `weak_map(player, progression_data)`, costanti),
+        `progression_hud.verse` (pannello a schermo), `progression_manager.verse` (device e API). Build 0 errori.
+  - [x] Device `Progressione_Manager` in `Gioco/Progressione` (2500, −11000, 15), collegato a `Nemici_Guardie_Passeggiata_A/B` e
+        `Nemici_Guardie_Mirabello`. Mappa e 4 attori validi, salvato.
+  - [x] (utente) Prima prova: il totale restava fermo a 10/25.
+  - [x] (verse-dev) Correzione 1: il costruttore di copia `MakeProgressionData` riscriveva il record con i valori vecchi; ora
+        `BuildProgressionData` imposta tutti i campi, `WriteAndVerify` rilegge e controlla la weak_map, e ogni eliminazione scrive un
+        log `[Progressione]` (dettagli in `docs/design_progressione.md`, "Correzione 1"). Build 0 errori, salvato.
+  - [x] (verse-dev) Avvisi animati (richiesta dell'utente): "+10 PILA / +25 rep" grande al centro con comparsa, sosta e salita
+        in dissolvenza, cumulativo per uccisioni ravvicinate; barra oro verso il livello successivo nel pannello, animata, che al salto si
+        riempie, si svuota e riparte; "NUOVO LIVELLO: X!" animato. Tolta la riga piccola di guadagno. Build 0 errori, salvato.
+  - [x] (verse-dev) Valuta rinominata **"Pila"** (in spezzino, i soldi) in tutti i testi a schermo: pannello "Pila: N", avviso "+10 PILA",
+        spesa "-N PILA". Campo persistente `Anchors` e nomi delle funzioni invariati. Build 0 errori, salvato.
+  - [x] (utente) Seconda prova: tutto a 0, registro "ERRORE rilettura: nessun record dopo la scrittura".
+  - [x] (verse-dev) Correzione 2: `if (not SetProgressionData[...])` annullava la scrittura (`not` annulla sempre gli effetti del suo
+        operando). Ora la scrittura è in un `if` diretto. Era la causa vera anche del primo sintomo (fermo a 10/25). Build 0 errori, salvato.
+  - [x] (verse-dev) Titolo "GUARDIA ELIMINATA!" (bianco) sopra "+10 PILA / +25 rep" nell'avviso centrale, con "x2", "x3" per uccisioni
+        ravvicinate; titolo come parametro per quest e boss (`AddRewardWithTitle`). Build 0 errori, salvato.
+  - [ ] (utente) Riprova: pannello in alto a sinistra, "Pila: N" e +10 PILA/+25 rep per guardia, "Nuovo livello" a 500, dati conservati al rientro e
+        con un secondo giocatore in corso (elenco in `docs/design_progressione.md`, "Da provare").
+  - [ ] (utente) Verificare il salvataggio tra partite sulla versione privata.
+- [~] **Tappa 2 — noleggio veicoli** (verse-dev, 2026-11-27)
+  - [x] `vehicle_rental.verse` + `Noleggio_Manager` e 3 pulsanti con cartelloni in `Gioco/Noleggio`; 8 spawner collegati, rigenerazione automatica NO.
+        Prezzi surf 20, moto 40, motoscafo 80 PILA; pagamento → mezzo e guida; fine noleggio a mezzo distrutto, 45 s senza noleggiatore o uscita;
+        un noleggio per tipo per giocatore. Build 0 errori, 15 attori validi, salvato. Dettagli in `docs/design_progressione.md` "Tappa 2".
+  - [ ] (utente) Prova del noleggio (elenco "Da provare" della tappa 2).
+- [x] (verse-dev, 2026-11-27) Livello finale "Spezzino Vero"; popup di benvenuto riscritto (339/350 caratteri, 20 s); NPC informatori Gino e
+      Nonna Pina in `NPC/Informatori` (Personaggio + Popup + Cartellone). Dettagli in `docs/design_progressione.md`.
+  - [ ] (utente) Provare popup, nomi sopra la testa e dialoghi dei due NPC.
+- [ ] **Tappa 3 — quest degli NPC** (usa `CompleteQuest`; Garibaldi non si sblocca più con una quest)
+- [ ] **Tappa 4 — boss del faro** (usa `AddRewardWithTitle`, generatore in `ExtraGuardSpawners`); **sblocca Piazza Garibaldi** (`UnlockGaribaldi`): il teletrasporto delle strisce si blocca solo insieme a questa tappa
+
+---
+
 ## Log decisioni
 | Data | Decisione | Motivo |
 |---|---|---|
@@ -1686,3 +1724,9 @@ illuminano vicino allo spawn con la scritta a terra "VAI VERSO PIAZZA GARIBALDI"
 | 2026-11-27 | Mezzi d'acqua **vicino allo spawn** (X 26-56 m davanti al Blocco 1); **guardie 11** (Molo 4, Faro 3, Mirabello 4) e **7 passanti in piazza**; **fondale del mare** a Z −4,9 m sotto tutta l'acqua; diagnosi guardie ferme: prova fatta in pre-partita (partita mai avviata in sessione) | Feedback dell'utente dopo la prova; dettagli in `docs/uefn_arte.md` §57 |
 | 2026-11-27 | Generatori di guardie: `SpawnTimer` **90 → 10 s** (con 90 s le guardie arrivavano una ogni 90 s e nelle prove brevi non comparivano); la diagnosi "partita in pre-partita" del §57.B/F era errata | Screenshot e registri delle prove dell'utente; dettagli in `docs/uefn_arte.md` §57.G |
 | 2026-11-27 | Guardie del Molo Italia **spostate a metà passeggiata** (prato dei Giardini a Mare, X 265 e 310 m), comparsa 3 m e pattuglia 10 m; generatori rinominati `Nemici_Guardie_Passeggiata_A/B` | Richiesta dell'utente (finivano in mare: la pattuglia di 20/12 m copriva l'acqua); dettagli in `docs/uefn_arte.md` §57.H |
+| 2026-11-27 | **Progressione, tappa 1**: ancore e reputazione persistenti in Verse (`weak_map` di una classe `persistable` con `Version`), pannello Verse in alto a sinistra, +10 ancore/+25 rep per guardia eliminata; device `Progressione_Manager` con 3 campi singoli per i generatori (non un array) | Decisioni dell'utente in `docs/design_progressione.md`; lo strumento MCP non scrive array di riferimenti a device; dettagli in `docs/design_progressione.md` "Tappa 1 - implementazione" |
+| 2026-11-27 | Progressione, correzione 1: record persistente costruito con tutti i campi espliciti (`BuildProgressionData`), niente costruttore di copia `<constructor>` con campi sovrascritti; scrittura riletta e verificata, log `[Progressione]` a ogni eliminazione | Con il costruttore di copia il record veniva riscritto con i valori vecchi (totale fermo a 10/25); dettagli in `docs/design_progressione.md` "Correzione 1" |
+| 2026-11-27 | La valuta si chiama **"Pila"** (in spezzino "la pila" = i soldi), non "ancore d'oro": cambiati solo testi a schermo e documentazione; campo persistente `Anchors` e funzioni `*Anchors` invariati | Richiesta dell'utente; rinominare un campo `persistable` renderebbe illeggibili i salvataggi; dettagli in `docs/design_progressione.md` |
+| 2026-11-27 | Progressione, correzione 2: mai scritture dentro `not` in Verse (`not` annulla sempre gli effetti del suo operando); `WriteAndVerify` scrive con `if (SetProgressionData[...]) then true else false` | Registro della prova dell'utente ("nessun record dopo la scrittura"); era la causa vera anche del totale fermo a 10/25; dettagli in `docs/design_progressione.md` "Correzione 2" |
+| 2026-11-27 | Testi e meccaniche secondo le regole di pubblicazione Epic (linguaggio per tutte le età, like/segui chiesti ma mai premiati, PILA mai legata a soldi veri, niente alcol/tabacco/azzardo/politica/religione); obiettivo "liberare la città dalle Ombre e diventare Spezzino Vero"; ultimo livello "Spezzino Vero"; Piazza Garibaldi si sbloccherà sconfiggendo il boss del faro (non con una quest) | Decisioni dell'utente; il teletrasporto resta aperto finché il boss non esiste; dettagli in `docs/design_progressione.md` |
+| 2026-11-27 | Tappa 2: noleggio con pulsanti per tipo (non tramite Gino), pagamento → `Enable` + `AssignDriver`; fine noleggio dopo 45 s senza noleggiatore; rigenerazione automatica degli spawner NO | L'API non permette di riservare un mezzo; i pulsanti sono il punto di interazione più robusto; dettagli in `docs/design_progressione.md` "Tappa 2" |
