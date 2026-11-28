@@ -1,0 +1,123 @@
+osm,X,Y,E,N,tipo,nome,tag
+node/12874927639,3.32,99.22,-72.35,67.98,altro,,addr:city=La Spezia;addr:country=IT;addr:housenumber=42/a;addr:province=SP;addr:state=Liguria;addr:street=Via Tolone
+node/11403837602,67.63,25.62,25.39,67.72,altro,,addr:city=La Spezia;addr:country=IT;addr:housenumber=15;addr:postcode=19121;addr:province=SP;addr:state=Liguria;addr:street=Piazza Giuseppe Verdi;wheelchair=yes
+node/9726135703,-94.03,-25.99,-42.53,-87.8,amenity=atm,Crédit Agricole,amenity=atm;brand=Crédit Agricole;brand:wikidata=Q2938832;email=cu00162caitalia@credit-agricole.it;name=Crédit Agricole;operator=Crédit Agricole;operator:wikidata=Q2938832;phone=+39 0187 752011
+node/7674136277,-12.68,33.58,-33.6,12.63,amenity=atm,,amenity=atm;brand=Postamat;brand:wikidata=Q3909447;cash_in=yes;check_date=2025-06-12;currency:EUR=yes;network=Postamat;opening_hours=24/7;operator=Poste Italiane;operator:wikidata=Q495026
+node/13030974238,-112.02,10.86,-82.09,-76.99,amenity=bank,Generali,amenity=bank;brand=Generali;brand:wikidata=Q670482;check_date=2025-07-27;name=Generali
+node/9726135702,-91.92,-26.88,-40.47,-86.8,amenity=bank,Crédit Agricole,addr:city=La Spezia;addr:country=IT;addr:postcode=19100;addr:province=SP;addr:state=Liguria;addr:street=Piazza Giuseppe Verdi;amenity=bank;brand=Crédit Agricole;brand:wikidata=Q2938832;email=cu00162caitalia@credit-agricole.it;name=Crédit Agricole;phone=+39 0187 752011
+node/2337633429,-48.3,-80.09,28.29,-89.14,amenity=bank,UniCredit Bank,amenity=bank;atm=yes;brand=UniCredit Bank;brand:wikidata=Q45568;name=UniCredit Bank
+node/13112821840,-15.53,-110.27,72.6,-84.45,amenity=bench,,amenity=bench;backrest=yes
+node/9595879089,88.9,-25.09,77.52,50.23,amenity=cafe,Bar Tonelli,addr:city=La Spezia;addr:country=IT;addr:housenumber=16/17;addr:province=SP;addr:state=Liguria;addr:street=Piazza Giuseppe Verdi;amenity=cafe;name=Bar Tonelli;outdoor_seating=yes
+node/6742076586,-41.95,5.91,-32.13,-27.62,amenity=drinking_water,,amenity=drinking_water;man_made=water_tap
+node/6742075388,36.53,6.32,19.36,31.61,amenity=drinking_water,,amenity=drinking_water;bottle=yes;man_made=water_tap;wheelchair=yes
+node/13319487870,-56.8,38.36,-66.3,-17.35,amenity=driving_school,Autoscuola Ligure,amenity=driving_school;level=0;license_classes=A;A1;B;AM;A2;GA;name=Autoscuola Ligure;phone=+39 0187 739520;wheelchair=yes
+node/3822359189,-29.75,-142.59,87.49,-116.46,amenity=fountain,Resistenza,amenity=fountain;name=Resistenza
+node/11111237435,78.58,-25.56,71.07,42.17,amenity=ice_cream,,amenity=ice_cream
+node/2358464232,-0.9,-73.86,54.9,-49.43,amenity=library,Biblioteca dell'Ufficio Inventario dei Beni Culturali della Diocesi,addr:city=La Spezia;addr:country=IT;addr:full=Via Don Minzoni 64;addr:postcode=19100;addr:province=SP;addr:state=Liguria;amenity=library;contact:fax=+39 0187 732187;contact:phone=+39 0187 734424;name=Biblioteca dell'Ufficio Inventario dei Beni Culturali della Diocesi;ref=GB00000419
+node/2358463648,25.42,144.76,-91.98,114.64,amenity=library,Biblioteca del Conservatorio Statale di Musica Giacomo Puccini,addr:city=La Spezia;addr:country=IT;addr:full=Via XX Settembre 34;addr:postcode=19121;addr:province=SP;addr:state=Liguria;amenity=library;contact:email=puccini@castagna.it;contact:fax=+39 0187 770347;contact:phone=+39 0187 770333;name=Biblioteca del Conservatorio Statale di Musica Giacomo Puccini;ref=GB00000464;ref:ntcn=07/00111221;wikidata=Q113528799
+node/2358463721,87.72,47.75,22.02,97.42,amenity=library,Biblioteca del Liceo Classico Lorenzo Costa,addr:city=La Spezia;addr:country=IT;addr:housenumber=3;addr:postcode=19124;19121;addr:province=SP;addr:state=Liguria;addr:street=Viale Mazzini;amenity=library;contact:email=biblioteca@liceocosta1.191.it;contact:phone=+39 0187 734520;name=Biblioteca del Liceo Classico Lorenzo Costa;ref=GB00000444;ref:ntcn=07/00208293;wikidata=Q113360003
+node/13341212289,-30.0,41.77,-51.18,5.03,amenity=police,Polizia Postale,amenity=police;name=Polizia Postale;name:wikidata=Q3907570;not:operator:wikidata=Q897817;operator=Polizia Postale;operator:wikidata=Q3907570
+node/12908937121,-8.14,37.23,-33.35,18.46,amenity=post_box,,amenity=post_box
+node/208724666,-6.19,32.55,-28.54,16.83,amenity=post_office,Poste Italiane,"addr:city=La Spezia;addr:country=IT;addr:housenumber=12b;addr:postcode=19121;addr:province=SP;addr:state=Liguria;addr:street=Piazza Giuseppe Verdi;amenity=post_office;atm=yes;brand=Poste Italiane;brand:wikidata=Q495026;brand:wikipedia=en:Poste italiane;check_date=2025-07-27;name=Poste Italiane;opening_hours=Mo-Fr 08:20-19:05; Sa 08:20-12:35; Su, PH off;operator=Poste Italiane;operator:wikidata=Q495026;phone=+39 0187 258431"
+node/6528456786,-118.64,-66.66,-28.22,-133.13,amenity=restaurant,La Posta,addr:city=La Spezia;addr:country=IT;addr:housenumber=24;addr:province=SP;addr:state=Liguria;addr:street=Via Giovanni Minzoni;amenity=restaurant;name=La Posta;website=http://www.lapostadiclaudio.com
+node/12079838192,-80.24,43.35,-85.52,-31.67,amenity=restaurant,Osteria Da Bartali,"amenity=restaurant;name=Osteria Da Bartali;opening_hours=We-Mo 12:30-14:30,19:30-22:30"
+node/13570375168,140.89,-20.65,108.5,92.22,amenity=townhall,Provincia della Spezia,addr:city=La Spezia;addr:country=IT;addr:housenumber=2;addr:postcode=19124;addr:province=SP;addr:state=Liguria;addr:street=Via Vittorio Veneto;amenity=townhall;name=Provincia della Spezia;phone=+39 0187 74 21;townhall:type=province
+node/13112820116,-30.76,-95.43,51.39,-86.09,amenity=vending_machine,,amenity=vending_machine;vending=parking_tickets
+node/13030974240,-6.83,-141.43,101.75,-98.47,amenity=vending_machine,,amenity=vending_machine;check_date=2025-07-27;vending=parking_tickets
+node/13030974235,38.18,-97.75,98.64,-35.83,amenity=vending_machine,,amenity=vending_machine;check_date=2025-07-27;vending=parking_tickets
+node/12833953010,-44.2,12.04,-38.22,-25.26,amenity=waste_basket,,amenity=waste_basket
+node/13112813046,-145.67,-12.38,-86.85,-117.61,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=52;addr:province=SP;addr:state=Liguria;addr:street=Via Domenico Chiodo;entrance=yes
+node/13112831314,-141.24,-12.36,-83.93,-114.27,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=54;addr:province=SP;addr:state=Liguria;addr:street=Via Domenico Chiodo;entrance=yes
+node/13112825831,-135.42,-12.34,-80.11,-109.88,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=56;addr:province=SP;addr:state=Liguria;addr:street=Via Domenico Chiodo;entrance=yes
+node/13112831437,-130.41,-12.32,-76.82,-106.11,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=58;addr:province=SP;addr:state=Liguria;addr:street=Via Domenico Chiodo;entrance=yes
+node/13112835013,-126.97,-12.31,-74.55,-103.52,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=60;addr:province=SP;addr:state=Liguria;addr:street=Via Domenico Chiodo;entrance=yes
+node/13112401681,-121.49,86.65,-145.28,-34.09,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=44;addr:province=SP;addr:state=Liguria;addr:street=Via del Torretto;entrance=yes
+node/2158196531,-120.58,83.66,-142.43,-35.38,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=46;addr:province=SP;addr:state=Liguria;addr:street=Via del Torretto;entrance=yes
+node/13112818540,-119.75,-12.29,-69.81,-98.07,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=64;addr:province=SP;addr:state=Liguria;addr:street=Via Domenico Chiodo;entrance=yes
+node/13112383885,-116.45,81.8,-138.32,-33.5,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=48;addr:province=SP;addr:state=Liguria;addr:street=Via del Torretto;entrance=yes
+node/13112771247,-116.25,-12.27,-67.5,-95.43,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=66;addr:province=SP;addr:state=Liguria;addr:street=Via Domenico Chiodo;entrance=yes
+node/13112417624,-114.11,79.31,-134.9,-33.38,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=50;addr:province=SP;addr:state=Liguria;addr:street=Via del Torretto;entrance=yes
+node/13112822088,-113.12,-12.27,-65.44,-93.09,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=68;addr:province=SP;addr:state=Liguria;addr:street=Via Domenico Chiodo;entrance=yes
+node/12908893069,-112.97,88.18,-140.81,-26.67,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=43;addr:province=SP;addr:state=Liguria;addr:street=Via del Torretto;entrance=yes
+node/13112826451,-112.4,-12.27,-64.97,-92.54,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=70;addr:province=SP;addr:state=Liguria;addr:street=Via Domenico Chiodo;entrance=yes
+node/13112370586,-110.15,75.1,-129.12,-33.18,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=52;addr:province=SP;addr:state=Liguria;addr:street=Via del Torretto;entrance=yes
+node/2158196409,-107.05,61.39,-116.77,-39.91,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=51;addr:province=SP;addr:state=Liguria;addr:street=Via del Torretto;entrance=yes
+node/13112410947,-106.98,66.06,-120.24,-36.77,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=53;addr:province=SP;addr:state=Liguria;addr:street=Via del Torretto;entrance=yes
+node/13112830011,-91.5,-23.32,-42.87,-84.14,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=43;addr:province=SP;addr:state=Liguria;addr:street=Piazza Giuseppe Verdi;entrance=yes
+node/12908925837,-89.47,66.31,-108.87,-23.46,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=47;addr:province=SP;addr:state=Liguria;addr:street=Via del Torretto;entrance=yes
+node/13112798995,-84.15,-23.28,-38.05,-78.58,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=41;addr:province=SP;addr:state=Liguria;addr:street=Piazza Giuseppe Verdi;entrance=yes
+node/13112422918,-81.97,49.08,-90.97,-29.19,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=60;addr:province=SP;addr:state=Liguria;addr:street=Via del Torretto;entrance=yes
+node/13112835502,-80.65,-23.27,-35.75,-75.94,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=40;addr:province=SP;addr:state=Liguria;addr:street=Piazza Giuseppe Verdi;entrance=yes
+node/12908938477,-76.95,56.31,-93.09,-20.65,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=53;addr:province=SP;addr:state=Liguria;addr:street=Via del Torretto;entrance=yes
+node/13112813047,-76.91,-23.25,-33.3,-73.13,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=39;addr:province=SP;addr:state=Liguria;addr:street=Piazza Giuseppe Verdi;entrance=yes
+node/13112370585,-76.12,45.98,-84.78,-26.84,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=64;addr:province=SP;addr:state=Liguria;addr:street=Via del Torretto;entrance=yes
+node/2158195876,-73.5,-23.22,-31.06,-70.54,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=38;addr:province=SP;addr:state=Liguria;addr:street=Piazza Giuseppe Verdi;entrance=yes
+node/12908914333,-72.17,53.83,-88.08,-18.69,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=55;addr:province=SP;addr:state=Liguria;addr:street=Via del Torretto;entrance=yes
+node/13112818541,-70.92,-23.22,-29.37,-68.61,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=37;addr:province=SP;addr:state=Liguria;addr:street=Piazza Giuseppe Verdi;entrance=yes
+node/2158196738,-68.56,43.34,-77.81,-22.9,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=68;addr:province=SP;addr:state=Liguria;addr:street=Via del Torretto;entrance=yes
+node/2158195940,-67.84,-23.2,-27.35,-66.28,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=36;addr:province=SP;addr:state=Liguria;addr:street=Piazza Giuseppe Verdi;entrance=yes
+node/13112833014,-66.25,-23.19,-26.31,-65.08,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=35;addr:province=SP;addr:state=Liguria;addr:street=Piazza Giuseppe Verdi;entrance=yes
+node/13112820967,-64.14,-23.18,-24.92,-63.49,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=34;addr:province=SP;addr:state=Liguria;addr:street=Piazza Giuseppe Verdi;entrance=yes
+node/12908935526,-63.1,51.01,-79.97,-13.74,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=59;addr:province=SP;addr:state=Liguria;addr:street=Via del Torretto;entrance=yes
+node/13112411165,-62.5,41.24,-72.23,-19.74,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=70;addr:province=SP;addr:state=Liguria;addr:street=Via del Torretto;entrance=yes
+node/13112834906,-61.96,-23.16,-23.49,-61.84,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=33;addr:province=SP;addr:state=Liguria;addr:street=Piazza Giuseppe Verdi;entrance=yes
+node/12908945814,-59.0,49.6,-76.21,-11.59,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=61;addr:province=SP;addr:state=Liguria;addr:street=Via del Torretto;entrance=yes
+node/13112835014,-59.0,-23.15,-21.55,-59.6,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=32;addr:province=SP;addr:state=Liguria;addr:street=Piazza Giuseppe Verdi;entrance=yes
+node/13112411164,-58.04,39.69,-68.13,-17.41,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=72;addr:province=SP;addr:state=Liguria;addr:street=Via del Torretto;entrance=yes
+node/13112392746,-54.39,38.43,-64.77,-15.5,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=74;addr:province=SP;addr:state=Liguria;addr:street=Via del Torretto;entrance=yes
+node/12908936014,-53.61,48.17,-71.56,-8.48,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=63;addr:province=SP;addr:state=Liguria;addr:street=Via del Torretto;entrance=yes
+node/2158197107,-51.56,47.62,-69.81,-7.3,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=65;addr:province=SP;addr:state=Liguria;addr:street=Via del Torretto;entrance=yes
+node/13112411162,-50.87,37.21,-61.52,-13.66,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=76;addr:province=SP;addr:state=Liguria;addr:street=Via del Torretto;entrance=yes
+node/13112405276,-48.9,20.0,-47.3,-23.53,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=12;addr:province=SP;addr:state=Liguria;addr:street=Piazza Giuseppe Verdi;entrance=yes
+node/12908943514,-46.48,45.93,-65.19,-4.61,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=67;addr:province=SP;addr:state=Liguria;addr:street=Via del Torretto;entrance=yes
+node/12908932743,-46.02,32.14,-54.51,-13.36,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=27;addr:province=SP;addr:state=Liguria;addr:street=Via del Torretto;entrance=yes
+node/12908902194,-45.93,27.31,-50.83,-16.49,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=25;addr:province=SP;addr:state=Liguria;addr:street=Via del Torretto;entrance=yes
+node/12908888231,-45.86,22.13,-46.9,-19.85,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=23;addr:province=SP;addr:state=Liguria;addr:street=Via del Torretto;entrance=yes
+node/13112751592,-45.74,-93.32,39.92,-95.96,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=1;addr:province=SP;addr:state=Liguria;addr:street=Via Massimo d'Azeglio;entrance=yes
+node/13112835308,-45.6,-25.7,-10.78,-51.22,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=5;addr:province=SP;addr:state=Liguria;addr:street=Via Massimo d'Azeglio;entrance=yes
+node/13112821519,-45.58,-29.65,-7.81,-53.81,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=19;addr:province=SP;addr:state=Liguria;addr:street=Via Massimo d'Azeglio;entrance=yes
+node/13112835402,-45.58,-32.26,-5.84,-55.54,entrance,,addr:city=La Spezia;addr:country=IT;addr:housenumber=17;addr:province=SP;addr:state=Liguria;addr:street=Via Massimo d'Azeglio;entrance=yes
+node/4867333700,-24.99,-18.66,-2.48,-31.09,highway=bus_stop,Verdi,bench=yes;bin=yes;bus=yes;departures_board=yes;highway=bus_stop;lit=yes;name=Verdi;public_transport=platform;ref=SP117;shelter=yes;tactile_paving=no;trolleybus=yes;wikidata=Q111988479
+node/4867333701,21.07,11.62,5.18,23.5,highway=bus_stop,Verdi,bench=yes;bin=no;bus=yes;departures_board=realtime;highway=bus_stop;lit=yes;name=Verdi;public_transport=platform;ref=SP116;shelter=yes;tactile_paving=no;trolleybus=yes;wikidata=Q111988479
+node/10960386107,-108.47,-5.3,-67.61,-84.99,highway=crossing,,crossing=zebra;highway=crossing;tactile_paving=no
+node/12549153180,-105.13,-54.8,-28.22,-115.15,highway=crossing,,crossing=uncontrolled;crossing:markings=yes;highway=crossing
+node/13057442157,-100.7,16.63,-78.95,-64.68,highway=crossing,,crossing=uncontrolled;crossing:markings=yes;highway=crossing
+node/13993573662,-100.7,11.91,-75.41,-67.79,highway=crossing,,crossing=uncontrolled;crossing:markings=yes;highway=crossing
+node/10960386108,-100.69,-15.56,-54.77,-85.92,highway=crossing,,crossing=zebra;highway=crossing;tactile_paving=no
+node/13057442152,-100.69,-95.98,5.65,-138.99,highway=crossing,,crossing=uncontrolled;crossing:markings=yes;highway=crossing
+node/12549153178,-100.66,-49.61,-29.17,-108.37,highway=crossing,,crossing=uncontrolled;crossing:markings=yes;highway=crossing
+node/12549153174,-100.58,-60.76,-20.73,-115.66,highway=crossing,,crossing=uncontrolled;crossing:markings=yes;highway=crossing
+node/12549153176,-96.29,-54.89,-22.32,-108.57,highway=crossing,,crossing=uncontrolled;crossing:markings=yes;highway=crossing
+node/1716993999,-88.76,96.22,-130.87,-3.17,highway=crossing,,crossing=uncontrolled;crossing:markings=yes;highway=crossing
+node/12549153182,-43.06,-55.41,13.2,-68.92,highway=crossing,,crossing=uncontrolled;crossing:markings=yes;highway=crossing
+node/12549153184,-39.91,-60.59,19.18,-69.98,highway=crossing,,crossing=uncontrolled;crossing:markings=yes;highway=crossing
+node/13057442153,-39.87,-96.12,45.9,-93.39,highway=crossing,,crossing=uncontrolled;crossing:markings=yes;highway=crossing
+node/12549153187,-33.69,-55.5,19.46,-61.94,highway=crossing,,crossing=uncontrolled;crossing:markings=yes;highway=crossing
+node/1716993814,-19.48,71.48,-66.56,32.54,highway=crossing,,crossing=uncontrolled;crossing:markings=yes;highway=crossing
+node/13622472452,11.6,107.47,-73.08,79.65,highway=crossing,,crossing=unmarked;crossing:markings=no;highway=crossing
+node/12549153190,32.18,-56.13,63.41,-12.87,highway=crossing,,crossing=uncontrolled;crossing:markings=yes;highway=crossing
+node/1391559776,34.88,-13.44,33.12,17.33,highway=crossing,,crossing=uncontrolled;crossing:markings=yes;highway=crossing
+node/12549153192,34.95,-61.24,69.07,-14.16,highway=crossing,,crossing=uncontrolled;crossing:markings=yes;highway=crossing
+node/208719126,35.75,8.19,17.44,32.26,highway=crossing,,crossing=uncontrolled;crossing:markings=yes;highway=crossing
+node/13118848964,35.89,-95.2,95.21,-35.87,highway=crossing,,crossing=uncontrolled;crossing:markings=yes;highway=crossing
+node/13118848965,35.98,-107.49,104.5,-43.92,highway=crossing,,crossing=uncontrolled;crossing:markings=yes;highway=crossing
+node/13118848966,40.75,-101.92,103.47,-36.66,highway=crossing,,crossing=uncontrolled;crossing:markings=yes;highway=crossing
+node/12549153195,96.4,-56.75,106.26,34.97,highway=crossing,,crossing=uncontrolled;crossing:markings=yes;highway=crossing
+node/1391559781,103.45,-21.65,84.55,63.43,highway=crossing,,crossing=zebra;highway=crossing;tactile_paving=no
+node/10960386121,103.54,14.61,57.36,87.43,highway=crossing,,crossing=zebra;crossing:island=no;highway=crossing;kerb=lowered;tactile_paving=no
+node/13721162200,103.58,16.17,56.21,88.49,highway=crossing,,crossing=uncontrolled;crossing:markings=yes;highway=crossing
+node/5119322606,103.68,-67.32,119.0,33.46,highway=crossing,,crossing=zebra;highway=crossing
+node/11020008529,105.04,76.83,11.61,129.62,highway=crossing,,crossing=uncontrolled;crossing:markings=yes;highway=crossing
+node/5119322608,113.42,-56.91,117.61,47.64,highway=crossing,,crossing=zebra;highway=crossing
+node/10960386122,117.0,-2.51,79.1,86.24,highway=crossing,,crossing=zebra;highway=crossing;kerb=lowered;tactile_paving=no
+node/5030285500,34.95,-47.91,59.05,-5.37,man_made=obelisk,,man_made=obelisk;motor_vehicle=no
+node/13367710399,-109.74,74.49,-128.39,-33.28,office=estate_agent,Tecnorete,name=Tecnorete;office=estate_agent
+node/7142083994,71.89,-78.26,106.24,2.36,office=government,INPS,government=social_welfare;name=INPS;office=government
+node/14155691810,75.47,-24.66,68.33,40.42,office=therapist,Studio Integrato di Psicoterapia EMDR e Psicopedagogia,addr:city=La Spezia;addr:country=IT;addr:housenumber=19;addr:place=Piazza Giuseppe Verdi;addr:postcode=19121;addr:province=SP;addr:state=Liguria;email=studiointegratopverdi19@gmail.com;health_facility:for=adult;child;senior;youth;health_facility:type=office;healthcare=psychotherapist;healthcare:speciality=psychology;psychotherapist;pedagogics;emdr;medical_system:western=yes;name=Studio Integrato di Psicoterapia EMDR e Psicopedagogia;office=therapist;operator=Studio Integrato di Psicoterapia EMDR e Psicopedagogia;phone=+39 344 4128273
+node/13142221203,88.39,-40.77,88.97,39.5,office=therapist,"Dott.ssa Giorgia Bertonati, Psicologa","addr:city=La Spezia;addr:country=IT;addr:housenumber=19;addr:place=Piazza Giuseppe Verdi;addr:postcode=19121;addr:province=SP;addr:state=Liguria;health_facility:type=office;healthcare=yes;healthcare:speciality=psychology;medical_system:western=yes;name=Dott.ssa Giorgia Bertonati, Psicologa;office=therapist;type=health;website=https://giorgiabertonatipsicologa.it"
+node/11132319980,40.28,48.0,-9.48,61.94,power=substation,Dei Colli,name=Dei Colli;operator=e-distribuzione S.p.A.;operator:wikidata=Q3725215;operator:wikipedia=it:E-distribuzione;power=substation;ref=145671;substation=minor_distribution;voltage=15000;400
+node/11125825132,93.41,-66.25,111.42,26.45,power=substation,,operator=E-Distribuzione S.p.A.;operator:wikidata=Q3725215;operator:wikipedia=it:E-distribuzione;power=substation;ref=482948;substation=minor_distribution;voltage=15000;400
+node/13112821839,-61.8,-24.44,-22.43,-62.56,shop=bakery,casalini punto caldo,name=casalini punto caldo;ref=12;shop=bakery
+node/11878711884,131.46,11.38,78.21,106.27,shop=bakery,Magie da Formo,check_date:opening_hours=2024-05-04;indoor_seating=no;name=Magie da Formo;opening_hours:signed=no;outdoor_seating=no;payment:credit_cards=yes;payment:debit_cards=yes;shop=bakery;takeaway=only;wheelchair=no
+node/11111228038,47.08,-28.63,52.58,16.48,shop=pastry,,shop=pastry
+node/13045313005,-65.08,-3.38,-40.41,-51.12,tourism=artwork,Archi di Daniel Buren,artist_name=Daniel Buren;artwork_type=arch;name=Archi di Daniel Buren;tourism=artwork;wikidata=Q113388745

@@ -7,6 +7,9 @@
 # Differenze rispetto al faro: tutto si configura dalle proprietà @editable (statistiche, premio, testi),
 # le statistiche della scorta le imposta Verse, nessuno sblocco di zona, avvisi solo a chi può raggiungere il boss
 # (opzione AnnounceOnlyIfGaribaldiUnlocked).
+# Tappa 6 (2026-11-28): secondo uso "LA REGINA DEGLI SPECCHI" in Piazza Verdi. Aggiunti la seconda scorta facoltativa
+# (EscortSpawner2 + UseEscortSpawner2) e la zona degli avvisi (AnnounceZone); con i valori predefiniti il boss di
+# Garibaldi si comporta come prima.
 #
 # API verificate nel digest (Fortnite.digest.verse): guard_spawner_device (Enable, Disable, Reset, Spawn, SpawnedEvent,
 # DamagedEvent, EliminatedEvent, var InitialHealth/MaxHealth/InitialShield/MaxShield/Accuracy/VisibilityRange/
@@ -27,6 +30,12 @@ boss_encounter_device<public> := class(creative_device):
     # Scorta: collegata anche al progression_manager (premio normale da guardia).
     @editable
     EscortSpawner:guard_spawner_device = guard_spawner_device{}
+    # Tappa 6 (2026-11-28): seconda scorta facoltativa (es. Piazza Verdi: un generatore per filare di portali).
+    # Usata solo se UseEscortSpawner2 è vero; come la prima va collegata anche al progression_manager.
+    @editable
+    EscortSpawner2:guard_spawner_device = guard_spawner_device{}
+    @editable
+    UseEscortSpawner2:logic = false
     # Concessore dell'arma (Ricezione: giocatore attivatore, Comportamento: TIENI TUTTO).
     @editable
     RewardGranter:item_granter_device = item_granter_device{}
@@ -57,6 +66,10 @@ boss_encounter_device<public> := class(creative_device):
     # (gli altri non possono ancora arrivarci).
     @editable
     AnnounceOnlyIfGaribaldiUnlocked:logic = true
+    # Tappa 6: la zona che bisogna aver sbloccato per ricevere gli avvisi (il nome dell'opzione sopra è rimasto
+    # quello storico per non perdere le impostazioni già salvate; Garibaldi = comportamento di prima).
+    @editable
+    AnnounceZone:unlock_zone = unlock_zone.Garibaldi
 
     # Testi (regole Epic: "sconfiggere", mai "uccidere"). Titoli brevi: l'avviso centrale è su una riga.
     @editable
@@ -73,6 +86,13 @@ boss_encounter_device<public> := class(creative_device):
     RewardTitle:string = "ARMA LEGGENDARIA"
     @editable
     RewardLine:string = "Il fucile d'assalto del Signore delle Ombre è tuo"
+    # 2026-11-28: se vero, la sconfitta sblocca Piazza Verdi (per giocatore, campo persistente VerdiUnlocked) per chi è premiato.
+    @editable
+    UnlocksVerdi:logic = false
+    @editable
+    UnlockTitle:string = "PIAZZA VERDI SBLOCCATA"
+    @editable
+    UnlockLine:string = "Parla con Nando, qui in piazza: ti spiega come arrivarci"
 
     # Stato della "vita" corrente del boss.
     var BossLife:int = 0
@@ -104,19 +124,27 @@ boss_encounter_device<public> := class(creative_device):
         set BossSpawner.VisibilityRange = VisibilityRange
         set BossSpawner.ShowHealthBar = true
         set BossSpawner.Invincible = false
-        set EscortSpawner.MaxHealth = EscortMaxHealth
-        set EscortSpawner.InitialHealth = EscortMaxHealth
-        set EscortSpawner.MaxShield = EscortMaxShield
-        set EscortSpawner.InitialShield = EscortMaxShield
-        set EscortSpawner.Accuracy = guard_spawner_accuracy.VeryHigh
-        set EscortSpawner.VisibilityRange = VisibilityRange
-        set EscortSpawner.ShowHealthBar = true
-        set EscortSpawner.Invincible = false
+        for (Escort : EscortSpawners()):
+            set Escort.MaxHealth = EscortMaxHealth
+            set Escort.InitialHealth = EscortMaxHealth
+            set Escort.MaxShield = EscortMaxShield
+            set Escort.InitialShield = EscortMaxShield
+            set Escort.Accuracy = guard_spawner_accuracy.VeryHigh
+            set Escort.VisibilityRange = VisibilityRange
+            set Escort.ShowHealthBar = true
+            set Escort.Invincible = false
+
+    # Generatori della scorta in uso (la seconda solo se attivata).
+    # <transacts>: l'intestazione di un `for` è un contesto che può fallire e non ammette funzioni <no_rollback>
+    # (l'effetto predefinito delle funzioni senza specificatori): errore 3512.
+    EscortSpawners()<transacts>:[]guard_spawner_device =
+        if (UseEscortSpawner2?) then array{EscortSpawner, EscortSpawner2} else array{EscortSpawner}
 
     # Generatori disabilitati all'avvio in editor: li abilita solo Verse, dopo aver impostato le statistiche.
     StartBoss():void =
         ApplyStats()
-        EscortSpawner.Enable()
+        for (Escort : EscortSpawners()):
+            Escort.Enable()
         # Il limite totale del boss è 1: Reset riapre la generazione dopo una sconfitta.
         BossSpawner.Reset()
         BossSpawner.Enable()
@@ -149,7 +177,7 @@ boss_encounter_device<public> := class(creative_device):
 
     # Riesce se il giocatore può raggiungere il boss (o se l'opzione è spenta). Legge soltanto: si può usare nei `for`.
     CanReach(Player:player)<transacts><decides>:void =
-        (not AnnounceOnlyIfGaribaldiUnlocked?) or Progression.IsGaribaldiUnlocked[Player]
+        (not AnnounceOnlyIfGaribaldiUnlocked?) or IsZoneUnlocked[Progression, Player, AnnounceZone]
 
     RespawnLine()<transacts>:string =
         if (Minutes := Floor[RespawnSeconds / 60.0], Minutes >= 1):
@@ -187,17 +215,22 @@ boss_encounter_device<public> := class(creative_device):
             Progression.ShowMessage(Player, DefeatedTitle, RespawnLine())
         # La scorta si ritira insieme al capo (Rimuovi le guardie alla disattivazione: SÌ).
         BossSpawner.Disable()
-        EscortSpawner.Disable()
+        for (Escort : EscortSpawners()):
+            Escort.Disable()
         spawn{ RespawnAfterDelay(Life) }
 
     RewardPlayer(Player:player):void =
         Progression.AddRewardWithTitle(Player, AnchorReward, ReputationReward, TitleBossDefeated)
         RewardGranter.GrantItem(Player)
-        Print("[{LogTag}] premiato {Progression.PlayerTag(Player)}: +{AnchorReward} PILA, +{ReputationReward} rep, arma")
-        spawn{ FollowUpMessage(Player) }
+        FirstUnlock:logic = if (UnlocksVerdi?) then Progression.UnlockVerdi(Player) else false
+        Print("[{LogTag}] premiato {Progression.PlayerTag(Player)}: +{AnchorReward} PILA, +{ReputationReward} rep, arma, sblocco Verdi {if (FirstUnlock?) then "NUOVO" else "no o già fatto"}")
+        spawn{ FollowUpMessage(Player, FirstUnlock) }
 
     # Messaggio in coda all'avviso del premio (l'avviso centrale è uno solo).
-    FollowUpMessage(Player:player)<suspends>:void =
+    # Con la coda degli avvisi (progression_hud) i messaggi non si sovrappongono: il ritardo serve solo a farli arrivare dopo il premio.
+    FollowUpMessage(Player:player, FirstUnlock:logic)<suspends>:void =
         Sleep(FollowUpDelay)
         if (Player.IsActive[]):
             Progression.ShowMessage(Player, RewardTitle, RewardLine)
+            if (FirstUnlock?):
+                Progression.ShowMessage(Player, UnlockTitle, UnlockLine)

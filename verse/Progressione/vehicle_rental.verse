@@ -10,6 +10,8 @@
 # - Niente mezzi gratis (richiesta dell'utente 2026-11-28): chi sale su un mezzo senza averlo noleggiato
 #   viene fatto scendere (fort_vehicle.RemoveAgent). Sul mezzo noleggiato possono stare passeggeri solo
 #   mentre il noleggiatore è a bordo, e mai alla guida. Un mezzo comparso senza noleggio viene tolto.
+# - Dal 2026-11-28 sera si noleggia dal menu di Gino ("Er Noleggio de Gino", gino_rental.verse), che chiama RentFor.
+#   I tre pulsanti vecchi restano collegati ma, con UseOldButtons = false, vengono spenti all'avvio.
 
 using { /Fortnite.com/Devices }
 using { /Fortnite.com/Vehicles }
@@ -94,7 +96,7 @@ rental_slot := class:
                     "Questo mezzo l'ha noleggiato un altro giocatore")
             else:
                 Owner.Progression.ShowMessage(Player, "MEZZO A NOLEGGIO",
-                    "Noleggialo al cartello NOLEGGIO: {Price} PILA")
+                    "Noleggialo da Gino, al Noleggio de Gino: {Price} PILA")
 
     # Controlla tutti gli occupanti del mezzo e fa scendere chi non ha diritto.
     Enforce():void =
@@ -113,7 +115,7 @@ rental_slot := class:
                 Eject(Vehicle, Agent)
             else if (Player := player[Agent]):
                 Owner.Progression.ShowMessage(Player, "MEZZO A NOLEGGIO",
-                    "Noleggialo al cartello NOLEGGIO: {Price} PILA")
+                    "Noleggialo da Gino, al Noleggio de Gino: {Price} PILA")
             Print("[Noleggio] {Label}: mezzo senza noleggio, tolto")
             Spawner.DestroyVehicle()
             Spawner.Disable()
@@ -237,6 +239,10 @@ vehicle_rental_device<public> := class(creative_device):
     @editable
     Cross2:vehicle_spawner_dirtbike_device = vehicle_spawner_dirtbike_device{}
 
+    # Falso (dal 2026-11-28 sera): i pulsanti vecchi vengono spenti all'avvio e si noleggia solo dal menu di Gino.
+    @editable
+    UseOldButtons:logic = false
+
     var Slots:[]rental_slot = array{}
 
     OnBegin<override>()<suspends>:void =
@@ -254,16 +260,23 @@ vehicle_rental_device<public> := class(creative_device):
         BoatButton.SetInteractionText(RentButtonText(RentKindName(RentKindBoat), RentPriceBoat))
         SurfButton.SetInteractionText(RentButtonText(RentKindName(RentKindSurf), RentPriceSurf))
         CrossButton.SetInteractionText(RentButtonText(RentKindName(RentKindCross), RentPriceCross))
-        BoatButton.InteractedWithEvent.Subscribe(OnBoatButton)
-        SurfButton.InteractedWithEvent.Subscribe(OnSurfButton)
-        CrossButton.InteractedWithEvent.Subscribe(OnCrossButton)
-        Print("[Noleggio] avviato: {Slots.Length} mezzi, tutti al noleggio")
+        if (UseOldButtons?):
+            BoatButton.InteractedWithEvent.Subscribe(OnBoatButton)
+            SurfButton.InteractedWithEvent.Subscribe(OnSurfButton)
+            CrossButton.InteractedWithEvent.Subscribe(OnCrossButton)
+            Print("[Noleggio] avviato: {Slots.Length} mezzi, tutti al noleggio (pulsanti vecchi attivi)")
+        else:
+            # Punti noleggio vecchi spenti: niente prompt, nessuna risposta. Si noleggia da Gino.
+            BoatButton.Disable()
+            SurfButton.Disable()
+            CrossButton.Disable()
+            Print("[Noleggio] avviato: {Slots.Length} mezzi, tutti al noleggio (pulsanti vecchi spenti, menu di Gino)")
 
     OnBoatButton(Agent:agent):void = OnRentRequest(Agent, RentKindBoat)
     OnSurfButton(Agent:agent):void = OnRentRequest(Agent, RentKindSurf)
     OnCrossButton(Agent:agent):void = OnRentRequest(Agent, RentKindCross)
 
-    GetPrice(Kind:int)<transacts>:int =
+    GetPrice<public>(Kind:int)<transacts>:int =
         if (Kind = RentKindBoat) then RentPriceBoat
         else if (Kind = RentKindSurf) then RentPriceSurf
         else RentPriceCross
@@ -278,11 +291,21 @@ vehicle_rental_device<public> := class(creative_device):
             Slot
         Found[0]
 
+    # Interrogazioni per il menu di Gino.
+    # Riesce se Player ha già un mezzo di tipo Kind a noleggio.
+    HasRental<public>(Player:player, Kind:int)<transacts><decides>:void =
+        FindRentedBy[Player, Kind]
+    # Riesce se c'è almeno un mezzo di tipo Kind libero.
+    HasFreeSlot<public>(Kind:int)<transacts><decides>:void =
+        FindFree[Kind]
+
     OnRentRequest(Agent:agent, Kind:int):void =
         if (Player := player[Agent]):
-            HandleRent(Player, Kind)
+            RentFor(Player, Kind)
 
-    HandleRent(Player:player, Kind:int):void =
+    # Unico punto di noleggio (pulsanti vecchi e menu di Gino). Restituisce true se il giocatore ha, o sta per avere,
+    # il suo mezzo (noleggio pagato oppure mezzo già suo). Pagamento e spawn restano in rental_slot.
+    RentFor<public>(Player:player, Kind:int):logic =
         What := RentKindName(Kind)
         # Ha già un mezzo di questo tipo: lo rimettiamo alla guida, senza far pagare di nuovo.
         if (Mine := FindRentedBy[Player, Kind]):
@@ -292,15 +315,16 @@ vehicle_rental_device<public> := class(creative_device):
                 Progression.ShowMessage(Player, RentKindTitle(Kind), "Hai già un {What} a noleggio: eccolo!")
             else:
                 Progression.ShowMessage(Player, RentKindTitle(Kind), "Il tuo {What} sta arrivando...")
-            return
+            return true
         if (Slot := FindFree[Kind]):
             Price := GetPrice(Kind)
             # Pagamento fuori da qualsiasi `not`/condizione: la spesa deve restare (vedi correzione 2).
             Paid := Progression.SpendAnchorsWithTitle(Player, Price, RentKindTitle(Kind))
             if (Paid?):
                 Slot.Start(Player)
-            else:
-                Have := Progression.GetAnchors(Player)
-                Progression.ShowMessage(Player, "PILA INSUFFICIENTE", "Ti servono {Price} PILA (ne hai {Have})")
-        else:
-            Progression.ShowMessage(Player, "NOLEGGIO PIENO", "Tutti i {RentKindPlural(Kind)} sono in uso: riprova tra poco")
+                return true
+            Have := Progression.GetAnchors(Player)
+            Progression.ShowMessage(Player, "PILA INSUFFICIENTE", "Ti servono {Price} PILA (ne hai {Have})")
+            return false
+        Progression.ShowMessage(Player, "NOLEGGIO PIENO", "Tutti i {RentKindPlural(Kind)} sono in uso: riprova tra poco")
+        false

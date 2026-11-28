@@ -696,6 +696,14 @@ def build_house(B, chain, s0, s1, st, lod, signs=(), cname="", neighbors=(None, 
         if nb:
             for k, c in enumerate(cs):
                 holes.append((c - ptw / 2, c + ptw / 2, 0.0, pth))
+        # (Piazza Verdi, tranche 2) vani speciali piu' grandi: st["pt_big"] = [(lato, ascissa nel lato, larghezza, altezza)];
+        # sostituiscono i vani normali che toccano. Chiave assente = comportamento invariato (Garibaldi).
+        big = [b for b in st.get("pt_big", ()) if b[0] == i] if nb else []
+        for (_bi, bc, bwid, bh) in big:
+            holes = [h for h in holes if h[1] < bc - bwid / 2 - 0.5 or h[0] > bc + bwid / 2 + 0.5]
+            holes.append((bc - bwid / 2, bc + bwid / 2, 0.0, bh))
+        if big:
+            holes.sort()
         ptm = pt_mat(st)
         if lod < 2:
             band_with_holes(B, e, s_off, sa, sb, 0.0, PT, holes, ptm, arch=arch, nseg=nseg)
@@ -703,8 +711,10 @@ def build_house(B, chain, s0, s1, st, lod, signs=(), cname="", neighbors=(None, 
             quad_wall(B, e, s_off, sa, sb, 0.0, PT, ptm)
         for k, (x0, x1, z0, z1) in enumerate(holes):
             cellname = st["pt_cells"][(k + int(s_off)) % len(st["pt_cells"])]
+            if big and (x1 - x0) > ptw + 0.3:
+                cellname = "arco_portone" if arch else "big_portone"
             cell = {"arco_vetrina": gt.R_ARCO_VETRINA, "arco_portone": gt.R_ARCO_PORTONE, "vetrina": gt.R_VETRINA,
-                    "serranda": gt.R_SERRANDA, "portoncino": gt.R_PORTONE}[cellname]
+                    "serranda": gt.R_SERRANDA, "portoncino": gt.R_PORTONE, "big_portone": gt.R_PORTONE}[cellname]
             if cellname == "portoncino":
                 xc = (x0 + x1) / 2
                 x0, x1 = xc - 0.65, xc + 0.65

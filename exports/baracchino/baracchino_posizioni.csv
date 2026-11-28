@@ -1,0 +1,13 @@
+asset,nome,x,y,z,yaw,scala,gruppo
+SM_Morin_Pontone,Baracchino_Pontone,2400.0,-7700.0,-30.0,0.00,1.000,baracchino
+SM_Morin_Baracchino,Baracchino_Casotto,2550.0,-7610.0,-30.0,0.00,1.000,baracchino
+SM_Morin_Passerella,Baracchino_Passerella,2320.0,-8031.1,0.0,0.00,1.000,baracchino
+SM_Morin_CassaArmi,Baracchino_CassaArmi_00,2305.0,-7628.0,-30.0,0.00,1.000,baracchino
+SM_Morin_CassettaPesce_Munizioni,Baracchino_Cassetta_00,2338.0,-7560.0,-30.0,0.00,1.000,baracchino
+SM_Morin_CassettaPesce_Munizioni,Baracchino_Cassetta_01,2338.0,-7560.0,-6.0,-6.00,1.000,baracchino
+SM_Morin_CassettaPesce_Munizioni,Baracchino_Cassetta_02,2272.0,-7560.0,-30.0,3.00,1.000,baracchino
+SM_Morin_ReteSugheri,Baracchino_Rete_00,2180.0,-7580.0,-30.0,-12.00,1.000,baracchino
+SM_Morin_Lanterna,Baracchino_Lanterna_00,2578.0,-7735.0,70.0,-20.00,1.000,baracchino
+SM_Morin_Salvagente,Baracchino_Salvagente_00,2404.0,-7590.0,112.0,90.00,1.000,baracchino
+(device),PERSONAGGIO_Gianni,2505.0,-7605.0,-30.0,-90.00,1.000,riferimento
+(device),PUNTO_INTERAZIONE,2505.0,-7810.0,-30.0,90.00,1.000,riferimento

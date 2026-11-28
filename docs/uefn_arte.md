@@ -4676,3 +4676,584 @@ moto, percorsi NPC e teletrasporti già invisibili).
 2. I distributori mostrano gli oggetti e i prezzi; col piccone si passa da un oggetto all'altro.
 3. Si riescono a raccogliere legno/pietra/metallo (dai forzieri)? Se no, i distributori non sono usabili: vedi proposte in PLAN.md.
 4. Quante munizioni dà un acquisto (impostate 60/15/60: il valore del campo potrebbe essere ignorato dal device).
+
+## 59. Piazza Verdi in UEFN: tranche 1 corretta + tranche 2 Buren (2026-11-28, uefn-builder)
+
+Sorgenti: `exports/piazza_verdi/` (35 asset × LOD0/1/2 = 105 FBX), CSV `verdi_posizioni.csv` (29 righe, tutto in T, yaw 0) e
+`verdi_buren_posizioni.csv` (49 righe), texture `blender/textures/piazza_verdi/`. Scheda `ref/piazza_verdi.md` §15. Nessun attore né asset
+preesistente cancellato o modificato. Nessun device, teletrasporto o barriera creato. Attori **659 → 719** (+60).
+Memoria di sistema (impegno libero, `FreeVirtualMemory`): **7,22 GB all'inizio** (UEFN 17,18 GB privati, Blender chiuso) → minimo 4,87 GB →
+**5,31 GB alla fine** (UEFN 18,47 GB). Salvataggio dopo ogni gruppo di ~10 asset.
+
+### A. Collocazione
+- **T = (−50000, 130000, 30000) uu** (LUF: Forward −50000, Left −130000, Up 30000). Locale (X; Y; Z) m → UE = (−50000 + 100·X, 130000 − 100·Y,
+  30000 + 100·Z); yaw UE = −yaw locale (già nelle colonne `ue_*` dei CSV). Controllo di T già fatto in precedenza (PLAN): valido.
+- **Come vederla in editor:** Outliner → cartella `Arte/PiazzaVerdi` → selezionare `Verdi_Suolo_Centro` (o `Verdi_Poste`) e premere **F**
+  (inquadra). Oppure portare la camera a LUF (Forward −50000, Left −131900, Up 30170) = punto d'arrivo proposto (0; −19) sul marciapiede
+  davanti al fronte D, e guardare verso le Poste (yaw UE −90). Dall'alto: (Forward −62500, Left −130000, Up 32000), pitch −15, verso +X.
+
+### B. Asset (`LaSpezia/Arte/PiazzaVerdi/{Facciate,Fondali,Suolo,Poste,Buren,Verde,Texture,Materiali}`)
+- Metodo §12/§49: LOD0 `StaticMeshToolset.ImportFile` col nome finale (materiali/texture off, combine on); `_LOD1/_LOD2` come
+  `LaSpezia/_Temp/TMPV_<asset>_LOD1/2`; MI sugli slot (dest + temporanei, per nome di slot) con `StaticMesh.set_material(i, mi)`
+  (**non** `set_editor_property('static_materials')`: non applica le MI, e `set_lod_from_static_mesh` rimappa allora tutto sullo slot 0);
+  `remove_lods` + `set_lod_from_static_mesh(dest, i, tmp, 0, True)`. Per il portale (FacciaA e FacciaB con la stessa MI Specchio) durante
+  l'unione lo slot FacciaB porta temporaneamente `MI_Verdi_Buren_Arancio`, poi torna Specchio. Verifica sezione per sezione: **35/35 con tutte
+  le sezioni dei LOD1/2 sullo slot omonimo del temporaneo, 0 slot inutilizzati**. Use Simple Collision As Complex, soglie 1,0/0,2/0,08,
+  MinLOD Low/Medium 2 su portali, colonne, vasca e aranci.
+- **Triangoli totali 102 074 / 58 855 / 14 165** (LOD0/1/2), identici a PLAN.md: facciate A 3407, B 112, C 3334, D 7205, E 10354, F 5843,
+  G 5804, I 4724, L 5067, M 6232, N 3224, O 4149; fondali Azeglio 2648, Chiodo 3540, Colli 1334, Micca 2610, RetroPoste 2178, TommaseoN 2986,
+  TommaseoS 3700, Torretto 1946, Veneto 4362, XXSettembreN 3548, XXSettembreS 3358; Poste 4063 / 2763 / 1129; suolo Centro 418, Est 334,
+  Ovest 1092, TestataE 182, TestataO 140; portale 56 / 32 / 24; colonna 74, colonna vasca 74, vasca centrale 28; aranci A/B 1974 / 958 / 286.
+- **Collisioni:** convessi = UCX degli FBX per ogni asset (contati nei file): Poste 22, Suolo Ovest 36, Centro 20, TestataE/O 7, Est 5,
+  portale 3, vasca 4, facciate 1-4, fondali 1-3, colonne e aranci 1 (tronco). Nessuna collisione per-poligono, nessun convesso automatico.
+- **Nanite (importante, vale per ogni import futuro):** `ImportFile` crea le mesh con dati Nanite e il solo `nanite_settings.enabled = False`
+  non basta: le mesh restano disegnate come Nanite e **Nanite ignora `LDMaxDrawDistance`** (la piazza si vedeva in cielo dallo spawn).
+  Correzione: `SetNaniteEnabled(False)` sui 35 asset e **`disallow_nanite = True` su tutti i 60 componenti `Verdi_*`** (prova: Poste con
+  cull 10 m disegnata da 45 m finché Nanite è attivo, sparisce con Nanite escluso).
+
+### C. Materiali (`PiazzaVerdi/Materiali`: 27 MI nuove; 4 texture costanti 8 × 8 nuove)
+- Riusate senza copie: `MI_Garibaldi_{Acqua, Asfalto, Bugnato_Crema, Bugnato_Grigio, Cubetti, Dettagli, Ringhiere, Intonaco_<9 colori>}`,
+  `MI_Fondale_Colline_{N,NE,O,SO}`, `MI_Morin_Prato`, `MI_Albero_Platano_Corteccia`. Acqua delle vasche (Suolo Ovest e vasca centrale) =
+  `MI_Garibaldi_Acqua` della fontana di Garibaldi.
+- Nuove su `M_Morin_Master_PBR` (`Macro_Int` 0): `MI_Verdi_{LastreScure, Tattile, Buren_Righe, Buren_Microforata, Graniglia, Travertino,
+  Calcestruzzo, Marciapiede, TravertinoConci, Mattoni, Poste, Coppi}` (D/N/ORM proprie), `MI_Verdi_Intonaco_{CremaRosa, Rosso, Salmone}`
+  (D propria + `T_Garibaldi_Intonaco_N/ORM`), `MI_Verdi_BugnatoLiscio_{Grigio, Sabbia}` (D propria + `T_Garibaldi_BugnatoLiscio_N/ORM`);
+  `MI_Verdi_Arancio_Chioma` su `M_Morin_Master_PBR_Masked` (D con alfa).
+- **Tinte piene dei portali** (il master non ha Metallic scalare): D = `T_Verdi_Costante_Bianco_D`, N = `T_Verdi_Costante_Piatta_N`,
+  ORM = `T_Verdi_Costante_ORM_Metallo` (1,1,1) o `_ORM_Dielettrico` (1,1,0); colore = `Tinta` (sRGB → lineare), roughness = `Roughness_Mult`.
+  `MI_Verdi_Buren_Specchio` (235,236,238) metallo r 0,03 · `_Profilo` (200,202,204) metallo r 0,30 · `_Arancio` (225,70,35) · `_Verde`
+  (40,165,50) · `_Giallo` (245,205,30) · `_Blu` (30,140,215) r 0,22 · `_NeroOpaco` (14,14,15) r 0,75 (lo specular 0,1 del .blend non è
+  esprimibile col master) · `_Bianco` (238,238,234) r 0,30 · `_VetroVerde` (22,120,70) r 0,12. PNG delle costanti in
+  `blender/textures/piazza_verdi/T_Verdi_Costante_*.png`.
+- Texture: 44 dalla cartella (non importata `T_Verdi_BugnatoLiscio_Bruno_D`: nessuno slot la usa) + 4 costanti; D sRGB (Compress Without
+  Alpha tranne `Arancio_Chioma_D`), N Normalmap (gruppo WorldNormalMap, senza flip), ORM Masks; LODBias 0; 2048 px (1024 per Righe,
+  Microforata, Tattile, Coppi).
+
+### D. Posa (Outliner `Arte/PiazzaVerdi/{Facciate,Fondali,Suolo,Poste,Buren,Verde}`)
+- 29 `FortStaticMeshActor` `Verdi_<Facciata|Fondale|Suolo>_*`, `Verdi_Poste` in T, yaw 0 (duplicati di `Garibaldi_Arredo_Rastrelliera_00`,
+  profilo FortStaticMesh, Static, `override_materials` vuoti, `LDMaxDrawDistance` 40000).
+- 24 `Verdi_Buren_Portale_<E01..E10, O01..O10, N01..N04>` singoli, materiali per istanza dal CSV su tutti e 4 gli slot (filare E faccia
+  interna = slot A, filare O = slot B, come da CSV); N01-N04 yaw UE −90. `Verdi_Buren_Colonna_CT1/CT2`, `Verdi_Buren_ColonnaVasca_CV1/CV2`
+  (Z 29910,5), `Verdi_Vasca_Centrale_VC` (Z 29910).
+- Aranci: 2 HISM `Verdi_Aranci_A` / `_B` (duplicati di `Garibaldi_Arredi_Albero_LatifogliaA` + `clear_instances`, attore in T, 10 istanze
+  ciascuno, `InstanceEndCullDistance` 40000, Z 30003, yaw dal CSV).
+- **Fondali Veneto e Chiodo: `Hidden in Game` = SÌ** (attori `Verdi_Fondale_Veneto`, `Verdi_Fondale_Chiodo`). Con il terreno DEM fino a
+  5,9 km le loro sfere d'ingombro hanno raggio ~3,5 km: la distanza di taglio (centro − raggio) è negativa o ~200 m da qualunque punto
+  dell'isola, quindi nessun `LDMaxDrawDistance` può nasconderli dalla passeggiata (si vedevano due file di case sospese nel cielo a ovest
+  dello spawn). In editor restano visibili. Per riattivarli: togliere "Nascosto nel gioco" (vedi problemi aperti).
+- Verifica d'invisibilità dallo spawn (1700, −9600, 2 m), cattura puntata sulla piazza a 1,49 km: **solo cielo** dopo le correzioni.
+
+### E. Verifiche (trace in editor)
+- Suolo: corsie e marciapiedi Z 0; **cavea −0,90** (879 campioni su 1 m nel settore centrale), gradone −0,45, rampe intermedie; vasche O:
+  collisione a **−0,30** (acqua visiva −0,15, fondo −0,45), muro-seduta +0,50, piattaforme 0; vasca centrale: bordo −0,78; fioriere +0,25;
+  Poste fino a +5,0 (zoccolo/scalinata). Testate E/O 0.
+- Portali: luce libera a 1,0 e 2,3 m (trace lungo X nel centro di E01, N01 e dei filari a X 41; 46,8; 93,2; −44; −96,2: nessun impatto),
+  montanti colpiti a Y ±1,55 dal centro, architrave a +2,85. Colonne di testa e della vasca colpite; aranci: tronco colpito, chioma senza collisione.
+- **Prova di riempimento** (BFS a 1 m dall'arrivo (0; −19), gradino ≤ 0,5 m, trace orizzontali a +0,5/+1,2): 14 171 celle raggiungibili
+  (X −135…+140, Y −47…+43), nessuna fuga oltre ±260 × ±140 m, ma **240 celle di bordo senza suolo** = gli **sbocchi delle vie senza
+  pavimento né chiusura** (i fondali non hanno collisione di suolo né muro di fondo, come Garibaldi prima delle barriere): Via Chiodo (X −136,
+  Y −12…+7), Tommaseo S (X −108…−96, Y −41) e N (Y +44), d'Azeglio (X −45…−34, Y −39), Torretto (X −45…−31, Y +35…+39; oltre il bordo la
+  scalinata parte a +1,0), Micca (X +31…+41, Y −39), Colli (X +30…+42, Y +36), XX Settembre S (X +95…+113, Y −48) e N (Y +43), Veneto e
+  angolo SE della testata E (X +115…+141, Y −48…+8). Oltre il bordo si cade nel vuoto (sotto c'è il mare, 300 m più in basso).
+- **Fessure fra suolo e facciate** (bordo del suolo prima del muro UCX, misurato a passi di 5 cm): **D 0,21-0,80 m** (X −30…+30: il muro è
+  leggermente ruotato, il suolo finisce a Y −23,40), **I fino a 0,65 m** (Y +20, X 43…), **F fino a 0,40 m** (X −96, Y +20…+30),
+  **E fino a 0,30 m**. In cattura non si notano, ma un giocatore può infilarci un piede.
+- `ValidateAssets` su `PiazzaVerdi` (110 asset) + mappa: **111/111 validi, 0 avvisi**. `EditorValidatorSubsystem` (MANUAL) sui 60 attori
+  `Verdi_*`: **60/60 VALID**. Salvataggio finale: **0 pacchetti sporchi**.
+
+### F. Catture (Capture "Lit" 1600 × 900, `r.Streaming.FullyLoadUsedTextures 1`, doppio render)
+`docs/qa/uefn_verdi_generale.png` (dalla testata O, 20 m, verso NE), `docs/qa/uefn_verdi_buren.png` (filare E da X 38, 1,6 m: stessa
+inquadratura di `arte_verdi_buren_confronto.png`), `docs/qa/uefn_verdi_poste.png` (dall'arrivo (0; −19) verso le Poste).
+- **Specchi:** nelle catture riflettono solo cielo e ambiente (cromo lucido), non la piazza: le catture fuori schermo non hanno i riflessi
+  Lumen/SSR della vista di gioco. Credibili come acciaio lucido da lontano; da vicino meno della foto (dove riflettono palazzi e alberi).
+  Da verificare in gioco con Lumen: se restano "cromati", provare roughness 0,05-0,08 o un Reflection Capture locale.
+- **Colori:** arancio/verde/giallo/blu corretti in BaseColor; al sole leggibili (l'arancio tende al rosso), in ombra quasi neri perché le
+  catture hanno poca luce indiretta (come le facciate in ombra, vedi Garibaldi §49). Nero opaco OK.
+
+### G. Temporanei e problemi aperti
+- Temporanei: **70** `LaSpezia/_Temp/TMPV_SM_Verdi_*_LOD1/2`, **nessun referencer**: eliminabili con conferma dell'utente.
+- (blender-artist) **Fondali Veneto e Chiodo**: separare il terreno DEM lontano in mesh compatte (o "finte lontane" entro ~300 m dal centro)
+  così da poterli nascondere con `LDMaxDrawDistance`; finché sono nascosti in gioco, in fondo a Via Chiodo e Via Veneto si vede il cielo.
+- (blender-artist) Fessure suolo/facciata D (fino a 0,80 m), I (0,65), F (0,40), E (0,30): allungare il marciapiede fino al muro o allineare gli UCX.
+- (uefn-builder, dopo la decisione sullo sblocco) Barriere di fondo e pavimenti invisibili nelle 10 vie (come Garibaldi §49 D) e soffitto a
+  +32 m; oppure pavimento UCX nei fondali (blender-artist). Senza, chi arriva in piazza può cadere dagli sbocchi.
+- Nessuna prova in gioco (vietato avviare sessioni): riflessi degli specchi, colori in ombra e Memory Calculation da leggere dopo un avvio
+  dell'utente.
+
+## 60. Componenti dei device spostati via Python, baracchino di Gianni, rimorchiatore Testardo, ripari e casse al faro (2026-11-28, uefn-builder)
+
+Nessuna sessione di gioco avviata, nessun attore né asset cancellato, nessuna pubblicazione. Attori **752 → 781** (+29: 10 baracchino, 2 Gianni, 1 Testardo, 12 ripari, 4 forzieri).
+Memoria di sistema (impegno libero, `FreeVirtualMemory`): **7,95 GB all'inizio** (UEFN 18,47 GB privati) → **7,08 GB alla fine** (UEFN 18,72 GB).
+Salvataggio dopo ogni gruppo di lavoro; alla fine **0 pacchetti sporchi**.
+
+### A. Bug dei componenti rimasti indietro: diagnosi e regola
+- **Meccanismo (riprodotto):** in tutti i device di Fortnite (196 attori controllati) il `BoundingBoxComponent` ha come genitore il componente radice,
+  ma **non compare nell'elenco dei figli** (`AttachChildren`) della radice. Quando la radice si sposta, il motore aggiorna solo i figli in elenco: il
+  `BoundingBoxComponent` resta con la trasformazione mondo vecchia. Succede sia con `set_actor_location` / `set_actor_location_and_rotation`
+  di Python sia con lo strumento MCP `ActorToolset.SetActorTransform` (provato su `NPC_Gianni_Bottegaio`: radice in (2505, −7605, −30), box ancora in
+  (1650, −10350, 15)). Gli altri componenti (mesh, widget, capsula d'interazione, ChildActor del personaggio) seguono.
+- **Controllo su tutto il livello** (posizione mondo di ogni componente contro genitore × trasformazione relativa, socket compresi): disallineati solo
+  `Distributore_Armi` e `Distributore_Munizioni` (box a Z 1, attore a Z −1000). Gli altri scarti trovati sono componenti con **rotazione assoluta**
+  voluta (sfere di raggio, anteprime "EditOnly": 101 casi) e gli agganci a socket dei segnalini: non sono errori. Cartelloni `NPC_*_Nome`,
+  concessori `Negozio_Concessore_*`, segnalini `*_Segnalino` e device del negozio vecchio: **allineati** (oggi). I file OFPA salvati di Gino, Nonna Pina,
+  Baciccia, Nando, Gianni, distributori e pulsanti del negozio contengono già la posizione nuova (letti i double della posizione nei `.uasset`).
+- **Correzione applicata:** distributori riallineati (box a Z −1000, riletto). Gianni, i nuovi cartellone/segnalino, i ripari spostati e i forzieri
+  nuovi controllati dopo la correzione: 0 componenti disallineati.
+- **Regola per spostare un device via Python** (da usare sempre):
+  1. dentro `unreal.ScopedEditorTransaction`, `actor.modify()` e `set_actor_location_and_rotation(loc, rot, False, True)` (teleport);
+  2. per **ogni** componente con genitore: `c.modify()`, leggere la posizione relativa **copiando i numeri** (`x, y, z = float(r.x), float(r.y), float(r.z)`:
+     il `Vector` restituito da `get_editor_property('relative_location')` è un riferimento vivo e cambia col primo `set`), poi
+     `c.set_relative_location(Vector(x, y, z + 0.25), False, True)` e subito `c.set_relative_location(Vector(x, y, z), False, True)`: la piccola
+     variazione costringe il motore a ricalcolare la trasformazione mondo anche dei componenti fuori elenco;
+  3. verifica: per ogni componente senza socket né `absolute_location`, `genitore.get_world_transform().transform_location(relativa)` deve coincidere con
+     `get_world_location()` (scarto < 1 uu). `SetActorTransform` dell'MCP **non basta** da solo; il pannello Dettagli/gizmo non è stato provato.
+
+### B. Baracchino "Er Baracchin de Gianni" (`exports/baracchino/`, scheda `ref/baracchino.md` §7)
+- **Asset** (`LaSpezia/Arte/Baracchino`, metodo §12/§13: LOD0 `ImportFile` col nome finale, `_LOD1/_LOD2` in `_Temp/TMPB_*`, MI sugli slot con
+  `StaticMesh.set_material`, `remove_lods` + `set_lod_from_static_mesh`): tri LOD0/1/2 = scheda: `SM_Morin_Pontone` 1082/540/360 (3 UCX),
+  `SM_Morin_Baracchino` 380/190/56 (9 UCX), `SM_Morin_Passerella` 262/131/50 (3), `SM_Morin_CassaArmi` 112/56/46, `SM_Morin_CassettaPesce_Munizioni`
+  120/68/18, `SM_Morin_ReteSugheri` 860/358/92, `SM_Morin_Lanterna` 312/202/162, `SM_Morin_Salvagente` 576/384/64 (1 UCX ciascuno). Bbox = Blender
+  (scala 1:1, nessuna rotazione). Sezioni di LOD1/2 sugli slot giusti. Nanite off, Use Simple Collision As Complex, soglie 1,0/0,2/0,08, MinLOD Low/Medium
+  0 su pontone/casotto/passerella, 1 sui prop.
+- **Materiali:** nuove `MI_Morin_Baracchino` e `MI_Morin_Baracchino_Tavole` su `M_Morin_Master_PBR` (`Macro_Int` 0) con `T_Morin_Baracchino_{D,N,ORM}`
+  e `T_Morin_Baracchino_Tavole_{D,N,ORM}` (2048; D sRGB senza alfa, N Normalmap/WorldNormalMap, ORM Masks, LODBias 0). Slot `M_Morin_Imbarco_Legno`
+  → `MI_Morin_Imbarco_Legno` esistente (nessuna copia).
+- **Posa** (Outliner `Arte/Baracchino`, 10 `FortStaticMeshActor` duplicati da `Arte_Arredi_Gazebo`, `disallow_nanite` sì): `Arte_Baracchino_Pontone`,
+  `_Casotto`, `_Passerella`, `_CassaArmi_00`, `_Cassetta_00..02`, `_Rete_00`, `_Lanterna_00`, `_Salvagente_00` dal CSV. **Unica deroga:** passerella a
+  **Z −2** (CSV 0), vedi verifiche.
+- **Verifiche (trace in editor):**
+  - Profilo della passerella a 1 cm su tre file (X 22,65 / 23,2 / 23,75 m): camminamento 0 → ciglio −0,5 → piastra → rampa → piano −30. Con la posa
+    del CSV la piastra era a **+2,0** (gradino 2,5 cm sul ciglio) e la rampa finiva a **−25,9** sopra il piano a −30 (**gradino 4,1 cm**): l'UCX
+    della rampa non arriva al piano. Abbassata la passerella di 2 cm: piastra a 0,0 (0,5 cm sul ciglio), salto finale **2,1 cm**. Correzione vera in
+    Blender (UCX della rampa fino a −30, poi passerella di nuovo a Z 0).
+  - New jersey: `Arte_Dettagli_NJPlastica_Bianca` istanza 0 finisce a X 22,30 m, la passerella inizia a X 22,50: **20 cm liberi**, nessuno spostamento.
+  - Corsia del camminamento (capsula r 34, X 19,6-30 m, Y 84-88,6): libera; nessun pezzo nuovo oltre il ciglio verso la città.
+  - Linea di vista: 4680 raggi dalle 3 pedane verso il volume delle antenne: **0** colpiscono attori del baracchino.
+  - Piano del pontone a −30 su X 21-27 / Y 75-79 m; acqua a −100.
+  - **Scaletta di risalita: nessuna collisione propria.** Il fianco ovest del pontone è una parete verticale (X 20,94 m) dall'acqua al piano: si risale
+    solo se Fortnite fa scavalcare un bordo di 70 cm dall'acqua. Da provare in gioco; se non funziona, blender-artist aggiunge UCX a gradini
+    sulla scaletta (≤ 35 cm l'uno) o un piano inclinato sommerso.
+- **Gianni:** `NPC_Gianni_Bottegaio` spostato a **(2505, −7605, −30) yaw −90** con la regola di A (box, mesh, capsula e personaggio verificati sul posto;
+  suolo sotto i piedi −30 = pontone; nessuna compenetrazione con il casotto; tetto a +2,27 m). Interazione: dal punto (2505, −7810, −30) i trace a 0,9 e 1,2 m
+  colpiscono la `InteractCapsule` di Gianni oltre il banco (fronte del banco a Y −77,50 m, alto ~1,0 m sul piano): **raggiungibile**, il vano del banco non
+  la blocca. Percorso della capsula del giocatore dalla rampa al punto d'interazione libero (fascia Y −77,9 m); la striscia davanti al banco è 1,5 m.
+- **Nome e segnalino** (cartella `NPC/Negozio`, duplicati di quelli di Gino, poi riallineati come in A):
+  `NPC_Gianni_Nome` (Cartellone) testo **"Gianni"**, in (2505, −7700, 89) **yaw −10** (si legge da yaw −100: da chi arriva dalla passerella e dal
+  camminamento lato spawn), scritta a ~2,0 m dal piano, dentro il vano sopra il banco; `NPC_Gianni_Segnalino` (Indicatore mappa) in (2505, −7605, 210),
+  icona **SHOPPING** (borsa della spesa), colore icona e testo **oro** (1,0; 0,72; 0,08), testo "Er Baracchin de Gianni", mappa ENTRAMBI. Il manager
+  `Negozio_Gianni_Manager` non è stato toccato.
+- Catture: `docs/qa/uefn_baracchino.png` (dal camminamento), `docs/qa/uefn_baracchino_spawn.png` (dalla pedana 2 verso il ponte). Nella cattura Lit il
+  fronte del casotto è quasi nero: è in controluce (sole alle spalle, lato mare) e le catture fuori schermo hanno poca luce indiretta (come §49/§59);
+  in BaseColor colori e scritte (insegna, lavagna dei prezzi in PILA) sono giusti. Da guardare in gioco con Lumen.
+
+### C. Rimorchiatore "Testardo"
+- `SM_MoloItalia_Rimorchiatore_Testardo` in `Arte/MoloItalia` (LOD0 + `_Temp/TMPT_*_LOD1/2`): tri **2504/1960/160**, bbox 30,0 × 10,8 × 16,1 m
+  (= Ostinato v2), 2 UCX, slot unico `M_MoloItalia_Tinte` → `MI_MoloItalia_Tinte` (come l'Ostinato; il nome è geometria, non texture), Nanite off,
+  Simple as Complex, soglie e MinLOD (Low/Medium 2) copiati dall'Ostinato v2.
+- `Arte_B3_Rimorchiatore_Testardo` (duplicato dell'Ostinato, cartella `Arte/MoloItalia/barche`) in **(61724,49; 23847,42; −103) yaw 46,3821**; collisione
+  verificata (ponte a +0,97 m, tuga a +6,17 m).
+- `Arte_B3_Rimorchiatore_Ostinato` **nascosto** in gioco (`Hidden in Game`) e in editor (componente non visibile), collisione dell'attore e del componente
+  **spenta**; non cancellato.
+- Ricerca "NATO"/"OSTINATO": l'unica mesh con quel nome è `SM_MoloItalia_Rimorchiatore_Ostinato_v2`, usata solo dall'attore nascosto; nessuna texture con
+  quel nome (le scritte sono geometria). Cattura `docs/qa/uefn_testardo.png`: "TESTARDO" leggibile per intero a centro nave.
+
+### D. Faro: ripari e casse (zona del "Capo delle Ombre", ramo 2 del Molo Italia)
+Terna di lavoro: origine nel faro (67860, 32710), s lungo l'asse del ramo (yaw 46,38°, s < 0 verso la radice), t trasversale (t > 0 lato scogliera).
+Molo: strada a Z 0 da t −11 a 0 m (oltre t −11 si cade in acqua), marciapiede a +0,12 da t 0 a +4,5 m, poi scogliera. Boss a s −12,6 t −3,3; scorta a
+s −20,4 t −3,3.
+- **10 gruppi di ripari, 12 attori** (Outliner `Arte/MoloItalia/Ripari`; prop di Fortnite con **`is_invulnerable` = SÌ** perché non si distruggano a colpi,
+  e new jersey del progetto):
+
+| Attore | Tipo | s, t (m) | Alto | Note |
+|---|---|---|---|---|
+| `Faro_Riparo_Barriera_01` | `Apollo_TaskForce_Barrier_01` (barriera in calcestruzzo 2,6 m) | −80, −8 | 0,96 | di traverso |
+| `Faro_Riparo_Cassonetto_01` | `Utility_Dumpster_01` | −60, +2,3 (marciapiede) | 1,75 | lungo l'asse |
+| `Faro_Riparo_Container_01` | `Apollo_Industrial_ShippingContainer_01` (6,1 × 2,5 m) | −56, −7,9 | 2,94 | di traverso, a filo del bordo ovest |
+| `Faro_Riparo_NewJersey_01/02` | `SM_Morin_NewJersey` (stesse MI del molo) | −40, −3,5 / −1,5 | 0,81 | coppia di traverso |
+| `Faro_Riparo_Casse_01` | `BP_Container_Boxes_D` (casse di legno) | −35,5, +2,3 | 1,59 | marciapiede |
+| `Faro_Riparo_Barriera_02/03` | barriera in calcestruzzo | −26, −8 / +2,5 | 0,96 | ingresso dell'arena |
+| `Faro_Riparo_Cassonetto_02` | cassonetto | −23,8, −4,9 | 1,75 | di traverso, 11 m dal boss |
+| `Faro_Riparo_Container_02` | container | −17, −9,7 | 2,94 | lungo l'asse, a filo del bordo ovest, fianco del boss |
+| `Faro_Riparo_NewJersey_03/04` | new jersey | −6, −8,5 / −6,5 | 0,81 | oltre il boss, verso il faro |
+
+- **Casse:** 4 forzieri nuovi, duplicati di `Forziere_07_FiancoPanchinaMolo` (stessa classe `Tiered_Chest_Athena_C` e stesse impostazioni di bottino),
+  cartella `Combattimento/Casse`: `Forziere_08_FaroContainer` (s −59, t −8), `Forziere_09_FaroNewJersey` (−42, −2,5), `Forziere_10_FaroBarriera`
+  (−28, +2,5, marciapiede), `Forziere_11_FaroTestata` (−4, +2,5).
+- **Verifiche:** sovrapposizioni con altri attori nessuna (overlap e griglie di trace; spostati `Casse_01` e `Cassonetto_01` lontano dai new jersey del
+  marciapiede e `Container_02` a filo del bordo, per non lasciare fessure); passaggio: per ogni sezione ogni 1 m da s −90 a −2 la striscia libera più larga
+  (capsula) è **≥ 5,8 m** (minimo a s −20, dove ci sono anche i new jersey e il forziere esistenti); nessun riparo sugli spawner del boss e della scorta.
+  Linee di tiro dal boss (occhi a 1,5 m) verso il punto 0,8 m dietro ogni riparo: container, cassonetti e casse coprono a 0,6/1,0/1,5 m; barriere e new
+  jersey sono **mezze coperture** (coprono a 0,6 m, non a 1,0 m: ci si accuccia); Barriera_01 e Container_01 sono già coperti da ripari più vicini al boss.
+- Cattura `docs/qa/uefn_faro_ripari.png` (dalla radice del ramo 2, 9 m d'altezza, verso il faro).
+
+### E. Validazione, temporanei
+- `EditorValidatorSubsystem.is_object_valid` (MANUAL) sui 33 attori nuovi o toccati: **33/33 VALID**; `is_asset_valid` sui 17 asset nuovi (cartella
+  Baracchino + Testardo): **17/17 VALID**.
+- Temporanei nuovi in `LaSpezia/_Temp` (non cancellati, nessun referencer): `TMPB_SM_Morin_{Pontone, Baracchino, Passerella, CassaArmi,
+  CassettaPesce_Munizioni, ReteSugheri, Lanterna, Salvagente}_LOD1/LOD2` (16) e `TMPT_SM_MoloItalia_Rimorchiatore_Testardo_LOD1/LOD2` (2).
+  `_Temp` contiene ora 156 asset in tutto.
+
+### F. Da provare in gioco (utente)
+1. Distributori e device spostati in passato: niente più cartelli o box "fantasma" al posto vecchio.
+2. Si scende dalla passerella senza scalini, si parla con Gianni dal punto davanti al banco, il nome "Gianni" si legge arrivando dal camminamento,
+   sulla minimappa c'è la borsa dorata.
+3. Dopo un tuffo vicino al pontone ci si riesce ad arrampicare sul fianco/scaletta (bordo 70 cm). Se no: UCX a gradini (blender-artist).
+4. Al faro: ripari utili contro il boss e la scorta, nessun incastro fra ripari e bordo, le guardie non restano bloccate dietro i container;
+   i 4 forzieri nuovi danno lo stesso bottino degli altri.
+
+## 61. Audit editor/disco (OFPA) e Piazza Verdi "sospesa" (2026-11-28 sera, uefn-builder)
+
+Nessuna sessione di gioco avviata, nessun attore né asset cancellato, nessuna pubblicazione, nessun commit. Attori 805 (794 pacchetti OFPA).
+Memoria (`FreeVirtualMemory`): 7,70 GB all'inizio (UEFN 18,74 GB privati, client Fortnite chiuso) → 6,76 GB alla fine.
+
+### A. Metodo
+1. **Copia di sicurezza** di tutti i 794 OFPA prima di toccare qualsiasi cosa, nella cartella temporanea della sessione (`ofpa_prima`, 10,2 MB; può
+   essere svuotata a fine sessione).
+2. Controllo diretto sui file: per ogni attore i 3 double della `RelativeLocation` del componente radice cercati nel `.uasset` (come verse-dev) e la
+   presenza nel name table delle proprietà booleane chiave (`bHidden`, `bHiddenInGame`, `bVisible`, `bDisallowNanite`, `bActorEnableCollision`,
+   `bCanBeDamaged`): un bool viene scritto solo se diverso dal predefinito, quindi "nome presente" = valore non predefinito su disco.
+3. **Risalvataggio completo dallo stato dell'editor**: in 9 transazioni da 100 attori, `actor.modify()` + `modify()` su **tutti** i componenti; verificato
+   che ogni pacchetto risultasse sporco (805/805); `EditorLoadingAndSavingUtils.save_packages`. Un risalvataggio senza modifiche è deterministico (cambiano
+   solo GUID e hash dell'intestazione, provato su `Verdi_Poste`), quindi ogni altra differenza fra copia e file nuovo = stato dell'editor mai salvato.
+4. Confronto proprietà per proprietà (parser dei tag UE5, fuori dall'editor) fra la copia e i file nuovi, per tutti i 794 file.
+
+### B. Risultato
+- **Posizioni: nessuna discrepanza.** 544 attori con radice fuori dall'origine: tutte le posizioni dell'editor erano già su disco (prima e dopo). Unici
+  scarti: `LevelBounds` (ricalcolato dal motore) e la posizione relativa interna degli 8 `BP_FortWaterBodyCubeVolume_C` (costruzione del device).
+- 372 file erano stati salvati con la versione precedente di UEFN (fino al 21/11, changelist 60598086; ora 60809112): le loro differenze sono solo di
+  formato (delegati, distanze di taglio calcolate, limiti in cache). Nessuna proprietà voluta persa.
+
+| Attore / gruppo | Proprietà | Editor | Disco prima | Disco dopo |
+|---|---|---|---|---|
+| Piazza Verdi: 58 `FortStaticMeshActor` (facciate, fondali, suolo, Poste, Buren) + 2 HISM aranci | `disallow_nanite` | SÌ | **SÌ** (già salvato) | SÌ |
+| `Verdi_Fondale_Veneto`, `_Chiodo` | Nascosto in gioco, `LDMaxDrawDistance` 40000 | SÌ | **SÌ** | SÌ |
+| Portali di Buren (24) | `OverrideMaterials` | come CSV | uguale (nessuna differenza) | uguale |
+| `Faro_Riparo_*` (8 prop di Fortnite: barriere, cassonetti, container, casse) | `can_be_damaged` | **SÌ** (danneggiabili) | SÌ (predefinito) | **NO** (corretto) |
+| `Faro_Riparo_*` | `is_invulnerable` | NO | – | NO: valore calcolato, il salvataggio lo rimette a False. **Non usarlo** |
+| `Faro_Riparo_NewJersey_01..04` | `can_be_damaged` | NO | NO | NO (mesh statiche del progetto) |
+| `Verdi_Riparo_Fioriera_01..08` | `can_be_damaged` | NO | **NO** (già salvato) | NO |
+| `Verdi_Riparo_Fioriera_01..08` | piante generate dal prop (seme, mesh dei socket) | presenti | assenti | salvate (solo estetica) |
+| `Arte_B3_Rimorchiatore_Ostinato` | nascosto; collisione attore e componente | nascosto / spenta | **uguale** | uguale |
+| `Arte_B3_Rimorchiatore_Testardo` | posizione (61724,49; 23847,42; −103) | | uguale | uguale |
+| `NPC_*_Nome`, `*_Segnalino`, `NPC_Gianni_*`, concessori, negozio vecchio, distributori (Z −1000) | posizione, yaw | | uguale | uguale |
+| Cartelloni, segnalini, popup (`PropertyData`) | testo | | stesso testo, formato vecchio | stesso testo in formato `NSLOCTEXT` (solo formato) |
+| `Boss_Garibaldi_Manager` | campi Verse `EscortSpawner2`/`UseEscortSpawner2` e collegamenti agli eventi delle guardie | presenti (Tappa 6) | **assenti** | salvati |
+| `NPC_Verdi_Gegia_Segnalino`, `NPC_Verdi_Carlin_Segnalino` | `MiniMapData.bIsVisible` | NO (all'avvio) | **predefinito (SÌ)** | NO |
+| Baracchino (10 attori, `Arte_Baracchino_Passerella` a Z −2), `Forziere_08..11` | posizione, flag | | uguale | uguale |
+| 13 device Verse (`*_Manager`) | Visibile in gioco | NO | **NO** | NO |
+| Device Verse, premi dei boss, barriere e teletrasporti di Garibaldi, `Luce_OraDelGiorno` | collisione dei componenti, stato di gioco (`PlayingStateTracker`, `DaySequenceDeviceVerseState`, `AllowBoundsTransition`) | predefinito | stato salvato durante sessioni passate | predefinito: stato di runtime che il device ricalcola all'avvio. Opzioni dei device (ora del giorno, nebbia, sole, Visibile in gioco) invariate |
+
+Salvataggio finale: **0 pacchetti sporchi**. Ricontrollo dal disco: 0 posizioni diverse, 58/58 mesh di Verdi con `bDisallowNanite`, fondali Veneto/Chiodo
+con `bHidden`, `Boss_Garibaldi_Manager` con `EscortSpawner2`, 8/8 ripari del faro con `bCanBeDamaged`.
+
+### C. Regola (vale per tutti gli agenti)
+1. Ogni scrittura via Python su attori o componenti va **dentro `unreal.ScopedEditorTransaction`** e **dopo `modify()`** sull'attore **e** su ogni componente
+   toccato. Senza `modify()` il pacchetto OFPA non diventa sporco: il salvataggio lo salta, l'editor dice "0 pacchetti sporchi" e in gioco arriva lo stato vecchio.
+2. Prima di salvare: `unreal.EditorLoadingAndSavingUtils.is_package_dirty(actor.get_outermost())` deve essere True per ogni attore modificato.
+3. Dopo il salvataggio **rileggere dal disco** `Documents/Fortnite Projects/LasPezia_Island/Content/__ExternalActors__/<percorso del pacchetto>.uasset`
+   (posizione = 3 double della `RelativeLocation`; bool = nome della proprietà presente nel file se diverso dal predefinito). Una data del file più vecchia
+   della modifica è un campanello d'allarme.
+4. Prop di Fortnite indistruttibili: **`can_be_damaged = False`** ("Can be Damaged" nel pannello Dettagli), non `is_invulnerable`.
+5. Per i device classici preferire `DeviceToolset` (opzioni utente) o `ObjectToolset.SetProperties`, sempre con il controllo del pacchetto sporco.
+
+### D. Piazza Verdi "sospesa in aria" (catture Lit 1600 × 900 in editor, `r.Streaming.FullyLoadUsedTextures 1`)
+Dalla passeggiata (Verdi a 1,5-1,8 km, 300 m più in alto, sopra il mare: T = (−50000, 130000, 30000)):
+- `docs/qa/uefn_verdi_sospesa_spawn.png` (spawn → T, pitch 11°), `_spawn_alto.png` (campo 100°, +15°), `_finepasseggiata.png` (X 550 m), `_faro.png`:
+  **solo cielo** nella direzione della piazza; nessuna casa sospesa visibile dalla passeggiata (Nanite escluso e fondali Veneto/Chiodo nascosti funzionano).
+Da dentro (quota della piazza):
+- `_dentro_chiodo.png`: Via Chiodo finisce con un **bordo netto di asfalto contro il cielo**; oltre, una collina lontana che parte **sotto** il livello della
+  strada (il fondale Chiodo è nascosto in gioco). È l'effetto "sospesa".
+- `_bordo_chiodo_basso.png` (dal fondo di Via Chiodo, 35° verso il basso): oltre il bordo il terreno DEM e il golfo **300 m più in basso**.
+- `_dentro_veneto.png`: in fondo a Via Veneto, oltre l'ultimo portale, strada aperta sul cielo (fondale nascosto).
+- `_dentro_xxsettembre_s.png`, `_dentro_tommaseo_s.png`: **chiusi** dai fondali (case in fondo alla via): qui l'illusione regge.
+- `_alto_ovest.png` (35 m sopra il centro, verso Chiodo) e `_alto_sud.png` (verso XX Settembre e il mare): la piazza è un'isola di palazzi con golfo e
+  colline 300 m sotto; i fondali sono quinte sottili con il vuoto dietro.
+
+### E. Proposte (blender-artist, poi uefn-builder); nessuna modellazione fatta
+1. **Fondali Chiodo e Veneto separati in due pezzi**: (a) case vicine compatte entro ~150 m dal centro della piazza (raggio d'ingombro piccolo, quindi
+   `LDMaxDrawDistance` 40000 basta a nasconderle dalla passeggiata) da togliere da "Nascosto in gioco"; (b) colline lontane come pezzo a sé (punto 3).
+2. **Anello di città bassa attorno alla piazza** (300-400 m di raggio, a quota piazza): tetti e strade low poly (≤ 5k tri per pezzo, tessere di ~150 m così
+   ognuna ha un raggio piccolo e si taglia da lontano), con una **"gonna" verso il basso** sul bordo esterno: chi guarda oltre i palazzi o dal fondo di una
+   via vede tetti, non il golfo 300 m sotto.
+3. **Orizzonte**: colline come anello di quinte attorno a T con raggio ≤ 800 m e `LDMaxDrawDistance` ~60000: da dentro sempre visibili, dalla passeggiata
+   (≥ 1,5 km) tagliate. In alternativa spostare T più lontano (≥ 5 km) per un orizzonte più ampio (richiede di spostare tutti gli attori di Verdi e le
+   destinazioni dei teletrasporti).
+4. **Nebbia locale** (uefn-builder): secondo device Day Sequence Modifier con `Blending` = Volume attorno a Verdi (nebbia più densa, `FogHeightFalloff` più
+   alto) per sfumare orizzonte e vuoto sotto la piazza. Da provare dopo 1-3: da sola non nasconde il bordo di Via Chiodo.
+5. Sbocchi aperti: restano le barriere della Tappa 6 (`Verdi_Barriera_*`); con l'anello di città gli sbocchi possono finire contro facciate di testata.
+
+## 62. Anello di Piazza Verdi, "Er Noleggio de Gino", pontone e passerella v2 di Gianni (2026-11-28 sera, uefn-builder)
+
+Nessuna sessione di gioco avviata, nessun attore né asset cancellato, nessuna pubblicazione, nessun commit. Attori **805 → 864** (+59: 49 anello, 8 noleggio,
+pontone e passerella v2). Memoria (`FreeVirtualMemory`): **14,87 GB all'inizio** (UEFN 16,46 GB privati) → **12,33 GB alla fine** (UEFN 18,43 GB; virtuale
+totale 39,85 GB dopo il nuovo file di paging). Alla fine **0 pacchetti sporchi** (mappa e contenuti).
+
+### A. Crash dell'editor e riapertura
+- Subito dopo i primi due import di prova (non ancora salvati) UEFN si è chiuso con `EXCEPTION_ACCESS_VIOLATION` (lettura 0x18) dentro uno script Python
+  che chiamava `StaticMeshEditorSubsystem.has_vertex_colors` su una mesh appena importata (più `agg_geom` di una mesh vecchia). Causa più probabile:
+  `has_vertex_colors` legge i dati di render mentre la mesh è ancora in compilazione asincrona. **Non usarla** subito dopo un import; il colore vertice si
+  controlla a vista (cattura BaseColor/Lit). Perso solo il lavoro non salvato (i 2 import di prova), rifatti.
+- Riapertura: l'eseguibile lanciato con il `.uefnproject` come argomento si è fermato al **pannello Home** (riga di comando vuota nel log, nessuna mappa:
+  0 attori, mondo `Untitled`). Aperto il progetto da *I miei progetti → LasPezia_Island → Apri*; poi 805 attori.
+
+### B. Anello di Piazza Verdi (`exports/piazza_verdi/verdi_anello_posizioni.csv`, 49 asset)
+- **Import:** `AssetImportTask` + **`FbxFactory` esplicita** (automated, `replace_existing` False, materiali/texture off, combine on, niente collisione
+  generata, **`vertex_color_import_option = REPLACE`**: le tessere di città usano `M_Fondale_Facciate` col colore vertice, che `ImportFile` scarta).
+  LOD0 col nome finale in `LaSpezia/Arte/PiazzaVerdi/Anello`, `_LOD1/_LOD2` in `_Temp/TMPV3_<asset>_LOD1/2`, poi `remove_lods` +
+  `set_lod_from_static_mesh` (§12/§13). Salvataggio dopo ogni asset.
+- **Triangoli LOD0/1/2 = CSV su 49/49** (totale 47 766 / 33 289 / 23 447). Bbox dei LOD1/2 uguali al LOD0 (città: ±70 uu in Z). Case Chiodo
+  2900/1460/876 (2 UCX, come il fondale vecchio), Veneto 3722/2718/1080 (2 UCX); città 22 tessere 382-1890 tri; colline 800/400/160 o 400/200/80.
+- **Materiali:** slot `M_X` → `MI_X` esistente (nessuna MI nuova): `MI_Garibaldi_*`, `MI_Verdi_Marciapiede`, `MI_Garibaldi_Asfalto`, `MI_Morin_Prato`,
+  `MI_Fondale_Facciate` (colore vertice), `MI_Fondale_Colline_<settore>`. Nessuno slot senza MI. Colore vertice visibile nelle catture (facciate tinte).
+- **Impostazioni asset:** Nanite off (`SetNaniteEnabled` false dello strumento, non solo la proprietà), soglie 1,0/0,2/0,08, Simple as Complex,
+  **MinLOD Low/Medium 0** (l'import mette 2), città e colline **senza collisione** (`remove_collisions`), case con i loro UCX.
+- **Attori** (cartella `Arte/PiazzaVerdi/Anello`, 49 `FortStaticMeshActor` duplicati da `Verdi_Fondale_Micca`, etichetta = colonna `nome`): tutti in
+  T = (−50000, 130000, 30000), yaw 0, scala 1; **`disallow_nanite` SÌ**; Static; città e colline profilo **NoCollision**, collisione attore spenta,
+  `CanCharacterStepUpOn` No; case `FortStaticMesh` con collisione; *Cast Shadow* sì su case e città, **no sulle colline**. `Verdi_Fondale_Chiodo/_Veneto`
+  restano nascosti (non toccati); le `_Case` sono visibili.
+- **Scarto dal CSV: `LDMaxDrawDistance` di 28 pezzi ridotta.** Le distanze del CSV valgono per `r.ViewDistanceScale` = 1, ma in Fortnite la distanza di
+  taglio è moltiplicata per la scala della qualità "Distanza visiva": letta in editor cambiando `sg.ViewDistanceQuality` e ripristinandolo: Bassa 1,0,
+  Media 1,33, **Alta 2,0, Epica 2,0** (Cinematografica 10). L'editor è su Alta (2,0). Con i valori del CSV dallo spawn e dalla fine della passeggiata si
+  vedevano le colline come nastri nel cielo e alcuni palazzi (`docs/qa/uefn_verdi_anello_spawn_ldcsv_vds2.png`, `_finepasseggiata_ldcsv_vds2.png`).
+  Nuovo valore = min(CSV, (`dist_min_morin` meno raggio)/2 − 20 m, arrotondato a 5 m): così nulla compare dalla Morin fino a scala 2,0, e a scala 2,0
+  ogni pezzo resta visibile da tutta la piazza (`dist_max_piazza` ≤ 2 × LD per 49/49). Valori applicati con `set_cull_distance` (aggiorna anche
+  `CachedMaxDrawDistance`):
+
+| Pezzo | LD CSV → nuova (uu) | | Pezzo | LD CSV → nuova (uu) |
+|---|---|---|---|---|
+| CittaBassa_B5 | 55000 → 48500 | | Colline_12 | 65000 → 42500 |
+| CittaBassa_C6 | 50000 → 43500 | | Colline_13 | 65000 → 40000 |
+| CittaBassa_D6 | 50000 → 39000 | | Colline_14 | 60000 → 37500 |
+| CittaBassa_E5 | 55000 → 36000 | | Colline_15 | 60000 → 35500 |
+| CittaBassa_F3 | 55000 → 54000 | | Colline_16 | 60000 → 34000 |
+| CittaBassa_F4 | 55000 → 46500 | | Colline_17 | 60000 → 34000 |
+| Colline_01 | 80000 → 70000 | | Colline_18 | 55000 → 34500 |
+| Colline_02 | 80000 → 75500 | | Colline_19 | 55000 → 35500 |
+| Colline_06 | 75000 → 70000 | | Colline_20 | 60000 → 36000 |
+| Colline_07 | 80000 → 64000 | | Colline_21 | 65000 → 37500 |
+| Colline_08 | 75000 → 56500 | | Colline_22 | 70000 → 40000 |
+| Colline_09 | 75000 → 50500 | | Colline_23 | 80000 → 45500 |
+| Colline_10 | 70000 → 46500 | | Colline_24 | 80000 → 53500 |
+| Colline_11 | 70000 → 44000 | | Colline_25 | 75000 → 61500 |
+
+  Gli altri 21 pezzi (case, 16 tessere di città, Colline_03/04/05) hanno la LD del CSV. **Conseguenza:** con Distanza visiva Bassa (1,0) 22 settori di
+  colline e 5 tessere (B5, C6, D6, E5, F4) possono spegnersi visti dai punti più lontani della piazza (dal centro restano quasi tutti), con Media (1,33)
+  16 colline (09-24) e la tessera E5. Soluzione vera in Blender
+  (sotto, "Problemi aperti").
+- **Catture** (Lit 1600 × 900, `r.Streaming.FullyLoadUsedTextures 1`, editor su Distanza visiva Alta = scala 2,0):
+  - dalla passeggiata verso T: `docs/qa/uefn_verdi_anello_spawn.png` (spawn, campo 90°), `_spawn_largo.png` (100°, +15°), `_finepasseggiata.png`
+    (X 550 m), `_faro.png`: **solo cielo** nella direzione della piazza;
+  - da dentro: `_dentro_chiodo.png` (fondo di Via Chiodo) e `_dentro_veneto.png` (fondo di Via Veneto): le vie finiscono contro le case, niente
+    bordo contro il cielo; `_alto_ovest.png` (35 m sopra il centro, verso Chiodo): tetti di città bassa, alberi dei Giardini e colline al posto del
+    vuoto; `_alto_sud.png` (verso −Y, cioè verso la Morin): palazzi della città bassa fino all'orizzonte, colline ai lati.
+  - Un test con gli attori dell'anello nascosti temporaneamente (`set_is_temporarily_hidden_in_editor`, poi ripristinato) ha confermato che i nastri nel
+    cielo erano solo pezzi dell'anello.
+
+### C. "Er Noleggio de Gino" e v2 di Gianni (`exports/baracchino/baracchino_noleggio_posizioni.csv`)
+- **Asset** (`LaSpezia/Arte/Baracchino`, stesso metodo: FbxFactory senza colore vertice, LOD1/2 `_Temp/TMPN_*`): tri LOD0/1/2 e UCX —
+  `SM_Morin_BaracchinoNoleggio` 380/190/56 (9 UCX, bbox = `SM_Morin_Baracchino`), `SM_Morin_Casco` 206/134/74 (1), `SM_Morin_PannelloChiavi` 90/44/10 (1),
+  `SM_Morin_TavolaSurf` 113/56/36 (1), `SM_Morin_Tanica` 56/28/**52** (1; il LOD2 ha più triangoli del LOD1: da sistemare in Blender, innocuo),
+  `SM_Morin_CimaRotolo` 576/240/144 (1), `SM_Morin_Pontone_v2` 1082/540/360 (**5 UCX**: 3 + 2 gradini), `SM_Morin_Passerella_v2` 262/131/50 (3).
+  Bbox di pontone e passerella v2 identiche alle v1. Nanite off, Simple as Complex, soglie 1,0/0,2/0,08, MinLOD Low/Medium 0 su casotto/pontone/passerella,
+  1 sui prop (come §60.B). `SM_Morin_Salvagente` **riusato** (nessun FBX nuovo, atlante di Gianni).
+- **Texture e MI:** `T_Morin_BaracchinoNoleggio_{D,N,ORM}` e `T_Morin_BaracchinoNoleggio_Tavole_{D,N,ORM}` da `blender/textures/baracchino/` (2048; D sRGB
+  senza alfa, N Normalmap, ORM Masks non sRGB, **LODBias 0** messo dopo che la ricompressione era finita); `MI_Morin_BaracchinoNoleggio` e
+  `MI_Morin_BaracchinoNoleggio_Tavole` = copie di `MI_Morin_Baracchino(_Tavole)` (`M_Morin_Master_PBR`, `Macro_Int` 0) con le texture nuove.
+- **Posa** (10 `FortStaticMeshActor` duplicati da `Arte_Baracchino_Salvagente_00`, `disallow_nanite` SÌ, `unreal.Rotator(roll, pitch, yaw)` dal CSV):
+  in `Arte/Baracchino/Noleggio` `Arte_Noleggio_Casotto` (2440, −9295, 15) yaw 180, `_Casco_00/01`, `_PannelloChiavi_00`, `_TavolaSurf_00` (pitch 72),
+  `_Salvagente_00`, `_Tanica_00`, `_Cima_00`; in `Arte/Baracchino` `Arte_Baracchino_Pontone_v2` (2400, −7700, −30) e `Arte_Baracchino_Passerella_v2`.
+- **Vecchi nascosti, non cancellati:** `Arte_Baracchino_Pontone` e `_Passerella`: Nascosto in gioco, componente non visibile, collisione attore e
+  componente spenta (come l'Ostinato, §60.C).
+- **Scarto dal CSV: `Arte_Baracchino_Passerella_v2` a Z −2 (CSV 0).** Trace a 1 cm su tre file (X 22,65 / 23,2 / 23,75 m) con la posa del CSV:
+  camminamento 0 → ciglio −0,5 → **piastra +2,0 (gradino 2,5 cm)** → rampa continua → piano del pontone −30 (la correzione della rampa funziona: niente
+  salto finale). La piastra della v2 è rimasta 2 cm troppo alta. A Z −2: 0 → −0,5 → 0,0 → rampa → −30, **salto massimo 0,5 cm** su tutte e tre le file.
+- **Gradini di risalita del pontone v2:** trace verticali sul fianco ovest: piano −100 (X 20,15-20,55 m), −65 (X 20,55-20,95), poi il piano −30;
+  larghezza circa 60 cm (Y 77,85-78,45 m). Alzate 35 cm.
+- **Corsia e vista:** casotto e prop fra Y −90,8 e −94,1 m (cordolo a 89,2): **corsia del camminamento libera**. Aiuole vicine (istanze HISM a X 18,6-22,2 e
+  26,6-30,2 m): tavola da surf a 7 cm, cima a 15 cm, nessuna sovrapposizione; nessuna sovrapposizione con altri attori. **Linea di vista:** 5400 raggi
+  dagli occhi sulle pedane di spawn (X 13,5-16,5 · Y 95-99 m, Z 1,85 m) al volume delle antenne, contro i box d'ingombro dei 10 attori nuovi: **0 colpiti**.
+- **Gino** (`NPC_Info_Gino`, regola §60.A): **(2485, −9300, 15) yaw 90**; `NPC_Info_Gino_Nome` (Cartellone) in **(2485, −9205, 134) yaw 170** (come
+  Gianni ribaltato di 180°: dentro il vano, scritta a ~2 m dal piano); `NPC_Info_Gino_Segnalino` in **(2485, −9300, 255)** yaw 90. Componenti verificati:
+  0 disallineati. Personaggio (`Character_Mannequin`) dietro il banco, 0,9 m dal retro, nessuna compenetrazione. `NPC_Info_Gino_Dialogo` (popup, nessuna
+  presenza in gioco) lasciato a (3240, −9230).
+- **Interazione:** in editor la `InteractCapsule` di Gino **non aveva stato fisico** (nessun trace la colpiva, né nel punto nuovo né in quello vecchio);
+  ricreato con `set_collision_enabled` (spento/riacceso) + `set_capsule_size` con gli stessi valori (r 27,9, mezza altezza 94). Dopo: dal punto
+  (2485, −9080, 15) i trace di interazione (`FCC_TRACE_INTERACTION`) e di visibilità a 1,05 / 1,2 / 1,35 / 1,5 m sopra il suolo colpiscono la capsula
+  di Gino (Y −92,7 m) oltre il banco; a 0,9 m colpiscono la ribalta del banco (alta ~1 m). In gioco la capsula la crea il device: da confermare.
+- **Catture:** `docs/qa/uefn_noleggio_gino.png` (dal camminamento lato spawn), `_fronte.png` (di fronte al banco, Gino visibile dietro la ribalta),
+  `_basecolor.png` (insegna "ER NOLEGGIO DE GINO", lavagna "NOLEGGIO IN PILA", casco, pannello chiavi, tavola, tendone bianco-verde). In Lit il casotto è
+  in ombra delle palme e controluce (come §60.B); il cartellone col nome non compare nelle catture fuori schermo (widget).
+
+### D. Salvataggio, disco, validazione, temporanei
+- Pacchetti sporchi controllati prima di ogni salvataggio (tutti True); alla fine `save_dirty_packages`: 0 mappa, 0 contenuti.
+- **Rilettura dal disco** dei 64 OFPA nuovi o toccati (`__ExternalActors__/.../*.uasset`): i 3 double della posizione trovati in **64/64**; `bDisallowNanite`
+  presente in 61/61 mesh (49 anello + 12 baracchino); `LDMaxDrawDistance` presente nei 49 dell'anello; `bActorEnableCollision` (= spenta) nei 47 pezzi
+  senza collisione e nei 2 vecchi nascosti; `bHidden`/`bVisible` nei 2 vecchi nascosti.
+- `EditorValidatorSubsystem` (MANUAL): **64/64 attori VALID**, **65/65 asset VALID** (49 anello, 8 mesh, 6 texture, 2 MI).
+- **Temporanei nuovi** in `LaSpezia/_Temp` (114, nessun referencer, non cancellati): `TMPV3_SM_Verdi_{CittaBassa_*, Colline_*, Fondale_Chiodo_Case,
+  Fondale_Veneto_Case}_LOD1/LOD2` (98) e `TMPN_SM_Morin_{BaracchinoNoleggio, Casco, PannelloChiavi, TavolaSurf, Tanica, CimaRotolo, Pontone_v2,
+  Passerella_v2}_LOD1/LOD2` (16). `_Temp` contiene ora 270 asset. Le `TMPV3_` hanno Nanite acceso (import FbxFactory), irrilevante: non sono usate.
+
+### E. Problemi aperti
+1. **(blender-artist)** Anello: per tenere tutte le colline visibili da dentro anche con Distanza visiva Bassa/Media, il rapporto fra distanza dalla Morin
+   e distanza massima dalla piazza deve arrivare a **≥ 2** per ogni pezzo (oggi minimo 1,30 sulle colline verso la passeggiata): colline verso la Morin più
+   vicine alla piazza (r_out < 400 m su quel lato) oppure spostare T più lontano. Ricalcolare le LD con la scala 2,0 nel CSV.
+2. **(blender-artist)** `SM_Morin_Passerella_v2`: UCX della piastra 2 cm più basso, così si torna a Z 0. `SM_Morin_Tanica`: LOD2 (52 tri) > LOD1 (28).
+3. **(utente, in gioco)** Parlare con Gino dal punto davanti al banco; nome "Gino" leggibile dal camminamento (yaw 170 da confermare); minimappa;
+   discesa dalla passerella v2 senza scalini; risalita dal mare sui gradini del pontone v2; piazza Verdi chiusa dall'anello e nulla nel cielo dalla
+   passeggiata, provando anche Distanza visiva Bassa e Media.
+4. **(verse-dev)** Menu del noleggio su Gino; i tre punti noleggio vecchi (`Noleggio_Pannello_*`, `_Pulsante_*`, `_Cartello_*`) sono ancora attivi.
+
+## 63. Cartello del varco di Piazza Verdi e mappa/minimappa incompleta (2026-11-28 sera, uefn-builder)
+
+Nessuna sessione di gioco avviata, nessun attore né asset cancellato, nessuna pubblicazione, nessun commit. Attori **865 → 872** (+7: 3 controller della
+mappa, 1 device Acqua V2 col suo `BP_FortWaterBodyCubeVolume_C`, 1 fondale del mare, 1 cartellone). Alla fine **0 pacchetti sporchi** (mappa e contenuti).
+
+### A. Cartello "PIAZZA VERDI" sul varco
+- `zone_gate.verse` (letto): il volume `Verdi_Varco_Volume` (56300, −11670, 100) porta al teletrasporto chi ha sbloccato Verdi; agli altri mostra
+  "STRADA CHIUSA / Piazza Verdi si apre a chi sconfigge il Signore delle Ombre in Piazza Garibaldi". Nessun "parla con Nando": il cartello dice solo dove.
+- **`Verdi_Varco_Cartello`** (Outliner `PiazzaVerdi/Andata`): duplicato di `NPC_Gianni_Nome` (Cartellone, stesso stile dei nomi NPC: Noto Sans bianco,
+  contorno spesso, sfondo trasparente, DUE LATI), testo **"PIAZZA VERDI"**, dimensione 24, distanza di visualizzazione **INFINITO**, moltiplicatore di
+  risoluzione 2, **scala 2**. Posizione **(56300, −11990, 140) yaw 60**: sul bordo lato viale delle strisce magiche, pannello del testo da 1,77 a 4,27 m
+  (centro ~3,0 m), largo ~5 m; si legge guardando con yaw −30 (chi arriva dal camminamento da SO: −57° da 30 m, −2° dallo spawn).
+  Il campo Testo **non accetta a capo**: niente seconda riga; niente frecce (il cartellone è a due lati, una freccia laterale punterebbe al contrario
+  dal retro, e non è verificato che Noto Sans abbia i glifi). Le strisce a terra dicono già "VAI VERSO PIAZZA VERDI".
+- Verifiche: componenti riallineati (§60.A, 0 disallineati); 1525 trace sul piano del pannello: nessun altro attore lo interseca; corsia del camminamento
+  (Y −80..−89 m) a 31 m; linea di vista verso le antenne non interessata (il cartello è a 563 m, dalla parte opposta). Il `ToolPickingBox` ignora i Pawn
+  (come i nomi NPC). Cattura `docs/qa/uefn_cartello_varco_verdi.png` (CaptureViewport da ~30 m, X 550 m · Y −90 m, yaw −55): **il testo del cartellone
+  non compare** nelle catture (widget, come §62.C); si vedono il volume blu del varco e le strisce. Da confermare in gioco.
+
+### B. Diagnosi della mappa
+- **Nessun controller della mappa nel livello** (865 attori: 0 `Device_MapController`). C'è solo `WorldPartitionMiniMap` (serve al pannello World Partition
+  dell'editor, non al gioco). Nelle Impostazioni isola non ci sono opzioni sull'area della mappa.
+- **Cosa fa Fortnite senza controller** (dai log del client `FortniteGame/Saved/Logs`, tutte le sessioni dal 23/11): il client crea a runtime
+  `SceneCapture_CreativeMinimap` e registra `minimaptransform = 1/704000`, offset 0,5: la minimappa predefinita è un quadrato di **7,04 km centrato
+  sull'origine**, catturato a **2048 px** (`Fort.Scalability.MinimapCaptureResolution`), cioè **3,4 m per pixel**. Il giocabile principale (~900 m) occupa
+  ~260 px; il resto è fondale DEM, colline e **vuoto azzurro**: oltre gli 8 volumi Acqua V2 il golfo non ha né acqua né terreno, e la cattura lì vede
+  solo il cielo. Cattura dell'area predefinita: `docs/qa/uefn_mappa_predefinita_7km.png` (Piazza Verdi è l'anello nel golfo a destra, Garibaldi sopra la città).
+- **Cause dei tratti "tutto blu"** (in ordine di peso):
+  1. **Zone a teletrasporto fuori dal giocabile**: Piazza Verdi (−500, 1300 m) è sopra il golfo vuoto, Garibaldi (280, −1470 m) sopra la città DEM.
+     Il loro contenuto è caricato per celle (`is_spatially_loaded`, `Fort.WP.LoadingRange` 27500 = 275 m dal giocatore, letto nel log): quando la
+     minimappa viene catturata (all'avvio, giocatore alle pedane) Verdi e Garibaldi non sono caricati, quindi lì la minimappa mostra il golfo vuoto o la
+     città DEM 300 m sotto, non la piazza.
+  2. **Golfo senz'acqua** a sud di Mirabello: X −171..341 m · Y 310..557 m (problema noto, §57.D) dentro il riquadro del giocabile: dall'alto vuoto.
+  3. **Streaming** in generale: la cattura è fatta dal client con quello che ha caricato. In editor (simulazione: nascosti gli attori a più di 275 m dalle
+     pedane, poi rimostrati, `docs/qa/uefn_mappa_sim_streaming.png`) spariscono i volumi d'acqua del Blocco 2-3 (fondale marrone al posto del mare) e i
+     pezzi del Molo Italia; la passeggiata resta (attori grandi con limiti che partono dall'origine). Se UEFN genera gli HLOD li usa al posto delle celle
+     scaricate: non verificabile in editor.
+- Distanze di taglio: nell'area principale solo poche mesh hanno `LDMaxDrawDistance` (viale ~172 m, Molo Italia ~120 m in cache, device); i fondali di
+  Verdi hanno LD 200-750 m ma sono fuori dal riquadro principale. Non è la causa principale.
+
+### C. Correzioni (editor)
+Tre `Device_MapController_C` (Outliner `Device/Mappa`, tutti "Abilitato all'avvio" SÌ, scala 1, yaw 0). Unità di "Dimensione casella" = **512 uu**
+(10 → 51,2 m, letto dal volume del device); il volume parte 2,56 m sotto il device e sale di `Altezza` × 512 uu; la telecamera di cattura sta in cima al
+volume e guarda in basso (alto dell'immagine = +X, come nelle catture).
+
+| Attore | Posizione | Casella | Altezza | Attivazione | Priorità | Area catturata |
+|---|---|---|---|---|---|---|
+| `Mappa_Controller_Principale` | (27000, 7000, 20000) | 190 (972,8 m) | 1 | automatica | 1 | X −216..756 m · Y −416..556 m: passeggiata, ponte, Mirabello, marina, Molo Italia e faro, viale e fondale vicino; telecamera a Z 202,6 m (sopra tutto il giocabile) |
+| `Mappa_Controller_PiazzaVerdi` | (−50000, 130000, 29000) | 157 (803,8 m) | 100 | **in zona** (`ActivateOnTrigger`) | 10 | piazza + anello ±400 m; volume Z 287..799 m (piazza a 300 m), telecamera a 799 m |
+| `Mappa_Controller_PiazzaGaribaldi` | (20490, −152280, 29000) | 133 (681 m) | 100 | **in zona** | 10 | piazza e fondali X −136..545 m · Y −1863..−1182 m; volume Z 287..799 m |
+
+- Risoluzione della minimappa principale: 2048 px su 973 m = **0,47 m/px** (prima 3,4). Anteprime (cattura ortografica in editor con tutto caricato):
+  `docs/qa/uefn_mappa_principale.png`, `uefn_mappa_verdi.png`, `uefn_mappa_garibaldi.png`.
+- I volumi di Verdi e Garibaldi non toccano il giocabile (Z ≥ 287 m e lontani in pianta) e non si toccano fra loro. Quando il giocatore entra nella zona
+  (teletrasporto d'arrivo dentro il volume) il controller si attiva solo per lui e, uscendo (teletrasporto di ritorno), si disattiva: torna il principale.
+- **Acqua a sud di Mirabello:** `Acqua_Golfo_Device_Mirabello_Mare` (duplicato di `_B2_Mare`, stesse opzioni, **Zone Width 100** = massimo) in
+  (8500, 43366, −484): volume **X −17100..34100 · Y 31054..55678 · Z −484..−100**, bordi comuni con `Acqua_Golfo_Device` (Y 31054) e `_B2_Mare` (X 34100),
+  nessuna sovrapposizione. Sotto, `Arte_Mare_Fondale_Mirabello` (duplicato di `Arte_Mare_Fondale`, mesh `/Engine/BasicShapes/Cube` scala 512 × 246,24 × 1,
+  `MI_Morin_FondaleMare`, piano a Z −490, BlockAll Query Only, ombre spente, `CanEverAffectNavigation` NO): senza fondale l'acqua nuova era molto più chiara
+  (rettangolo visibile). Zona oltre le barriere lato mare: non raggiungibile. Resta senz'acqua la striscia X −216..−171 m sul bordo ovest del riquadro.
+- Controllo dal piazzale di Mirabello verso il mare: acqua continua fino all'orizzonte.
+
+### D. Salvataggio, disco, validazione
+- Pacchetti degli attori nuovi sporchi prima del salvataggio (7/7, il volume d'acqua è nel pacchetto del device) + 1 `__ExternalObjects__` = cartella
+  Outliner `Device/Mappa`. `save_dirty_packages`: 0 mappa, 0 contenuti.
+- **Rilettura dal disco** (6 OFPA, data 18:18-18:19): 3 double della posizione presenti 6/6; nei controller i valori 190/157/133, 100, 1/10 e i nomi delle
+  opzioni; testo "PIAZZA VERDI" e scala 2 nel cartellone; `Zone Width` 100 nell'acqua; scala 512/246,24 e `bCanEverAffectNavigation` nel fondale.
+- `EditorValidatorSubsystem.is_object_valid` (MANUAL): **7/7 VALID**.
+- Avviso innocuo: piazzare/modificare un controller in editor stampa "Accesso nullo ... CurrentMinigame (ActivateOrDeactivateForAll)" (il device cerca
+  la partita, che in editor non c'è); le opzioni vengono comunque scritte.
+- Nota: `Arte_Mare_Fondale` (§57.D) ha in editor `CanEverAffectNavigation` = **SÌ**, non NO come scritto in §57; non toccato.
+
+### E. Per verse-dev (solo se la prova dell'utente lo richiede)
+Con `ActivateOnTrigger` non serve Verse. Se in gioco la minimappa di Verdi o Garibaldi risultasse ancora vuota (cattura fatta prima che le celle della zona
+siano caricate), il rimedio è attivarla da Verse un attimo dopo l'arrivo:
+- `zone_gate_device` (Verdi): aggiungere `@editable ZoneMap:map_controller_device`; in `OnGateEntered`, ramo CONCESSO, dopo `ArrivalTeleporter.Teleport(Player)`
+  → `spawn` di una funzione `<suspends>` che fa `Sleep(2.0)` e poi `ZoneMap.Activate(Player)`; in `OnReturnEntered`, dopo `ReturnTeleporter.Teleport(Player)`
+  → `ZoneMap.Deactivate(Player)`. Collegare `ZoneMap` a `Mappa_Controller_PiazzaVerdi` e, sul device, mettere "All'attivazione" (ActivateOnTrigger) a NO.
+- Stesso schema per Garibaldi in `boss_faro.verse` (varco Garibaldi) con `Mappa_Controller_PiazzaGaribaldi`.
+- API dal digest: `map_controller_device.Activate(Agent)`, `Deactivate(Agent)`, `Activate()`, `Deactivate()`, `Enable()`, `Disable()`, `SetCaptureBoxSize(Size:float)` (25-2500 m).
+
+### F. Da provare in gioco (utente)
+1. Minimappa e mappa grande sulla passeggiata, al faro, a Mirabello: tutta l'area visibile, niente tratti blu dove c'è terra, dettaglio maggiore di prima.
+   Controllare anche l'orientamento (il controller ha yaw 0: deve restare come prima).
+2. Entrare in Piazza Verdi e in Piazza Garibaldi: la minimappa deve passare alla piazza (non golfo blu); tornando sulla passeggiata, di nuovo la mappa principale.
+3. Se un tratto lontano del giocabile principale resta vuoto **all'avvio** ma compare dopo esserci passati, è lo streaming (B.3): proposta (non applicata,
+   modifica estesa) = togliere "caricato per celle" (`is_spatially_loaded`) ai pavimenti/moli lontani, oppure attivare il controller principale da Verse dopo
+   qualche secondo; prima va riletta la Memory Calculation.
+4. Cartello "PIAZZA VERDI": leggibile arrivando dal camminamento e da vicino, dimensione giusta, non si vede il retro scritto al contrario.
+5. Acqua nuova a sud di Mirabello: stesso colore del resto del golfo vista dal ponte e da Mirabello.
+
+## 64. "Materiale verde" su Viale Italia: colline NE sopra l'asfalto (2026-11-28 sera, uefn-builder)
+
+Segnalazione dell'utente (in gioco): "in Viale Italia c'è del materiale verde sulla terra che compare". Nessuna sessione di gioco avviata, nessun attore
+né asset cancellato, nessuna pubblicazione, nessun commit. Attori 872 (invariati). Coordinate UE (uu); Y città negativa.
+
+### A. Metodo
+- Raccolta di **tutti i triangoli di render** (LOD0, LOD1, LOD2 di ogni mesh, istanze HISM comprese, `ProceduralMeshLibrary.get_section_from_static_mesh`
+  + trasformazioni mondo) delle superfici in X −50..620 m · Y −110..−155 m · Z −0,6..+0,6 m: 31.263 triangoli, materiale per sezione.
+  Le strade e i marciapiedi sono No Collision, quindi i line trace non li vedono: al loro posto "multi-trace" verticale software su griglia 0,5-1 m
+  (quota di ogni superficie in ogni punto, per LOD). Superfici verdi considerate: `MI_Fondale_Colline_NE/_N` (tinta 0,34/0,52/0,38), `MI_Morin_Prato_Mondo`,
+  `MI_Morin_Prato`, `M_Blockout_Verde`, siepi, bosso, fiori.
+- Catture SceneCapture in editor (1600 × 900, `r.Streaming.FullyLoadUsedTextures 1`, doppio render), Lit e BaseColor.
+
+### B. Causa
+- **`Arte_Fondale_Colline_NE`** (`SM_Fondale_Colline_NE_v3`, DEM delle colline, 10 × 7,5 km, sempre caricato, No Collision, LOD0 7652 tri, verde
+  `MI_Fondale_Colline_NE`) **attraversa il piano del viale nel Blocco 2**: sotto il viale ha triangoli di ~30 m che salgono verso la città
+  (−0,65 m a Y −120 m, +0,38 m a Y −150 m). Sulla carreggiata lato città e sul marciapiede lato città (Y −128..−145 m) **da X 420 a 575 m** la collina
+  sta **fino a 15 cm sopra l'asfalto** (Z 2) e sopra il marciapiede (Z 15): 5.658 punti a 0,5 m (~1.400 m²) con la collina in vista, altri 2.179 entro 5 cm
+  (lampeggio/z-fighting lungo le linee in cui il pendio taglia l'asfalto). Vicino al varco di Verdi (X 562-565 m) era anche sopra le strisce magiche (Z 3,5).
+  Non è un problema di LOD: con raggio dei limiti di ~6 km la mesh è sempre al LOD0 su PC (MinLOD 0, Mobile 2).
+- Catture **prima**: `docs/qa/uefn_viale_verde_prima_3_sulviale_X430_Lit.png` (carreggiata lato città tutta verde oltre lo spartitraffico),
+  `_5_alto_X480_Lit.png` (dall'alto: solo la carreggiata lato mare è asfalto), `_2_giardini_X450_obliqua_Lit.png`, `_1_giardini_X400_Lit.png`,
+  `_4_lontano_X250_Lit.png` (da 150-200 m il verde si confonde col prato), ciascuna anche `_BaseColor`.
+- Non causa (verificato): `Blockout_Fondale_v5` (X ≤ 330 m) e `Blockout_Fondale_B2_Terreno` (X 330-580 m), verdi `MI_Morin_Prato_Mondo`, sono piatti a
+  **Z 0, 2 cm sotto l'asfalto** su tutto il viale (in tutti i LOD della strada): nessuna superficie verde sopra l'asfalto nel Blocco 1 e nell'incrocio.
+  `Arte_Fondale_Colline_N` arriva a 0,7-5 cm sotto il marciapiede lato città solo su ~8 m² a X 415-420 m, Y −144..−145 m (non toccato).
+  Strade e terreni del blockout sono "caricati per celle" ma con limiti grandi (dall'origine), quindi restano caricati (§63.B.3).
+
+### C. Correzione (un solo attore, reversibile)
+Abbassare la collina di 25 cm in blocco avrebbe sommerso ~2,4 ha di terra attorno al Molo Garibaldi (X 1100-1300 m, terra a −0,85..−0,40 m, acqua a −1,00 m,
+§37). Quindi **leggera inclinazione** attorno all'asse Y, con quota invariata a X 1200 m:
+- `Arte_Fondale_Colline_NE`: posizione **(518000, 48000, 0) → (518000, 48000, 159,2)**, rotazione **pitch 0 → 0,0229183°** (pendenza 0,4 mm/m), yaw/roll 0,
+  scala 1. Effetto in quota: **−35 cm a X 330 m, −30 cm a X 460 m, −25 cm a X 575 m, 0 a X 1200 m**, +32 cm a 2 km, +3,5 m a 10 km (colline lontane alte
+  centinaia di metri: invisibile). Spostamento orizzontale ≤ 13 cm in cima alle colline.
+- Verifiche dopo (triangoli rigenerati dalla trasformazione nuova):
+  - Viale X 250-620 m: **0 punti** della collina sopra strada/marciapiedi/arredi al LOD0 e LOD1, nessuno entro 5 cm; margine minimo 5 cm sotto l'asfalto.
+  - Acqua (9 volumi): nessuna terra sommersa al Molo Garibaldi; sommersi ~4.000 m² a X 300-600 m, Y −100..0 m (sotto la passeggiata del Blocco 2 e le
+    macchie verdi sull'acqua del §35.A, che quindi spariscono).
+  - Edifici di fondale appoggiati sulla collina (`Citta_NE_01`, `Citta_Colle_04`, `Citta_Colle_07`): 0 vertici di base scoperti.
+  - Altre superfici X 330-1400 m: nessuna nuova copertura della collina; z-fighting risolti su 277 punti di strada e 9 di `Arte_B3_Suolo_Radice`;
+    l'unico effetto collaterale è lo spostamento di qualche metro della linea in cui la collina esce dal prato piatto `Blockout_Fondale_B2_Terreno`
+    oltre il viale (Y < −145 m, verde su verde, zona non giocabile).
+- Scrittura in `ScopedEditorTransaction` con `modify()` su attore e componenti; pacchetto OFPA `7/R6/TWRA82DB463UZ4A30VLLO7` sporco prima del salvataggio.
+- Catture **dopo** dagli stessi punti: `docs/qa/uefn_viale_verde_dopo_{1..5}_*_{Lit,BaseColor}.png` (carreggiata lato città di nuovo asfalto con strisce,
+  marciapiede lato città visibile) + `uefn_viale_verde_dopo_6_mare_B2_X500_Lit.png` (acqua del Blocco 2 pulita).
+
+### D. Salvataggio, disco, validazione
+- `save_dirty_packages`: poi **0 pacchetti sporchi** (mappa e contenuti). Rilettura dal disco del `.uasset` (18:38:18): double 518000, 48000, **159,2**
+  della posizione e **0,0229183** del pitch presenti. `EditorValidatorSubsystem.is_object_valid` (MANUAL): attore e `SM_Fondale_Colline_NE_v3` VALID.
+
+### E. Problemi aperti
+- **(blender-artist, correzione definitiva)** In `SM_Fondale_Colline_NE_v3` (tutti e tre i LOD) portare i vertici con X 330-600 m e Y Blender 100-170 m
+  (sotto `Blockout_Fondale_B2_Terreno` e il viale) a **Z ≤ −0,40 m**, con raccordo verso le quote reali oltre Y Blender 170 m; oppure eliminare le facce
+  con X < 600 m e Y Blender 0-300 m, già coperte dal terreno piatto del Blocco 2 (lo stesso suggerito nel §35.A per il lato mare). LOD2 oggi è fino a 17 cm
+  sopra la strada a X 540-580 m (conta solo su Mobile, MinLOD 2). Dopo il reimport: **riportare l'attore a (518000, 48000, 0), pitch 0**.
+- `Arte_Fondale_Colline_N`: 0,7-5 cm sotto il marciapiede lato città a X 415-420 m (~8 m²); non visibile in cattura, da tenere d'occhio.
+
+### F. Da provare in gioco (utente)
+1. Viale Italia del Blocco 2 (X 420-575 m, fra il chiosco ottagonale e il varco di Verdi) dai Giardini a Mare e dalla passeggiata, da vicino e da
+   150-200 m: carreggiata lato città e marciapiede in asfalto, nessuna chiazza verde che compare o lampeggia muovendo la telecamera.
+2. Colline NE e profilo verso il Molo Garibaldi e il faro: nessun cambiamento visibile; terra attorno alla nave da crociera ancora fuori dall'acqua.
+3. Acqua del Blocco 2 vicino all'angolo del Molo Italia: niente più forme verdi a pelo d'acqua (§35.A).

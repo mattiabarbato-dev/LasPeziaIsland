@@ -1,0 +1,11292 @@
+{
+"type": "FeatureCollection",
+"name": "piazza_verdi_EN",
+"note": "Coordinate locali in metri: origine = centroide d area della Piazza Giuseppe Verdi (OSM way 514984616), lat 44.1062178 lon 9.8258703; qui invece E/N (Est, Nord) in metri, stessa origine: X = azimut 41,3 gradi (come la passeggiata; coincide con l asse lungo della piazza), Y = azimut 311,3 gradi, Z in alto; X = 0,660 E + 0,751 N, Y = -0,751 E + 0,660 N. Dati (c) OpenStreetMap contributors, ODbL. Estratto Overpass 2026-11-28.",
+"features": [
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+-77.89,
+-58.29
+],
+[
+-69.07,
+-66.21
+],
+[
+-60.59,
+-73.78
+],
+[
+-52.34,
+-80.97
+],
+[
+-45.57,
+-87.24
+],
+[
+-31.06,
+-70.54
+],
+[
+-27.35,
+-66.28
+],
+[
+-12.77,
+-49.48
+],
+[
+-4.28,
+-40.61
+],
+[
+38.23,
+6.84
+],
+[
+45.31,
+15.68
+],
+[
+79.95,
+55.66
+],
+[
+72.06,
+62.13
+],
+[
+64.8,
+68.82
+],
+[
+56.77,
+76.32
+],
+[
+46.72,
+84.51
+],
+[
+12.38,
+45.23
+],
+[
+4.26,
+35.97
+],
+[
+-5.31,
+44.44
+],
+[
+-13.24,
+35.37
+],
+[
+-9.33,
+31.93
+],
+[
+-8.16,
+30.9
+],
+[
+-12.65,
+25.76
+],
+[
+-13.64,
+26.63
+],
+[
+-33.72,
+3.7
+],
+[
+-38.98,
+-2.32
+],
+[
+-44.3,
+-9.08
+],
+[
+-39.07,
+-13.57
+],
+[
+-41.34,
+-16.56
+],
+[
+-45.27,
+-21.23
+],
+[
+-62.16,
+-40.42
+],
+[
+-77.89,
+-58.29
+]
+]
+]
+},
+"properties": {
+"osm": "way/514984616",
+"kind": "square",
+"lit": "yes",
+"name": "Piazza Giuseppe Verdi",
+"place": "square",
+"surface": "paved",
+"wikidata": "Q111988479"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+83.45,
+77.58
+],
+[
+111.25,
+52.94
+],
+[
+140.65,
+86.02
+],
+[
+112.93,
+110.89
+],
+[
+83.45,
+77.58
+]
+]
+]
+},
+"properties": {
+"osm": "way/182889237",
+"kind": "building",
+"dist_piazza_m": 18.7,
+"building": "public",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+-163.91,
+-14.43
+],
+[
+-151.52,
+-14.1
+],
+[
+-149.77,
+-12.98
+],
+[
+-147.16,
+-13.0
+],
+[
+-135.95,
+-23.1
+],
+[
+-136.09,
+-24.67
+],
+[
+-136.96,
+-26.75
+],
+[
+-140.81,
+-26.67
+],
+[
+-150.28,
+-26.47
+],
+[
+-159.67,
+-26.28
+],
+[
+-160.17,
+-26.32
+],
+[
+-163.57,
+-16.59
+],
+[
+-163.91,
+-14.43
+]
+]
+]
+},
+"properties": {
+"osm": "way/205835598",
+"kind": "building",
+"dist_piazza_m": 67.0,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+-90.57,
+35.88
+],
+[
+-90.47,
+38.65
+],
+[
+-91.53,
+39.02
+],
+[
+-90.32,
+45.81
+],
+[
+-81.83,
+43.11
+],
+[
+-83.17,
+37.21
+],
+[
+-77.35,
+35.76
+],
+[
+-81.2,
+23.6
+],
+[
+-91.74,
+24.47
+],
+[
+-89.29,
+35.52
+],
+[
+-90.57,
+35.88
+]
+]
+]
+},
+"properties": {
+"osm": "way/205835748",
+"kind": "building",
+"dist_piazza_m": 49.2,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+77.77,
+114.95
+],
+[
+65.98,
+125.56
+],
+[
+78.92,
+140.2
+],
+[
+84.78,
+135.35
+],
+[
+81.47,
+131.48
+],
+[
+82.35,
+130.24
+],
+[
+80.29,
+128.34
+],
+[
+79.67,
+126.92
+],
+[
+81.0,
+124.64
+],
+[
+83.91,
+124.5
+],
+[
+84.98,
+123.64
+],
+[
+77.77,
+114.95
+]
+]
+]
+},
+"properties": {
+"osm": "way/205835968",
+"kind": "building",
+"dist_piazza_m": 43.2,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+-141.49,
+-53.98
+],
+[
+-153.13,
+-67.08
+],
+[
+-155.58,
+-69.66
+],
+[
+-162.85,
+-63.18
+],
+[
+-143.1,
+-40.68
+],
+[
+-145.66,
+-38.33
+],
+[
+-149.51,
+-34.55
+],
+[
+-145.28,
+-34.09
+],
+[
+-141.59,
+-33.69
+],
+[
+-142.43,
+-35.38
+],
+[
+-131.92,
+-44.55
+],
+[
+-140.7,
+-54.77
+],
+[
+-141.49,
+-53.98
+]
+]
+]
+},
+"properties": {
+"osm": "way/205836021",
+"kind": "building",
+"dist_piazza_m": 55.8,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+-142.43,
+-35.38
+],
+[
+-141.59,
+-33.69
+],
+[
+-140.58,
+-33.57
+],
+[
+-138.32,
+-33.5
+],
+[
+-134.9,
+-33.38
+],
+[
+-129.12,
+-33.18
+],
+[
+-124.36,
+-33.03
+],
+[
+-120.24,
+-36.77
+],
+[
+-116.77,
+-39.91
+],
+[
+-124.18,
+-47.91
+],
+[
+-126.88,
+-45.63
+],
+[
+-130.19,
+-49.54
+],
+[
+-124.97,
+-54.75
+],
+[
+-132.25,
+-62.43
+],
+[
+-140.7,
+-54.77
+],
+[
+-131.92,
+-44.55
+],
+[
+-142.43,
+-35.38
+]
+]
+]
+},
+"properties": {
+"osm": "way/205836166",
+"kind": "building",
+"dist_piazza_m": 43.0,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+101.91,
+61.53
+],
+[
+92.29,
+70.09
+],
+[
+88.37,
+73.57
+],
+[
+83.98,
+77.49
+],
+[
+112.97,
+110.32
+],
+[
+140.36,
+85.97
+],
+[
+136.97,
+82.14
+],
+[
+122.04,
+65.23
+],
+[
+111.35,
+53.12
+],
+[
+101.91,
+61.53
+]
+]
+]
+},
+"properties": {
+"osm": "rel11684853",
+"kind": "building",
+"dist_piazza_m": 19.0,
+"building": "yes",
+"levels": "2",
+"name": "Provincia e Prefettura",
+"wikidata": "Q3891294",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+98.33,
+124.15
+],
+[
+84.9,
+108.9
+],
+[
+77.77,
+114.95
+],
+[
+84.98,
+123.64
+],
+[
+83.91,
+124.5
+],
+[
+81.0,
+124.64
+],
+[
+79.67,
+126.92
+],
+[
+80.29,
+128.34
+],
+[
+82.35,
+130.24
+],
+[
+81.47,
+131.48
+],
+[
+84.78,
+135.35
+],
+[
+93.71,
+127.96
+],
+[
+98.33,
+124.15
+]
+]
+]
+},
+"properties": {
+"osm": "way/205836347",
+"kind": "building",
+"dist_piazza_m": 43.0,
+"building": "house",
+"levels": "4",
+"name": "",
+"wikidata": "Q16561901",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+-85.69,
+-17.76
+],
+[
+-88.08,
+-18.69
+],
+[
+-93.09,
+-20.65
+],
+[
+-97.85,
+-22.51
+],
+[
+-102.07,
+-23.09
+],
+[
+-102.75,
+-19.14
+],
+[
+-100.31,
+-18.46
+],
+[
+-90.04,
+-14.52
+],
+[
+-79.1,
+-9.34
+],
+[
+-71.68,
+-5.1
+],
+[
+-69.81,
+-7.3
+],
+[
+-71.56,
+-8.48
+],
+[
+-76.21,
+-11.59
+],
+[
+-77.18,
+-12.25
+],
+[
+-79.97,
+-13.74
+],
+[
+-85.92,
+-16.93
+],
+[
+-85.69,
+-17.76
+]
+]
+]
+},
+"properties": {
+"osm": "way/205836493",
+"kind": "building",
+"dist_piazza_m": 25.6,
+"building": "house",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+-57.06,
+-157.43
+],
+[
+-24.93,
+-121.08
+],
+[
+-11.82,
+-132.74
+],
+[
+-14.24,
+-135.62
+],
+[
+-17.93,
+-132.35
+],
+[
+-22.75,
+-137.64
+],
+[
+-29.14,
+-144.94
+],
+[
+-29.51,
+-144.89
+],
+[
+-34.22,
+-150.33
+],
+[
+-33.4,
+-151.23
+],
+[
+-38.92,
+-157.82
+],
+[
+-43.04,
+-162.87
+],
+[
+-40.13,
+-165.96
+],
+[
+-43.51,
+-169.5
+],
+[
+-57.06,
+-157.43
+]
+]
+]
+},
+"properties": {
+"osm": "way/205836629",
+"kind": "building",
+"dist_piazza_m": 39.6,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+-140.7,
+-54.77
+],
+[
+-132.25,
+-62.43
+],
+[
+-124.97,
+-54.75
+],
+[
+-130.19,
+-49.54
+],
+[
+-126.88,
+-45.63
+],
+[
+-124.18,
+-47.91
+],
+[
+-117.23,
+-53.59
+],
+[
+-119.84,
+-56.75
+],
+[
+-127.88,
+-65.66
+],
+[
+-119.78,
+-72.95
+],
+[
+-125.0,
+-78.98
+],
+[
+-137.94,
+-67.86
+],
+[
+-144.35,
+-75.6
+],
+[
+-153.13,
+-67.08
+],
+[
+-141.49,
+-53.98
+],
+[
+-140.7,
+-54.77
+]
+]
+]
+},
+"properties": {
+"osm": "way/205836660",
+"kind": "building",
+"dist_piazza_m": 39.6,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+46.72,
+84.51
+],
+[
+12.38,
+45.23
+],
+[
+2.8,
+53.59
+],
+[
+-27.36,
+79.88
+],
+[
+-19.34,
+89.02
+],
+[
+-7.38,
+78.68
+],
+[
+11.45,
+61.85
+],
+[
+13.73,
+64.41
+],
+[
+8.43,
+69.15
+],
+[
+22.48,
+84.96
+],
+[
+27.85,
+80.16
+],
+[
+30.34,
+82.99
+],
+[
+11.43,
+99.89
+],
+[
+-0.56,
+110.41
+],
+[
+7.11,
+119.13
+],
+[
+46.72,
+84.51
+]
+]
+]
+},
+"properties": {
+"osm": "way/205836693",
+"kind": "building",
+"dist_piazza_m": 0,
+"building": "school",
+"levels": "4",
+"name": "Palazzo degli Studi Umberto I",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+-44.89,
+79.35
+],
+[
+-35.27,
+70.85
+],
+[
+-23.16,
+60.18
+],
+[
+-29.85,
+52.1
+],
+[
+-41.33,
+62.23
+],
+[
+-43.48,
+59.77
+],
+[
+-44.27,
+63.86
+],
+[
+-41.29,
+66.15
+],
+[
+-46.98,
+71.36
+],
+[
+-55.5,
+70.03
+],
+[
+-56.16,
+78.0
+],
+[
+-58.47,
+82.24
+],
+[
+-56.65,
+83.2
+],
+[
+-58.69,
+87.58
+],
+[
+-51.56,
+90.97
+],
+[
+-44.89,
+79.35
+]
+]
+]
+},
+"properties": {
+"osm": "way/205836698",
+"kind": "building",
+"dist_piazza_m": 23.5,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+1.05,
+-144.19
+],
+[
+-31.09,
+-180.55
+],
+[
+-43.51,
+-169.5
+],
+[
+-40.13,
+-165.96
+],
+[
+-43.04,
+-162.87
+],
+[
+-38.92,
+-157.82
+],
+[
+-33.28,
+-162.58
+],
+[
+-27.75,
+-155.98
+],
+[
+-33.4,
+-151.23
+],
+[
+-34.22,
+-150.33
+],
+[
+-29.51,
+-144.89
+],
+[
+-29.14,
+-144.94
+],
+[
+-22.68,
+-150.63
+],
+[
+-16.29,
+-143.31
+],
+[
+-22.75,
+-137.64
+],
+[
+-17.93,
+-132.35
+],
+[
+-14.24,
+-135.62
+],
+[
+-11.82,
+-132.74
+],
+[
+1.05,
+-144.19
+]
+]
+]
+},
+"properties": {
+"osm": "way/205836852",
+"kind": "building",
+"dist_piazza_m": 52.9,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+-13.64,
+26.63
+],
+[
+-33.72,
+3.7
+],
+[
+-38.98,
+-2.32
+],
+[
+-47.5,
+5.2
+],
+[
+-49.19,
+3.27
+],
+[
+-51.18,
+5.03
+],
+[
+-60.22,
+13.0
+],
+[
+-59.34,
+14.03
+],
+[
+-60.13,
+14.66
+],
+[
+-60.63,
+15.55
+],
+[
+-60.81,
+16.54
+],
+[
+-60.64,
+17.54
+],
+[
+-60.12,
+18.41
+],
+[
+-59.38,
+19.02
+],
+[
+-58.49,
+19.37
+],
+[
+-57.53,
+19.39
+],
+[
+-56.62,
+19.1
+],
+[
+-55.85,
+18.52
+],
+[
+-54.67,
+19.36
+],
+[
+-50.59,
+15.76
+],
+[
+-43.71,
+9.7
+],
+[
+-34.86,
+19.81
+],
+[
+-20.11,
+37.24
+],
+[
+-32.98,
+48.52
+],
+[
+-29.85,
+52.1
+],
+[
+-23.16,
+60.18
+],
+[
+-5.31,
+44.44
+],
+[
+-13.24,
+35.37
+],
+[
+-17.98,
+30.29
+],
+[
+-13.64,
+26.63
+]
+]
+]
+},
+"properties": {
+"osm": "way/205837082",
+"kind": "building",
+"dist_piazza_m": 0,
+"building": "office",
+"levels": "",
+"name": "Palazzo delle Poste",
+"wikidata": "Q3891521",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+31.01,
+-20.16
+],
+[
+39.97,
+-10.15
+],
+[
+36.95,
+-7.43
+],
+[
+27.98,
+-17.41
+],
+[
+31.01,
+-20.16
+]
+]
+]
+},
+"properties": {
+"osm": "way/205837418",
+"kind": "building",
+"dist_piazza_m": 8.5,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+-19.34,
+89.02
+],
+[
+-0.56,
+110.41
+],
+[
+11.43,
+99.89
+],
+[
+-7.38,
+78.68
+],
+[
+-19.34,
+89.02
+]
+]
+]
+},
+"properties": {
+"osm": "way/205837562",
+"kind": "building",
+"dist_piazza_m": 34.3,
+"building": "yes",
+"levels": "",
+"name": "Sala Dante",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+-4.28,
+-40.61
+],
+[
+38.23,
+6.84
+],
+[
+56.68,
+-9.81
+],
+[
+14.17,
+-57.26
+],
+[
+-4.28,
+-40.61
+]
+]
+]
+},
+"properties": {
+"osm": "way/205837714",
+"kind": "building",
+"dist_piazza_m": 0,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+-111.79,
+-63.69
+],
+[
+-119.78,
+-72.95
+],
+[
+-127.88,
+-65.66
+],
+[
+-119.84,
+-56.75
+],
+[
+-111.79,
+-63.69
+]
+]
+]
+},
+"properties": {
+"osm": "way/205837839",
+"kind": "building",
+"dist_piazza_m": 34.3,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+72.36,
+111.45
+],
+[
+69.27,
+114.27
+],
+[
+64.54,
+109.04
+],
+[
+67.62,
+106.21
+],
+[
+72.36,
+111.45
+]
+]
+]
+},
+"properties": {
+"osm": "way/205837853",
+"kind": "building",
+"dist_piazza_m": 30.0,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+80.27,
+33.32
+],
+[
+77.92,
+35.46
+],
+[
+65.33,
+21.47
+],
+[
+67.67,
+19.34
+],
+[
+80.27,
+33.32
+]
+]
+]
+},
+"properties": {
+"osm": "way/205838009",
+"kind": "building",
+"dist_piazza_m": 11.3,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+88.24,
+-6.53
+],
+[
+97.07,
+-14.13
+],
+[
+115.96,
+7.08
+],
+[
+107.81,
+14.67
+],
+[
+88.24,
+-6.53
+]
+]
+]
+},
+"properties": {
+"osm": "way/205838044",
+"kind": "building",
+"dist_piazza_m": 47.0,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+9.94,
+-37.97
+],
+[
+12.97,
+-40.7
+],
+[
+21.94,
+-30.7
+],
+[
+18.91,
+-27.97
+],
+[
+9.94,
+-37.97
+]
+]
+]
+},
+"properties": {
+"osm": "way/205838069",
+"kind": "building",
+"dist_piazza_m": 8.8,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+-42.84,
+46.99
+],
+[
+-53.52,
+46.01
+],
+[
+-53.83,
+49.84
+],
+[
+-43.05,
+51.18
+],
+[
+-42.84,
+46.99
+]
+]
+]
+},
+"properties": {
+"osm": "way/205838135",
+"kind": "building",
+"dist_piazza_m": 31.8,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+-29.22,
+-90.34
+],
+[
+-21.12,
+-97.43
+],
+[
+-26.65,
+-103.79
+],
+[
+-34.71,
+-96.74
+],
+[
+-29.22,
+-90.34
+]
+]
+]
+},
+"properties": {
+"osm": "way/205838160",
+"kind": "building",
+"dist_piazza_m": 14.4,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+39.69,
+116.9
+],
+[
+20.53,
+133.82
+],
+[
+41.48,
+157.53
+],
+[
+60.64,
+140.6
+],
+[
+39.69,
+116.9
+]
+]
+]
+},
+"properties": {
+"osm": "way/205838494",
+"kind": "building",
+"dist_piazza_m": 33.1,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+-58.69,
+87.58
+],
+[
+-59.25,
+96.02
+],
+[
+-53.71,
+98.58
+],
+[
+-51.56,
+90.97
+],
+[
+-58.69,
+87.58
+]
+]
+]
+},
+"properties": {
+"osm": "way/205838754",
+"kind": "building",
+"dist_piazza_m": 65.6,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+-113.8,
+5.55
+],
+[
+-115.09,
+9.65
+],
+[
+-109.01,
+11.6
+],
+[
+-107.72,
+7.5
+],
+[
+-113.8,
+5.55
+]
+]
+]
+},
+"properties": {
+"osm": "way/205838763",
+"kind": "building",
+"dist_piazza_m": 65.6,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+0.46,
+-72.57
+],
+[
+-7.63,
+-65.48
+],
+[
+-2.01,
+-58.89
+],
+[
+6.13,
+-66.03
+],
+[
+0.46,
+-72.57
+]
+]
+]
+},
+"properties": {
+"osm": "way/205838812",
+"kind": "building",
+"dist_piazza_m": 14.3,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+-13.94,
+-109.64
+],
+[
+14.68,
+-77.7
+],
+[
+34.0,
+-94.64
+],
+[
+5.56,
+-127.03
+],
+[
+-13.94,
+-109.64
+]
+]
+]
+},
+"properties": {
+"osm": "way/205839157",
+"kind": "building",
+"dist_piazza_m": 38.6,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+-83.17,
+37.21
+],
+[
+-81.83,
+43.11
+],
+[
+-75.64,
+41.14
+],
+[
+-77.35,
+35.76
+],
+[
+-83.17,
+37.21
+]
+]
+]
+},
+"properties": {
+"osm": "way/205839191",
+"kind": "building",
+"dist_piazza_m": 53.9,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+-65.04,
+-33.48
+],
+[
+-58.08,
+-25.36
+],
+[
+-62.74,
+-21.24
+],
+[
+-70.46,
+-26.48
+],
+[
+-65.04,
+-33.48
+]
+]
+]
+},
+"properties": {
+"osm": "way/205839378",
+"kind": "building",
+"dist_piazza_m": 6.7,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+-74.19,
+75.36
+],
+[
+-73.36,
+65.11
+],
+[
+-79.94,
+64.58
+],
+[
+-80.76,
+74.84
+],
+[
+-74.19,
+75.36
+]
+]
+]
+},
+"properties": {
+"osm": "way/205839553",
+"kind": "building",
+"dist_piazza_m": 67.1,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+-165.38,
+-60.93
+],
+[
+-145.66,
+-38.33
+],
+[
+-143.1,
+-40.68
+],
+[
+-162.85,
+-63.18
+],
+[
+-165.38,
+-60.93
+]
+]
+]
+},
+"properties": {
+"osm": "way/205839693",
+"kind": "building",
+"dist_piazza_m": 67.6,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+62.16,
+-30.75
+],
+[
+58.18,
+-35.3
+],
+[
+53.3,
+-30.92
+],
+[
+57.34,
+-26.3
+],
+[
+62.16,
+-30.75
+]
+]
+]
+},
+"properties": {
+"osm": "way/205839796",
+"kind": "building",
+"dist_piazza_m": 36.3,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+-27.35,
+-66.28
+],
+[
+-16.6,
+-75.81
+],
+[
+-20.15,
+-79.88
+],
+[
+-31.06,
+-70.54
+],
+[
+-29.37,
+-68.61
+],
+[
+-27.35,
+-66.28
+]
+]
+]
+},
+"properties": {
+"osm": "way/205839930",
+"kind": "building",
+"dist_piazza_m": 0,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+-23.85,
+146.61
+],
+[
+-6.22,
+131.05
+],
+[
+-25.02,
+109.63
+],
+[
+-42.63,
+125.2
+],
+[
+-23.85,
+146.61
+]
+]
+]
+},
+"properties": {
+"osm": "way/205839951",
+"kind": "building",
+"dist_piazza_m": 68.1,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+45.31,
+15.68
+],
+[
+79.95,
+55.66
+],
+[
+99.49,
+38.61
+],
+[
+64.86,
+-1.38
+],
+[
+45.31,
+15.68
+]
+]
+]
+},
+"properties": {
+"osm": "way/205839961",
+"kind": "building",
+"dist_piazza_m": 0,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+40.15,
+131.19
+],
+[
+46.28,
+138.54
+],
+[
+40.85,
+143.08
+],
+[
+34.71,
+135.73
+],
+[
+40.15,
+131.19
+]
+]
+]
+},
+"properties": {
+"osm": "way/205840041",
+"kind": "building",
+"dist_piazza_m": 47.1,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+113.64,
+88.76
+],
+[
+120.5,
+82.78
+],
+[
+125.18,
+87.92
+],
+[
+118.44,
+93.93
+],
+[
+113.64,
+88.76
+]
+]
+]
+},
+"properties": {
+"osm": "way/205840052",
+"kind": "building",
+"dist_piazza_m": 47.2,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+31.23,
+-56.14
+],
+[
+35.69,
+-51.04
+],
+[
+40.56,
+-55.25
+],
+[
+36.07,
+-60.38
+],
+[
+31.23,
+-56.14
+]
+]
+]
+},
+"properties": {
+"osm": "way/205840096",
+"kind": "building",
+"dist_piazza_m": 36.7,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+-133.37,
+-88.67
+],
+[
+-146.25,
+-77.83
+],
+[
+-144.35,
+-75.6
+],
+[
+-137.94,
+-67.86
+],
+[
+-125.0,
+-78.98
+],
+[
+-133.37,
+-88.67
+]
+]
+]
+},
+"properties": {
+"osm": "way/205840312",
+"kind": "building",
+"dist_piazza_m": 51.5,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+-27.35,
+-66.28
+],
+[
+-26.31,
+-65.08
+],
+[
+-24.92,
+-63.49
+],
+[
+-23.49,
+-61.84
+],
+[
+-21.55,
+-59.6
+],
+[
+-12.77,
+-49.48
+],
+[
+-10.78,
+-51.22
+],
+[
+-7.81,
+-53.81
+],
+[
+-5.84,
+-55.54
+],
+[
+-2.01,
+-58.89
+],
+[
+-7.63,
+-65.48
+],
+[
+-16.6,
+-75.81
+],
+[
+-27.35,
+-66.28
+]
+]
+]
+},
+"properties": {
+"osm": "way/205841098",
+"kind": "building",
+"dist_piazza_m": 0,
+"building": "house",
+"levels": "5",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+-34.71,
+-96.74
+],
+[
+-45.57,
+-87.24
+],
+[
+-42.87,
+-84.14
+],
+[
+-38.05,
+-78.58
+],
+[
+-35.75,
+-75.94
+],
+[
+-33.3,
+-73.13
+],
+[
+-31.06,
+-70.54
+],
+[
+-20.15,
+-79.88
+],
+[
+-29.22,
+-90.34
+],
+[
+-34.71,
+-96.74
+]
+]
+]
+},
+"properties": {
+"osm": "way/205841157",
+"kind": "building",
+"dist_piazza_m": 0,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+65.02,
+-17.53
+],
+[
+75.78,
+-27.04
+],
+[
+70.77,
+-32.76
+],
+[
+64.92,
+-27.61
+],
+[
+62.16,
+-30.75
+],
+[
+57.34,
+-26.3
+],
+[
+65.02,
+-17.53
+]
+]
+]
+},
+"properties": {
+"osm": "way/205841756",
+"kind": "building",
+"dist_piazza_m": 36.2,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+-13.24,
+35.37
+],
+[
+-9.33,
+31.93
+],
+[
+-8.16,
+30.9
+],
+[
+-12.65,
+25.76
+],
+[
+-13.64,
+26.63
+],
+[
+-17.98,
+30.29
+],
+[
+-13.24,
+35.37
+]
+]
+]
+},
+"properties": {
+"osm": "way/205841815",
+"kind": "building",
+"dist_piazza_m": 0,
+"building": "office",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+70.08,
+-45.79
+],
+[
+52.54,
+-65.82
+],
+[
+40.56,
+-55.25
+],
+[
+35.69,
+-51.04
+],
+[
+53.3,
+-30.92
+],
+[
+58.18,
+-35.3
+],
+[
+70.08,
+-45.79
+]
+]
+]
+},
+"properties": {
+"osm": "way/205841966",
+"kind": "building",
+"dist_piazza_m": 36.4,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+33.17,
+-63.7
+],
+[
+39.1,
+-68.93
+],
+[
+34.17,
+-74.56
+],
+[
+23.41,
+-65.08
+],
+[
+31.23,
+-56.14
+],
+[
+36.07,
+-60.38
+],
+[
+33.17,
+-63.7
+]
+]
+]
+},
+"properties": {
+"osm": "way/205842263",
+"kind": "building",
+"dist_piazza_m": 36.8,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+-116.77,
+-39.91
+],
+[
+-102.46,
+-52.9
+],
+[
+-111.79,
+-63.69
+],
+[
+-119.84,
+-56.75
+],
+[
+-117.23,
+-53.59
+],
+[
+-124.18,
+-47.91
+],
+[
+-116.77,
+-39.91
+]
+]
+]
+},
+"properties": {
+"osm": "way/205842494",
+"kind": "building",
+"dist_piazza_m": 25.2,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+-57.1,
+-11.15
+],
+[
+-54.51,
+-13.36
+],
+[
+-50.83,
+-16.49
+],
+[
+-46.9,
+-19.85
+],
+[
+-45.27,
+-21.23
+],
+[
+-47.3,
+-23.53
+],
+[
+-62.16,
+-40.42
+],
+[
+-64.83,
+-37.78
+],
+[
+-66.67,
+-38.87
+],
+[
+-77.81,
+-22.9
+],
+[
+-72.23,
+-19.74
+],
+[
+-68.13,
+-17.41
+],
+[
+-64.77,
+-15.5
+],
+[
+-61.52,
+-13.66
+],
+[
+-57.1,
+-11.15
+]
+]
+]
+},
+"properties": {
+"osm": "way/205842596",
+"kind": "building",
+"dist_piazza_m": 0,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+-43.48,
+59.77
+],
+[
+-43.05,
+51.18
+],
+[
+-53.83,
+49.84
+],
+[
+-55.5,
+70.03
+],
+[
+-46.98,
+71.36
+],
+[
+-41.29,
+66.15
+],
+[
+-44.27,
+63.86
+],
+[
+-43.48,
+59.77
+]
+]
+]
+},
+"properties": {
+"osm": "way/205842851",
+"kind": "building",
+"dist_piazza_m": 33.8,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+49.67,
+107.1
+],
+[
+65.98,
+125.56
+],
+[
+77.77,
+114.95
+],
+[
+84.9,
+108.9
+],
+[
+68.93,
+90.73
+],
+[
+64.81,
+94.23
+],
+[
+56.5,
+101.29
+],
+[
+49.67,
+107.1
+]
+]
+]
+},
+"properties": {
+"osm": "way/205843306",
+"kind": "building",
+"dist_piazza_m": 18.9,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+7.62,
+-134.27
+],
+[
+-16.71,
+-112.74
+],
+[
+-13.94,
+-109.64
+],
+[
+5.56,
+-127.03
+],
+[
+34.0,
+-94.64
+],
+[
+14.68,
+-77.7
+],
+[
+16.83,
+-75.3
+],
+[
+39.92,
+-95.96
+],
+[
+41.05,
+-96.97
+],
+[
+7.62,
+-134.27
+]
+]
+]
+},
+"properties": {
+"osm": "way/205844171",
+"kind": "building",
+"dist_piazza_m": 38.5,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+-35.08,
+30.82
+],
+[
+-30.1,
+36.51
+],
+[
+-37.66,
+43.17
+],
+[
+-32.98,
+48.52
+],
+[
+-20.11,
+37.24
+],
+[
+-34.86,
+19.81
+],
+[
+-44.95,
+28.72
+],
+[
+-39.61,
+34.81
+],
+[
+-35.08,
+30.82
+]
+]
+]
+},
+"properties": {
+"osm": "way/205844233",
+"kind": "building",
+"dist_piazza_m": 7.1,
+"building": "office",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+-104.06,
+-8.88
+],
+[
+-72.72,
+3.38
+],
+[
+-64.25,
+-4.06
+],
+[
+-65.19,
+-4.61
+],
+[
+-69.81,
+-7.3
+],
+[
+-71.68,
+-5.1
+],
+[
+-79.1,
+-9.34
+],
+[
+-90.04,
+-14.52
+],
+[
+-100.31,
+-18.46
+],
+[
+-104.06,
+-8.88
+]
+]
+]
+},
+"properties": {
+"osm": "way/205844358",
+"kind": "building",
+"dist_piazza_m": 20.6,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+-77.89,
+-58.29
+],
+[
+-88.21,
+-49.57
+],
+[
+-94.66,
+-44.13
+],
+[
+-103.31,
+-36.81
+],
+[
+-107.67,
+-32.46
+],
+[
+-99.31,
+-31.58
+],
+[
+-90.97,
+-29.19
+],
+[
+-86.85,
+-28.01
+],
+[
+-84.78,
+-26.84
+],
+[
+-77.81,
+-22.9
+],
+[
+-66.67,
+-38.87
+],
+[
+-64.83,
+-37.78
+],
+[
+-62.16,
+-40.42
+],
+[
+-77.89,
+-58.29
+]
+]
+]
+},
+"properties": {
+"osm": "rel2765544",
+"kind": "building",
+"dist_piazza_m": 0,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+107.53,
+30.95
+],
+[
+133.54,
+8.13
+],
+[
+98.99,
+-30.87
+],
+[
+73.03,
+-8.56
+],
+[
+107.53,
+30.95
+]
+]
+]
+},
+"properties": {
+"osm": "rel2765564",
+"kind": "building",
+"dist_piazza_m": 36.8,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+-127.65,
+-94.67
+],
+[
+-95.8,
+-58.18
+],
+[
+-85.55,
+-67.17
+],
+[
+-79.94,
+-72.11
+],
+[
+-76.64,
+-75.01
+],
+[
+-108.52,
+-111.5
+],
+[
+-111.48,
+-108.88
+],
+[
+-127.65,
+-94.67
+]
+]
+]
+},
+"properties": {
+"osm": "rel2765560",
+"kind": "building",
+"dist_piazza_m": 11.6,
+"building": "apartments",
+"levels": "6",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+-66.74,
+-148.89
+],
+[
+-90.39,
+-128.12
+],
+[
+-93.57,
+-125.31
+],
+[
+-91.2,
+-122.6
+],
+[
+-86.85,
+-117.61
+],
+[
+-83.93,
+-114.27
+],
+[
+-80.11,
+-109.88
+],
+[
+-76.82,
+-106.11
+],
+[
+-74.55,
+-103.52
+],
+[
+-69.81,
+-98.07
+],
+[
+-67.5,
+-95.43
+],
+[
+-65.44,
+-93.09
+],
+[
+-64.97,
+-92.54
+],
+[
+-62.21,
+-89.38
+],
+[
+-59.05,
+-92.16
+],
+[
+-53.85,
+-96.74
+],
+[
+-35.37,
+-112.97
+],
+[
+-66.74,
+-148.89
+]
+]
+]
+},
+"properties": {
+"osm": "rel2765567",
+"kind": "building",
+"dist_piazza_m": 12.6,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+-77.14,
+60.32
+],
+[
+-71.53,
+60.93
+],
+[
+-70.47,
+51.03
+],
+[
+-70.48,
+46.72
+],
+[
+-75.86,
+46.73
+],
+[
+-77.14,
+60.32
+]
+]
+]
+},
+"properties": {
+"osm": "way/351740747",
+"kind": "building",
+"dist_piazza_m": 56.0,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+-15.22,
+-79.09
+],
+[
+-7.95,
+-85.42
+],
+[
+-11.52,
+-89.5
+],
+[
+-16.58,
+-85.1
+],
+[
+-19.34,
+-88.32
+],
+[
+-21.53,
+-86.43
+],
+[
+-18.85,
+-83.31
+],
+[
+-15.22,
+-79.09
+]
+]
+]
+},
+"properties": {
+"osm": "way/352041621",
+"kind": "building",
+"dist_piazza_m": 17.6,
+"building": "yes",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+139.26,
+55.69
+],
+[
+151.04,
+69.19
+],
+[
+156.92,
+64.01
+],
+[
+165.71,
+56.28
+],
+[
+171.26,
+51.4
+],
+[
+159.4,
+37.82
+],
+[
+150.33,
+27.43
+],
+[
+148.29,
+25.09
+],
+[
+145.66,
+22.09
+],
+[
+130.21,
+35.68
+],
+[
+125.44,
+39.87
+],
+[
+130.04,
+45.13
+],
+[
+139.26,
+55.69
+]
+]
+]
+},
+"properties": {
+"osm": "way/733501174",
+"kind": "building",
+"dist_piazza_m": 48.2,
+"building": "hotel",
+"levels": "",
+"name": "",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+-114.22,
+-20.33
+],
+[
+-114.15,
+-23.74
+],
+[
+-108.87,
+-23.46
+],
+[
+-102.07,
+-23.09
+],
+[
+-102.75,
+-19.14
+],
+[
+-114.22,
+-20.33
+]
+]
+]
+},
+"properties": {
+"osm": "way/1235027020",
+"kind": "building",
+"dist_piazza_m": 41.4,
+"building": "service",
+"levels": "",
+"name": "Tommaseo",
+"wikidata": "",
+"height": "",
+"roof_shape": "",
+"colour": "",
+"material": ""
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-31.95,
+-24.17
+],
+[
+-38.47,
+-18.89
+],
+[
+-41.34,
+-16.56
+],
+[
+-48.34,
+-10.03
+],
+[
+-52.37,
+-6.25
+],
+[
+-73.31,
+-18.75
+],
+[
+-90.76,
+-26.45
+],
+[
+-99.65,
+-28.24
+],
+[
+-115.09,
+-30.38
+],
+[
+-121.31,
+-28.45
+]
+]
+},
+"properties": {
+"osm": "way/52253110",
+"kind": "line",
+"access:conditional": "delivery @ (07:30-09:30, 14:00-16:00)",
+"highway": "pedestrian",
+"lit": "yes",
+"name": "Via del Torretto",
+"surface": "sett"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-121.31,
+-28.45
+],
+[
+-174.61,
+-32.04
+],
+[
+-192.29,
+-42.62
+],
+[
+-193.05,
+-43.08
+],
+[
+-196.36,
+-45.56
+],
+[
+-221.41,
+-64.3
+],
+[
+-237.23,
+-74.52
+]
+]
+},
+"properties": {
+"osm": "way/52253111",
+"kind": "line",
+"access:conditional": "delivery @ (07:30-09:30, 14:00-16:00)",
+"highway": "pedestrian",
+"lit": "yes",
+"name": "Via del Torretto",
+"smoothness": "intermediate",
+"surface": "sett"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-147.52,
+-411.78
+],
+[
+-143.82,
+-407.55
+],
+[
+-142.1,
+-405.64
+],
+[
+-30.28,
+-278.13
+],
+[
+-13.45,
+-258.95
+],
+[
+-1.14,
+-244.9
+],
+[
+32.57,
+-206.46
+],
+[
+44.69,
+-192.65
+],
+[
+54.12,
+-181.34
+],
+[
+94.28,
+-135.48
+],
+[
+123.09,
+-102.59
+],
+[
+131.62,
+-92.85
+],
+[
+133.44,
+-89.99
+],
+[
+133.86,
+-87.23
+],
+[
+133.86,
+-86.03
+],
+[
+133.86,
+-84.7
+],
+[
+134.41,
+-82.74
+],
+[
+135.32,
+-80.73
+],
+[
+136.91,
+-78.78
+],
+[
+140.27,
+-74.7
+],
+[
+142.96,
+-72.24
+],
+[
+144.6,
+-70.73
+],
+[
+146.26,
+-69.1
+],
+[
+148.6,
+-67.9
+],
+[
+150.08,
+-67.74
+],
+[
+151.99,
+-66.71
+],
+[
+177.44,
+-40.6
+],
+[
+180.39,
+-37.56
+],
+[
+183.41,
+-33.85
+],
+[
+189.05,
+-26.93
+],
+[
+210.17,
+-4.35
+],
+[
+226.34,
+12.95
+],
+[
+224.69,
+18.57
+],
+[
+224.43,
+20.17
+],
+[
+223.89,
+23.48
+],
+[
+224.6,
+27.04
+],
+[
+224.76,
+27.84
+],
+[
+227.91,
+40.7
+],
+[
+230.1,
+50.28
+],
+[
+234.52,
+69.56
+],
+[
+235.22,
+72.08
+],
+[
+236.47,
+73.52
+],
+[
+241.5,
+76.25
+],
+[
+247.13,
+79.04
+],
+[
+249.84,
+79.86
+],
+[
+252.07,
+80.54
+],
+[
+266.56,
+67.5
+],
+[
+269.96,
+66.49
+],
+[
+272.2,
+68.45
+]
+]
+},
+"properties": {
+"osm": "way/84393784",
+"kind": "line",
+"highway": "cycleway",
+"lit": "yes",
+"name": "Linea 5 - Italia",
+"oneway:bicycle": "no",
+"surface": "asphalt",
+"width": "2.5"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+-176.19,
+-212.79
+],
+[
+-102.72,
+-280.27
+],
+[
+98.64,
+-55.39
+],
+[
+130.97,
+-83.67
+],
+[
+131.46,
+-86.7
+],
+[
+131.43,
+-88.65
+],
+[
+130.68,
+-89.94
+],
+[
+120.71,
+-101.62
+],
+[
+97.83,
+-127.25
+],
+[
+71.01,
+-157.23
+],
+[
+54.68,
+-176.45
+],
+[
+-15.83,
+-256.98
+],
+[
+-32.65,
+-276.18
+],
+[
+-34.51,
+-278.3
+],
+[
+-229.62,
+-498.74
+],
+[
+-269.49,
+-466.15
+],
+[
+-344.54,
+-404.78
+],
+[
+-319.94,
+-375.24
+],
+[
+-314.14,
+-368.29
+],
+[
+-176.19,
+-212.79
+]
+]
+]
+},
+"properties": {
+"osm": "way/107277712",
+"kind": "area",
+"leisure": "park",
+"name": "Giardini pubblici"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-62.48,
+-79.2
+],
+[
+-52.34,
+-80.97
+]
+]
+},
+"properties": {
+"osm": "way/125233424",
+"kind": "line",
+"access": "no",
+"bicycle": "yes",
+"bus": "yes",
+"covered": "no",
+"foot": "yes",
+"highway": "service",
+"horse": "unknown",
+"motor_vehicle": "designated",
+"name": "Piazza Giuseppe Verdi",
+"name:etymology:wikidata": "Q7317",
+"oneway": "yes",
+"surface": "concrete",
+"taxi": "yes",
+"trolley_wire": "yes",
+"wikidata": "Q111988479"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+145.64,
+-96.66
+],
+[
+148.51,
+-84.08
+],
+[
+143.66,
+-78.41
+],
+[
+140.27,
+-74.7
+],
+[
+104.5,
+-43.92
+],
+[
+100.36,
+-40.38
+],
+[
+95.21,
+-35.87
+],
+[
+69.07,
+-14.16
+],
+[
+65.25,
+-10.81
+]
+]
+},
+"properties": {
+"osm": "way/125233438",
+"kind": "line",
+"highway": "residential",
+"name": "Via Pietro Micca",
+"name:etymology:wikidata": "Q723652",
+"oneway": "yes",
+"surface": "asphalt"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+145.21,
+10.68
+],
+[
+103.47,
+-36.66
+],
+[
+100.36,
+-40.38
+],
+[
+77.38,
+-66.84
+],
+[
+50.31,
+-97.25
+]
+]
+},
+"properties": {
+"osm": "way/144112241",
+"kind": "line",
+"highway": "residential",
+"name": "Viale Mazzini",
+"name:etymology:wikidata": "Q187336",
+"oneway": "yes",
+"surface": "asphalt"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-15.82,
+-38.96
+],
+[
+-11.92,
+-42.64
+],
+[
+-8.02,
+-46.32
+]
+]
+},
+"properties": {
+"osm": "way/144112246",
+"kind": "line",
+"highway": "pedestrian",
+"lit": "yes",
+"name": "Via Massimo d'Azeglio",
+"surface": "asphalt"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-94.92,
+-50.57
+],
+[
+-78.95,
+-64.68
+],
+[
+-75.41,
+-67.79
+],
+[
+-62.48,
+-79.2
+],
+[
+-54.77,
+-85.92
+],
+[
+-29.17,
+-108.37
+],
+[
+-25.23,
+-111.82
+]
+]
+},
+"properties": {
+"osm": "way/150938150",
+"kind": "line",
+"access": "no",
+"bicycle": "yes",
+"foot": "yes",
+"highway": "residential",
+"horse": "unknown",
+"lit": "yes",
+"motor_vehicle": "designated",
+"name": "Via Nicolò Tommaseo",
+"name:etymology:wikidata": "Q558177",
+"oneway": "yes",
+"sidewalk": "both",
+"surface": "asphalt"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-115.09,
+-30.38
+],
+[
+-100.0,
+-45.59
+],
+[
+-97.59,
+-48.02
+],
+[
+-97.22,
+-48.4
+]
+]
+},
+"properties": {
+"osm": "way/150938154",
+"kind": "line",
+"access:conditional": "delivery @ (07:30-09:30, 14:00-16:00)",
+"highway": "pedestrian"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-135.46,
+-96.01
+],
+[
+-132.79,
+-92.97
+],
+[
+-112.51,
+-69.9
+],
+[
+-94.92,
+-50.57
+]
+]
+},
+"properties": {
+"osm": "way/150938155",
+"kind": "line",
+"access": "no",
+"access:conditional": "delivery @ (07:30-09:30, 14:00-16:00)",
+"bicycle": "yes",
+"foot": "yes",
+"highway": "residential",
+"horse": "unknown",
+"motor_vehicle": "designated",
+"name": "Via Bartolomeo Fazio",
+"name:etymology:wikidata": "Q809500",
+"oneway": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-319.53,
+-369.58
+],
+[
+-300.9,
+-348.53
+],
+[
+-286.17,
+-331.89
+],
+[
+-263.4,
+-306.16
+],
+[
+-259.94,
+-302.25
+],
+[
+-208.7,
+-244.37
+],
+[
+-180.38,
+-212.39
+],
+[
+-175.65,
+-207.04
+],
+[
+-157.81,
+-185.24
+],
+[
+-135.06,
+-158.22
+],
+[
+-130.22,
+-152.96
+],
+[
+-105.3,
+-123.99
+],
+[
+-104.39,
+-123.04
+],
+[
+-67.61,
+-84.99
+],
+[
+-62.48,
+-79.2
+]
+]
+},
+"properties": {
+"osm": "way/159589385",
+"kind": "line",
+"access": "no",
+"access:conditional": "delivery @ (07:30-09:30, 14:00-16:00)",
+"bicycle": "yes",
+"busway:left": "opposite_lane",
+"busway:right": "lane",
+"foot": "yes",
+"highway": "residential",
+"horse": "unknown",
+"lanes": "2",
+"lanes:psv": "1",
+"lanes:psv:backward": "1",
+"motor_vehicle": "designated",
+"name": "Via Domenico Chiodo",
+"name:etymology:wikidata": "Q1237097",
+"oneway": "yes",
+"surface": "asphalt",
+"trolley_wire": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+17.44,
+32.26
+],
+[
+10.23,
+38.61
+],
+[
+-9.16,
+55.69
+]
+]
+},
+"properties": {
+"osm": "way/159589390",
+"kind": "line",
+"highway": "pedestrian",
+"lit": "yes",
+"name": "Via dei Colli",
+"surface": "paving_stones"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-27.37,
+155.03
+],
+[
+-21.61,
+152.07
+],
+[
+6.6,
+134.07
+],
+[
+11.61,
+129.62
+],
+[
+56.21,
+88.49
+],
+[
+57.36,
+87.43
+],
+[
+63.0,
+82.43
+]
+]
+},
+"properties": {
+"osm": "way/159589392",
+"kind": "line",
+"alt_name": "Via XX Settembre",
+"cycleway:both": "no",
+"highway": "tertiary",
+"lanes": "2",
+"maxspeed": "50",
+"name": "Via Venti Settembre",
+"name:etymology:wikidata": "Q2604547",
+"oneway": "no",
+"sidewalk": "both",
+"smoothness": "good",
+"surface": "asphalt"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+140.18,
+14.87
+],
+[
+143.06,
+15.71
+],
+[
+147.31,
+15.22
+],
+[
+151.82,
+15.55
+],
+[
+160.03,
+23.63
+]
+]
+},
+"properties": {
+"osm": "way/159589399",
+"kind": "line",
+"alt_name": "Via XXIV Maggio",
+"highway": "residential",
+"name": "Via Ventiquattro Maggio",
+"oneway": "yes",
+"short_name": "Via 24 Maggio",
+"surface": "asphalt",
+"trolley_wire": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+63.0,
+82.43
+],
+[
+56.77,
+76.32
+]
+]
+},
+"properties": {
+"osm": "way/159589427",
+"kind": "line",
+"access": "no",
+"bicycle": "yes",
+"bus": "designated",
+"covered": "no",
+"foot": "yes",
+"highway": "service",
+"horse": "unknown",
+"motor_vehicle": "designated",
+"name": "Piazza Giuseppe Verdi",
+"name:etymology:wikidata": "Q7317",
+"oneway": "yes",
+"smoothness": "good",
+"surface": "concrete",
+"trolley_wire": "yes",
+"wikidata": "Q111988479"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+-4.8,
+-40.8
+],
+[
+14.03,
+-57.75
+],
+[
+57.23,
+-9.71
+],
+[
+38.41,
+7.34
+],
+[
+-4.8,
+-40.8
+]
+]
+]
+},
+"properties": {
+"osm": "way/182888955",
+"kind": "area",
+"amenity": "university"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+182.29,
+-33.21
+],
+[
+151.7,
+-65.16
+],
+[
+147.24,
+-67.43
+],
+[
+143.06,
+-69.53
+],
+[
+113.15,
+-43.64
+],
+[
+147.99,
+-4.83
+],
+[
+182.29,
+-33.21
+]
+]
+]
+},
+"properties": {
+"osm": "way/182889041",
+"kind": "area",
+"leisure": "park"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+51.02,
+-179.04
+],
+[
+47.77,
+-180.63
+],
+[
+44.71,
+-181.17
+],
+[
+39.67,
+-180.15
+],
+[
+36.31,
+-178.57
+],
+[
+32.29,
+-176.51
+],
+[
+29.22,
+-174.43
+],
+[
+24.04,
+-169.62
+],
+[
+21.66,
+-165.73
+],
+[
+19.98,
+-161.49
+],
+[
+19.05,
+-155.41
+],
+[
+18.78,
+-149.06
+]
+]
+},
+"properties": {
+"osm": "way/183535316",
+"kind": "line",
+"highway": "footway",
+"surface": "fine_gravel"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+54.12,
+-181.34
+],
+[
+51.02,
+-179.04
+],
+[
+53.07,
+-174.15
+],
+[
+52.28,
+-170.25
+],
+[
+48.66,
+-164.62
+],
+[
+44.41,
+-158.81
+],
+[
+38.24,
+-153.82
+],
+[
+31.85,
+-151.42
+],
+[
+25.57,
+-149.57
+],
+[
+18.78,
+-149.06
+],
+[
+10.28,
+-143.09
+]
+]
+},
+"properties": {
+"osm": "way/183535319",
+"kind": "line",
+"highway": "footway",
+"surface": "fine_gravel"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-7.16,
+260.04
+],
+[
+3.89,
+264.91
+],
+[
+15.46,
+263.32
+],
+[
+34.31,
+258.12
+],
+[
+50.93,
+251.83
+],
+[
+64.11,
+245.46
+],
+[
+73.57,
+239.96
+],
+[
+85.68,
+231.38
+],
+[
+89.35,
+227.33
+],
+[
+90.48,
+225.04
+],
+[
+90.99,
+222.2
+],
+[
+89.87,
+217.21
+],
+[
+87.86,
+213.67
+],
+[
+85.96,
+212.02
+],
+[
+83.64,
+210.88
+],
+[
+81.84,
+210.12
+],
+[
+79.63,
+209.98
+],
+[
+76.12,
+210.52
+],
+[
+69.0,
+213.18
+],
+[
+52.81,
+218.62
+],
+[
+40.0,
+221.96
+],
+[
+35.17,
+222.25
+],
+[
+30.58,
+221.14
+],
+[
+26.99,
+219.24
+],
+[
+23.34,
+215.71
+],
+[
+14.88,
+205.1
+],
+[
+-21.45,
+162.05
+],
+[
+-27.37,
+155.03
+]
+]
+},
+"properties": {
+"osm": "way/200257738",
+"kind": "line",
+"highway": "tertiary",
+"maxspeed": "30",
+"name": "Via dei Colli",
+"surface": "asphalt"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+33.12,
+17.33
+],
+[
+26.17,
+24.05
+],
+[
+17.44,
+32.26
+]
+]
+},
+"properties": {
+"osm": "way/249724308",
+"kind": "line",
+"highway": "pedestrian",
+"lit": "yes",
+"name": "Piazza Giuseppe Verdi",
+"name:etymology:wikidata": "Q7317",
+"surface": "paving_stones",
+"wikidata": "Q111988479"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-27.37,
+155.03
+],
+[
+-46.06,
+162.78
+],
+[
+-56.37,
+163.55
+],
+[
+-64.96,
+161.58
+],
+[
+-70.17,
+157.78
+],
+[
+-73.01,
+153.11
+],
+[
+-75.5,
+139.9
+],
+[
+-69.61,
+95.92
+],
+[
+-67.85,
+82.7
+],
+[
+-67.67,
+81.4
+],
+[
+-65.28,
+63.57
+],
+[
+-64.71,
+50.92
+],
+[
+-66.56,
+32.54
+],
+[
+-68.59,
+24.97
+],
+[
+-73.39,
+18.5
+],
+[
+-76.46,
+16.41
+],
+[
+-83.22,
+11.77
+],
+[
+-94.36,
+6.63
+],
+[
+-102.76,
+3.51
+],
+[
+-120.2,
+-1.69
+],
+[
+-130.87,
+-3.17
+],
+[
+-141.97,
+-2.5
+],
+[
+-146.01,
+-0.52
+],
+[
+-151.51,
+2.18
+],
+[
+-162.74,
+9.91
+],
+[
+-176.64,
+21.61
+],
+[
+-188.17,
+30.33
+],
+[
+-199.34,
+39.12
+],
+[
+-206.58,
+44.73
+],
+[
+-215.74,
+50.42
+],
+[
+-222.43,
+53.4
+],
+[
+-223.39,
+53.82
+],
+[
+-231.88,
+54.86
+],
+[
+-240.99,
+53.67
+],
+[
+-246.19,
+50.69
+],
+[
+-251.2,
+45.0
+],
+[
+-253.58,
+37.56
+],
+[
+-258.07,
+13.5
+],
+[
+-258.98,
+6.12
+],
+[
+-262.12,
+-9.06
+],
+[
+-267.63,
+-23.92
+],
+[
+-278.85,
+-37.54
+],
+[
+-344.57,
+-70.4
+],
+[
+-372.08,
+-83.66
+],
+[
+-383.51,
+-79.73
+],
+[
+-401.35,
+-56.9
+],
+[
+-415.8,
+-37.13
+],
+[
+-449.66,
+10.91
+],
+[
+-452.41,
+13.07
+],
+[
+-456.47,
+17.15
+],
+[
+-461.87,
+19.64
+],
+[
+-478.3,
+23.82
+],
+[
+-488.77,
+28.32
+],
+[
+-497.72,
+34.07
+],
+[
+-520.02,
+59.11
+]
+]
+},
+"properties": {
+"osm": "way/249725533",
+"kind": "line",
+"alt_name": "Via XX Settembre",
+"highway": "residential",
+"lanes": "1",
+"maxspeed": "50",
+"name": "Via Venti Settembre",
+"name:etymology:wikidata": "Q2604547",
+"oneway": "yes",
+"sidewalk": "both",
+"sidewalk:both:surface": "asphalt",
+"surface": "asphalt"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+77.56,
+69.47
+],
+[
+84.55,
+63.43
+],
+[
+111.15,
+40.42
+],
+[
+119.0,
+33.46
+],
+[
+140.18,
+14.87
+]
+]
+},
+"properties": {
+"osm": "way/249725761",
+"kind": "line",
+"alt_name": "Via XX Settembre",
+"highway": "tertiary",
+"maxspeed": "50",
+"name": "Via Venti Settembre",
+"name:etymology:wikidata": "Q2604547",
+"oneway": "yes",
+"surface": "asphalt",
+"trolley_wire": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+10.28,
+-143.09
+],
+[
+5.65,
+-138.99
+],
+[
+-20.73,
+-115.66
+],
+[
+-25.23,
+-111.82
+]
+]
+},
+"properties": {
+"osm": "way/329671059",
+"kind": "line",
+"access": "no",
+"bicycle": "yes",
+"foot": "yes",
+"highway": "residential",
+"horse": "unknown",
+"motor_vehicle": "designated",
+"name": "Via Nicolò Tommaseo",
+"name:etymology:wikidata": "Q558177",
+"oneway": "yes",
+"surface": "asphalt"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+15.3,
+-66.58
+],
+[
+19.46,
+-61.94
+],
+[
+63.41,
+-12.87
+],
+[
+65.25,
+-10.81
+],
+[
+106.26,
+34.97
+],
+[
+111.15,
+40.42
+],
+[
+117.61,
+47.64
+],
+[
+148.54,
+82.16
+]
+]
+},
+"properties": {
+"osm": "way/329671060",
+"kind": "line",
+"highway": "residential",
+"name": "Via Giovanni Minzoni",
+"name:etymology:wikidata": "Q749678",
+"oneway": "yes",
+"surface": "asphalt"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-121.31,
+-28.45
+],
+[
+-121.53,
+-21.65
+],
+[
+-109.84,
+-18.41
+],
+[
+-107.94,
+-17.31
+],
+[
+-107.54,
+-15.57
+],
+[
+-107.54,
+-13.59
+],
+[
+-108.81,
+-12.33
+],
+[
+-110.31,
+-11.39
+],
+[
+-112.13,
+-10.68
+],
+[
+-114.1,
+-10.6
+],
+[
+-116.32,
+-10.91
+],
+[
+-121.61,
+-12.49
+],
+[
+-128.56,
+-13.2
+],
+[
+-135.91,
+-11.93
+],
+[
+-151.59,
+-7.79
+],
+[
+-146.01,
+-0.52
+]
+]
+},
+"properties": {
+"osm": "way/329671772",
+"kind": "line",
+"foot": "yes",
+"highway": "steps",
+"name": "Scalinata Giancarlo Fusco"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-66.56,
+32.54
+],
+[
+-55.69,
+28.5
+],
+[
+-53.99,
+26.15
+],
+[
+-53.74,
+23.94
+],
+[
+-54.13,
+22.51
+],
+[
+-55.69,
+21.21
+],
+[
+-57.38,
+21.21
+],
+[
+-59.33,
+21.6
+],
+[
+-61.16,
+20.82
+],
+[
+-62.46,
+19.38
+],
+[
+-62.72,
+17.43
+],
+[
+-62.59,
+15.35
+],
+[
+-61.94,
+14.3
+],
+[
+-62.93,
+13.11
+],
+[
+-67.66,
+7.41
+],
+[
+-76.46,
+16.41
+]
+]
+},
+"properties": {
+"osm": "way/329671773",
+"kind": "line",
+"foot": "yes",
+"highway": "steps",
+"name": "Scalinata Fillia"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+50.31,
+-97.25
+],
+[
+32.45,
+-117.7
+],
+[
+10.28,
+-143.09
+],
+[
+-13.63,
+-170.47
+],
+[
+-30.41,
+-189.7
+],
+[
+-57.49,
+-220.7
+],
+[
+-58.87,
+-222.28
+],
+[
+-73.98,
+-239.59
+],
+[
+-83.24,
+-250.2
+]
+]
+},
+"properties": {
+"osm": "way/329674529",
+"kind": "line",
+"access": "no",
+"bicycle": "yes",
+"foot": "yes",
+"highway": "residential",
+"horse": "unknown",
+"motor_vehicle": "designated",
+"name": "Viale Mazzini",
+"name:etymology:wikidata": "Q187336",
+"oneway": "yes",
+"surface": "asphalt"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+140.18,
+14.87
+],
+[
+145.21,
+10.68
+],
+[
+152.69,
+4.11
+],
+[
+173.25,
+-13.41
+],
+[
+189.05,
+-26.93
+],
+[
+198.3,
+-34.84
+]
+]
+},
+"properties": {
+"osm": "way/494954913",
+"kind": "line",
+"alt_name": "Via XX Settembre",
+"cycleway:right": "no",
+"highway": "tertiary",
+"lanes": "3",
+"maxspeed": "50",
+"name": "Via Venti Settembre",
+"name:etymology:wikidata": "Q2604547",
+"oneway": "yes",
+"surface": "asphalt"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-138.7,
+105.5
+],
+[
+-130.99,
+106.9
+],
+[
+-127.34,
+107.36
+],
+[
+-121.02,
+106.67
+],
+[
+-116.73,
+104.94
+],
+[
+-112.55,
+99.26
+],
+[
+-106.65,
+87.26
+],
+[
+-103.33,
+82.43
+],
+[
+-98.93,
+78.79
+],
+[
+-94.65,
+77.08
+],
+[
+-86.93,
+76.75
+],
+[
+-78.89,
+78.26
+],
+[
+-76.25,
+78.11
+]
+]
+},
+"properties": {
+"osm": "way/502258657",
+"kind": "line",
+"foot": "yes",
+"handrail": "yes",
+"highway": "steps",
+"incline": "down",
+"lit": "yes",
+"name": "Scalinata Tavarone",
+"ramp": "no",
+"surface": "concrete"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+-77.89,
+-58.29
+],
+[
+-69.07,
+-66.21
+],
+[
+-60.59,
+-73.78
+],
+[
+-52.34,
+-80.97
+],
+[
+-45.57,
+-87.24
+],
+[
+-31.06,
+-70.54
+],
+[
+-27.35,
+-66.28
+],
+[
+-12.77,
+-49.48
+],
+[
+-4.28,
+-40.61
+],
+[
+38.23,
+6.84
+],
+[
+45.31,
+15.68
+],
+[
+79.95,
+55.66
+],
+[
+72.06,
+62.13
+],
+[
+64.8,
+68.82
+],
+[
+56.77,
+76.32
+],
+[
+46.72,
+84.51
+],
+[
+12.38,
+45.23
+],
+[
+4.26,
+35.97
+],
+[
+-5.31,
+44.44
+],
+[
+-13.24,
+35.37
+],
+[
+-9.33,
+31.93
+],
+[
+-8.16,
+30.9
+],
+[
+-12.65,
+25.76
+],
+[
+-13.64,
+26.63
+],
+[
+-33.72,
+3.7
+],
+[
+-38.98,
+-2.32
+],
+[
+-44.3,
+-9.08
+],
+[
+-39.07,
+-13.57
+],
+[
+-41.34,
+-16.56
+],
+[
+-45.27,
+-21.23
+],
+[
+-62.16,
+-40.42
+],
+[
+-77.89,
+-58.29
+]
+]
+]
+},
+"properties": {
+"osm": "way/514984616",
+"kind": "area",
+"lit": "yes",
+"name": "Piazza Giuseppe Verdi",
+"place": "square",
+"surface": "paved",
+"wikidata": "Q111988479"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+50.31,
+-97.25
+],
+[
+45.9,
+-93.39
+],
+[
+19.18,
+-69.98
+],
+[
+15.3,
+-66.58
+]
+]
+},
+"properties": {
+"osm": "way/514985721",
+"kind": "line",
+"highway": "residential",
+"lanes": "1",
+"lit": "yes",
+"name": "Via Massimo d'Azeglio",
+"name:etymology:wikidata": "Q469134",
+"oneway": "yes",
+"sidewalk": "both",
+"sidewalk:both:surface": "paving_stones",
+"smoothness": "good",
+"surface": "asphalt"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-8.02,
+-46.32
+],
+[
+15.3,
+-66.58
+]
+]
+},
+"properties": {
+"osm": "way/514985722",
+"kind": "line",
+"highway": "pedestrian",
+"lit": "yes",
+"name": "Via Massimo d'Azeglio",
+"name:etymology:wikidata": "Q469134",
+"sidewalk": "both",
+"surface": "asphalt"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+65.25,
+-10.81
+],
+[
+59.05,
+-5.37
+],
+[
+33.12,
+17.33
+]
+]
+},
+"properties": {
+"osm": "way/514985723",
+"kind": "line",
+"highway": "pedestrian",
+"name": "Via Pietro Micca",
+"name:etymology:wikidata": "Q723652",
+"surface": "asphalt"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-37.19,
+86.23
+],
+[
+-40.24,
+90.94
+],
+[
+-48.78,
+104.95
+],
+[
+-51.22,
+120.3
+],
+[
+-51.48,
+130.8
+],
+[
+-43.53,
+144.35
+],
+[
+-27.37,
+155.03
+]
+]
+},
+"properties": {
+"osm": "way/514985724",
+"kind": "line",
+"highway": "residential",
+"name": "Via dei Colli",
+"oneway": "yes",
+"surface": "asphalt"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+425.8,
+480.68
+],
+[
+415.88,
+469.4
+],
+[
+406.57,
+458.8
+],
+[
+365.41,
+411.98
+],
+[
+278.48,
+313.07
+],
+[
+248.85,
+279.36
+],
+[
+223.18,
+250.16
+],
+[
+214.66,
+240.46
+],
+[
+208.0,
+232.89
+],
+[
+204.2,
+228.57
+],
+[
+199.63,
+223.37
+],
+[
+176.63,
+197.74
+],
+[
+148.56,
+165.26
+],
+[
+140.36,
+155.94
+],
+[
+131.33,
+145.66
+],
+[
+110.16,
+121.57
+],
+[
+79.1,
+86.24
+],
+[
+70.15,
+76.05
+]
+]
+},
+"properties": {
+"osm": "way/547311952",
+"kind": "line",
+"cycleway:right": "separate",
+"highway": "tertiary",
+"lanes": "2",
+"maxspeed": "50",
+"name": "Via Vittorio Veneto",
+"oneway": "yes",
+"sidewalk": "both",
+"smoothness": "good",
+"surface": "asphalt",
+"trolley_wire": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+127.76,
+153.42
+],
+[
+125.49,
+150.85
+],
+[
+104.03,
+127.02
+],
+[
+73.52,
+93.32
+],
+[
+70.91,
+90.42
+]
+]
+},
+"properties": {
+"osm": "way/580787046",
+"kind": "line",
+"foot": "no",
+"highway": "cycleway",
+"horse": "no",
+"name": "Lienea 4 - Veneto",
+"smoothness": "good",
+"surface": "asphalt"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-15.82,
+-38.96
+],
+[
+-23.24,
+-31.83
+],
+[
+-31.95,
+-24.17
+]
+]
+},
+"properties": {
+"osm": "way/651779508",
+"kind": "line",
+"highway": "pedestrian",
+"lit": "yes",
+"name": "Piazza Giuseppe Verdi",
+"name:etymology:wikidata": "Q7317",
+"smoothness": "good",
+"surface": "sett",
+"wikidata": "Q111988479"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-60.59,
+-73.78
+],
+[
+-40.41,
+-51.12
+],
+[
+-23.24,
+-31.83
+],
+[
+26.17,
+24.05
+],
+[
+64.8,
+68.82
+]
+]
+},
+"properties": {
+"osm": "way/651779509",
+"kind": "line",
+"highway": "footway",
+"lit": "yes",
+"name": "Piazza Giuseppe Verdi",
+"name:etymology:wikidata": "Q7317",
+"surface": "paving_stones",
+"wikidata": "Q111988479"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+77.56,
+69.47
+],
+[
+70.15,
+76.05
+]
+]
+},
+"properties": {
+"osm": "way/796971167",
+"kind": "line",
+"alt_name": "Via XX Settembre",
+"cycleway:both": "no",
+"highway": "tertiary",
+"name": "Via Venti Settembre",
+"name:etymology:wikidata": "Q2604547",
+"surface": "asphalt"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+70.15,
+76.05
+],
+[
+63.0,
+82.43
+]
+]
+},
+"properties": {
+"osm": "way/796971168",
+"kind": "line",
+"alt_name": "Via XX Settembre",
+"cycleway:both": "no",
+"highway": "tertiary",
+"name": "Via Venti Settembre",
+"name:etymology:wikidata": "Q2604547",
+"surface": "asphalt",
+"trolley_wire": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+56.77,
+76.32
+],
+[
+17.44,
+32.26
+],
+[
+-31.95,
+-24.17
+]
+]
+},
+"properties": {
+"osm": "way/796971169",
+"kind": "line",
+"access": "no",
+"bicycle": "yes",
+"bus": "yes",
+"covered": "no",
+"foot": "yes",
+"highway": "service",
+"horse": "unknown",
+"motor_vehicle": "designated",
+"name": "Piazza Giuseppe Verdi",
+"name:etymology:wikidata": "Q7317",
+"oneway": "yes",
+"sidewalk:left": "separate",
+"sidewalk:right": "yes",
+"surface": "concrete",
+"taxi": "yes",
+"trolley_wire": "yes",
+"wikidata": "Q111988479"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+72.06,
+62.13
+],
+[
+77.56,
+69.47
+]
+]
+},
+"properties": {
+"osm": "way/796971170",
+"kind": "line",
+"access": "no",
+"bicycle": "yes",
+"bus": "designated",
+"covered": "no",
+"foot": "yes",
+"highway": "service",
+"horse": "unknown",
+"motor_vehicle": "designated",
+"name": "Piazza Giuseppe Verdi",
+"name:etymology:wikidata": "Q7317",
+"oneway": "yes",
+"surface": "concrete",
+"trolley_wire": "yes",
+"wikidata": "Q111988479"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-52.34,
+-80.97
+],
+[
+-15.82,
+-38.96
+],
+[
+33.12,
+17.33
+],
+[
+72.06,
+62.13
+]
+]
+},
+"properties": {
+"osm": "way/796971171",
+"kind": "line",
+"access": "no",
+"bicycle": "yes",
+"bus": "yes",
+"covered": "no",
+"foot": "yes",
+"highway": "service",
+"horse": "unknown",
+"motor_vehicle": "no",
+"name": "Piazza Giuseppe Verdi",
+"name:etymology:wikidata": "Q7317",
+"oneway": "yes",
+"sidewalk:left": "separate",
+"sidewalk:right": "yes",
+"smoothness": "good",
+"surface": "concrete",
+"taxi": "yes",
+"trolley_wire": "yes",
+"wikidata": "Q111988479"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-69.07,
+-66.21
+],
+[
+-62.48,
+-79.2
+]
+]
+},
+"properties": {
+"osm": "way/796971172",
+"kind": "line",
+"access": "no",
+"bicycle": "yes",
+"bus": "yes",
+"covered": "no",
+"foot": "yes",
+"highway": "service",
+"horse": "unknown",
+"motor_vehicle": "designated",
+"name": "Piazza Giuseppe Verdi",
+"name:etymology:wikidata": "Q7317",
+"oneway": "yes",
+"surface": "concrete",
+"taxi": "yes",
+"trolley_wire": "yes",
+"wikidata": "Q111988479"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+157.78,
+158.08
+],
+[
+155.31,
+155.5
+],
+[
+153.46,
+153.7
+],
+[
+149.52,
+154.58
+],
+[
+146.24,
+150.96
+],
+[
+115.69,
+116.96
+],
+[
+112.14,
+113.04
+]
+]
+},
+"properties": {
+"osm": "way/852976303",
+"kind": "line",
+"highway": "footway"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-48.78,
+104.95
+],
+[
+-60.15,
+109.29
+],
+[
+-69.61,
+95.92
+]
+]
+},
+"properties": {
+"osm": "way/1182857281",
+"kind": "line",
+"access": "yes",
+"foot": "yes",
+"handrail": "yes",
+"highway": "steps",
+"incline": "up",
+"lit": "no",
+"ramp": "no",
+"surface": "concrete"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-62.93,
+13.11
+],
+[
+-43.07,
+-4.17
+],
+[
+-48.34,
+-10.03
+]
+]
+},
+"properties": {
+"osm": "way/1270911799",
+"kind": "line",
+"foot": "yes",
+"highway": "steps",
+"name": "Scalinata Fillia"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-25.23,
+-111.82
+],
+[
+-22.32,
+-108.57
+],
+[
+13.2,
+-68.92
+],
+[
+15.3,
+-66.58
+]
+]
+},
+"properties": {
+"osm": "way/1271395139",
+"kind": "line",
+"access": "no",
+"bicycle": "yes",
+"foot": "yes",
+"highway": "residential",
+"horse": "unknown",
+"motor_vehicle": "designated",
+"name": "Via Giovanni Minzoni",
+"name:etymology:wikidata": "Q749678",
+"oneway": "yes",
+"surface": "asphalt"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+46.34,
+177.55
+],
+[
+6.6,
+134.07
+],
+[
+-37.19,
+86.23
+]
+]
+},
+"properties": {
+"osm": "way/1271396571",
+"kind": "line",
+"highway": "residential",
+"name": "Via Ugo Bassi",
+"oneway": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-9.16,
+55.69
+],
+[
+-26.38,
+72.14
+],
+[
+-34.45,
+81.99
+],
+[
+-37.19,
+86.23
+]
+]
+},
+"properties": {
+"osm": "way/1271396572",
+"kind": "line",
+"highway": "residential",
+"name": "Via dei Colli",
+"surface": "asphalt"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-63.22,
+-249.4
+],
+[
+-46.84,
+-230.69
+],
+[
+-19.43,
+-200.92
+],
+[
+-17.98,
+-199.34
+],
+[
+-2.08,
+-179.99
+],
+[
+13.34,
+-162.55
+],
+[
+19.05,
+-155.41
+]
+]
+},
+"properties": {
+"osm": "way/1350478234",
+"kind": "line",
+"highway": "path"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+25.57,
+-149.57
+],
+[
+40.51,
+-131.49
+],
+[
+42.84,
+-128.86
+],
+[
+63.59,
+-105.62
+],
+[
+64.82,
+-104.25
+],
+[
+87.82,
+-78.45
+],
+[
+88.75,
+-77.33
+],
+[
+101.34,
+-61.17
+],
+[
+119.84,
+-75.94
+]
+]
+},
+"properties": {
+"osm": "way/1350478235",
+"kind": "line",
+"highway": "path"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+88.75,
+-77.33
+],
+[
+77.38,
+-66.84
+]
+]
+},
+"properties": {
+"osm": "way/1350478236",
+"kind": "line",
+"highway": "path"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+110.69,
+-92.55
+],
+[
+110.96,
+-90.01
+],
+[
+110.39,
+-87.52
+],
+[
+109.06,
+-85.33
+],
+[
+107.11,
+-83.69
+],
+[
+104.73,
+-82.74
+],
+[
+102.17,
+-82.62
+],
+[
+99.72,
+-83.31
+],
+[
+97.61,
+-84.76
+],
+[
+97.25,
+-85.24
+],
+[
+96.0,
+-86.93
+],
+[
+95.22,
+-89.51
+],
+[
+95.35,
+-92.22
+],
+[
+96.38,
+-94.71
+],
+[
+98.2,
+-96.7
+],
+[
+100.58,
+-97.98
+],
+[
+103.11,
+-98.38
+],
+[
+105.62,
+-97.95
+],
+[
+107.88,
+-96.75
+],
+[
+109.63,
+-94.88
+],
+[
+110.69,
+-92.55
+]
+]
+},
+"properties": {
+"osm": "way/1350478237",
+"kind": "line",
+"highway": "path"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+88.75,
+-77.33
+],
+[
+97.25,
+-85.24
+]
+]
+},
+"properties": {
+"osm": "way/1350478238",
+"kind": "line",
+"highway": "path"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+98.2,
+-96.7
+],
+[
+93.42,
+-103.67
+],
+[
+89.19,
+-107.43
+],
+[
+87.8,
+-108.09
+],
+[
+83.67,
+-110.04
+],
+[
+77.23,
+-108.74
+],
+[
+69.04,
+-108.16
+],
+[
+63.59,
+-105.62
+]
+]
+},
+"properties": {
+"osm": "way/1350478239",
+"kind": "line",
+"highway": "path"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+63.59,
+-105.62
+],
+[
+66.9,
+-112.83
+],
+[
+69.11,
+-119.91
+],
+[
+74.79,
+-124.8
+],
+[
+75.22,
+-125.18
+],
+[
+83.67,
+-128.63
+],
+[
+86.06,
+-129.72
+],
+[
+89.06,
+-131.1
+],
+[
+90.06,
+-132.09
+],
+[
+94.28,
+-135.48
+]
+]
+},
+"properties": {
+"osm": "way/1350478240",
+"kind": "line",
+"highway": "path"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+86.06,
+-129.72
+],
+[
+92.83,
+-124.99
+],
+[
+97.57,
+-121.03
+],
+[
+90.29,
+-110.5
+],
+[
+87.8,
+-108.09
+]
+]
+},
+"properties": {
+"osm": "way/1350478241",
+"kind": "line",
+"highway": "path"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+109.63,
+-94.88
+],
+[
+118.96,
+-100.55
+],
+[
+120.71,
+-101.62
+],
+[
+123.09,
+-102.59
+]
+]
+},
+"properties": {
+"osm": "way/1350478242",
+"kind": "line",
+"highway": "path",
+"surface": "gravel"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+71.01,
+-157.23
+],
+[
+69.53,
+-155.72
+],
+[
+67.35,
+-153.52
+],
+[
+69.69,
+-147.15
+],
+[
+67.87,
+-140.39
+],
+[
+64.81,
+-137.55
+],
+[
+61.76,
+-134.73
+],
+[
+55.72,
+-134.73
+],
+[
+50.26,
+-135.78
+],
+[
+42.84,
+-128.86
+],
+[
+32.45,
+-117.7
+]
+]
+},
+"properties": {
+"osm": "way/1350478243",
+"kind": "line",
+"highway": "path"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+74.79,
+-124.8
+],
+[
+64.81,
+-137.55
+]
+]
+},
+"properties": {
+"osm": "way/1355952700",
+"kind": "line",
+"highway": "path"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+109.06,
+-85.33
+],
+[
+115.1,
+-80.12
+],
+[
+119.84,
+-75.94
+],
+[
+129.59,
+-84.01
+],
+[
+131.07,
+-85.24
+],
+[
+133.86,
+-86.03
+]
+]
+},
+"properties": {
+"osm": "way/1355952701",
+"kind": "line",
+"highway": "path"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+129.59,
+-84.01
+],
+[
+130.17,
+-85.38
+],
+[
+130.01,
+-87.35
+],
+[
+129.0,
+-88.91
+],
+[
+125.38,
+-93.71
+],
+[
+120.38,
+-99.48
+],
+[
+118.96,
+-100.55
+]
+]
+},
+"properties": {
+"osm": "way/1355952702",
+"kind": "line",
+"highway": "path",
+"surface": "paving_stones"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+118.96,
+-100.55
+],
+[
+114.92,
+-104.67
+],
+[
+108.44,
+-110.93
+],
+[
+99.7,
+-120.41
+],
+[
+97.57,
+-121.03
+]
+]
+},
+"properties": {
+"osm": "way/1355952703",
+"kind": "line",
+"highway": "path"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+90.06,
+-132.09
+],
+[
+87.69,
+-135.36
+],
+[
+74.78,
+-149.74
+],
+[
+69.53,
+-155.72
+]
+]
+},
+"properties": {
+"osm": "way/1355952704",
+"kind": "line",
+"highway": "path"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-23.72,
+-119.35
+],
+[
+-20.73,
+-115.66
+],
+[
+-18.0,
+-112.82
+],
+[
+-22.32,
+-108.57
+],
+[
+-25.51,
+-105.0
+],
+[
+-29.17,
+-108.37
+],
+[
+-32.35,
+-111.78
+],
+[
+-28.22,
+-115.15
+],
+[
+-23.72,
+-119.35
+]
+]
+},
+"properties": {
+"osm": "way/1355952708",
+"kind": "line",
+"crossing": "uncontrolled",
+"crossing:markings": "yes",
+"footway": "crossing",
+"highway": "footway"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+9.64,
+-65.78
+],
+[
+13.2,
+-68.92
+],
+[
+17.15,
+-72.55
+],
+[
+19.18,
+-69.98
+],
+[
+22.21,
+-66.46
+]
+]
+},
+"properties": {
+"osm": "way/1355952709",
+"kind": "line",
+"crossing": "uncontrolled",
+"crossing:markings": "yes",
+"footway": "crossing",
+"highway": "footway"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+15.06,
+-58.09
+],
+[
+19.46,
+-61.94
+],
+[
+21.89,
+-64.12
+]
+]
+},
+"properties": {
+"osm": "way/1355952710",
+"kind": "line",
+"crossing": "uncontrolled",
+"crossing:markings": "yes",
+"footway": "crossing",
+"highway": "footway"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+59.56,
+-9.61
+],
+[
+63.41,
+-12.87
+],
+[
+67.02,
+-16.31
+],
+[
+69.07,
+-14.16
+],
+[
+71.84,
+-10.73
+]
+]
+},
+"properties": {
+"osm": "way/1355952711",
+"kind": "line",
+"crossing": "uncontrolled",
+"crossing:markings": "yes",
+"footway": "crossing",
+"highway": "footway"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+100.94,
+38.53
+],
+[
+106.26,
+34.97
+],
+[
+108.82,
+32.74
+]
+]
+},
+"properties": {
+"osm": "way/1355952712",
+"kind": "line",
+"crossing": "uncontrolled",
+"crossing:markings": "yes",
+"footway": "crossing",
+"highway": "footway"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+115.2,
+28.02
+],
+[
+119.0,
+33.46
+],
+[
+123.56,
+38.05
+]
+]
+},
+"properties": {
+"osm": "way/1355952713",
+"kind": "line",
+"crossing": "uncontrolled",
+"crossing:markings": "yes",
+"footway": "crossing",
+"highway": "footway"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-97.22,
+-48.4
+],
+[
+-94.92,
+-50.57
+]
+]
+},
+"properties": {
+"osm": "way/1389535374",
+"kind": "line",
+"highway": "pedestrian"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-31.95,
+-24.17
+],
+[
+-69.07,
+-66.21
+]
+]
+},
+"properties": {
+"osm": "way/1423017333",
+"kind": "line",
+"access": "no",
+"bicycle": "yes",
+"bus": "yes",
+"covered": "no",
+"foot": "yes",
+"highway": "service",
+"horse": "unknown",
+"motor_vehicle": "designated",
+"name": "Piazza Giuseppe Verdi",
+"name:etymology:wikidata": "Q7317",
+"oneway": "yes",
+"sidewalk:left": "separate",
+"sidewalk:right": "yes",
+"surface": "concrete",
+"taxi": "yes",
+"trolley_wire": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Polygon",
+"coordinates": [
+[
+[
+158.34,
+6.86
+],
+[
+161.07,
+8.63
+],
+[
+168.58,
+1.98
+],
+[
+165.85,
+0.21
+],
+[
+158.34,
+6.86
+]
+]
+]
+},
+"properties": {
+"osm": "way/1456966898",
+"kind": "area",
+"amenity": "parking",
+"orientation": "diagonal",
+"parking": "street_side"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-460.29,
+24.7
+],
+[
+-455.42,
+22.78
+],
+[
+-450.65,
+20.37
+],
+[
+-445.41,
+14.88
+],
+[
+-444.16,
+12.9
+],
+[
+-442.13,
+9.72
+],
+[
+-432.32,
+-3.28
+],
+[
+-427.15,
+-11.43
+],
+[
+-413.82,
+-31.07
+],
+[
+-410.31,
+-36.17
+],
+[
+-407.68,
+-40.79
+],
+[
+-403.26,
+-47.67
+],
+[
+-398.65,
+-53.71
+],
+[
+-397.94,
+-54.32
+],
+[
+-396.44,
+-55.6
+],
+[
+-387.47,
+-68.41
+],
+[
+-385.62,
+-71.1
+],
+[
+-382.95,
+-74.67
+],
+[
+-381.0,
+-76.53
+],
+[
+-378.37,
+-77.6
+],
+[
+-374.86,
+-78.09
+],
+[
+-370.15,
+-77.86
+],
+[
+-366.45,
+-76.37
+],
+[
+-356.44,
+-70.42
+],
+[
+-346.62,
+-66.26
+],
+[
+-294.75,
+-38.02
+],
+[
+-285.5,
+-32.34
+],
+[
+-283.02,
+-31.1
+],
+[
+-281.81,
+-29.83
+],
+[
+-278.15,
+-25.74
+],
+[
+-273.21,
+-16.19
+],
+[
+-268.95,
+-7.38
+],
+[
+-267.66,
+-3.02
+],
+[
+-264.86,
+11.11
+],
+[
+-264.14,
+15.32
+],
+[
+-263.49,
+19.08
+],
+[
+-262.16,
+27.46
+],
+[
+-259.92,
+36.49
+],
+[
+-257.62,
+42.45
+],
+[
+-255.04,
+46.53
+],
+[
+-252.84,
+48.78
+],
+[
+-248.84,
+52.39
+],
+[
+-244.52,
+55.08
+],
+[
+-239.42,
+56.77
+],
+[
+-233.69,
+58.46
+],
+[
+-232.01,
+59.01
+],
+[
+-228.3,
+58.95
+],
+[
+-224.53,
+58.08
+],
+[
+-222.49,
+57.81
+],
+[
+-221.41,
+58.23
+],
+[
+-219.72,
+58.92
+],
+[
+-214.32,
+55.64
+],
+[
+-208.06,
+51.28
+],
+[
+-196.49,
+42.7
+],
+[
+-191.84,
+39.26
+],
+[
+-187.73,
+36.0
+],
+[
+-179.35,
+29.34
+],
+[
+-178.81,
+28.92
+],
+[
+-158.17,
+11.87
+],
+[
+-152.49,
+6.86
+],
+[
+-147.84,
+4.0
+],
+[
+-142.12,
+2.08
+],
+[
+-135.65,
+0.75
+],
+[
+-131.14,
+0.78
+],
+[
+-123.05,
+2.27
+],
+[
+-113.03,
+5.43
+],
+[
+-87.69,
+14.46
+],
+[
+-78.46,
+18.62
+],
+[
+-75.18,
+21.42
+],
+[
+-71.8,
+25.25
+],
+[
+-69.56,
+32.2
+],
+[
+-68.68,
+38.93
+],
+[
+-70.6,
+58.36
+],
+[
+-72.38,
+77.14
+]
+]
+},
+"properties": {
+"osm": "way/1485969932",
+"kind": "line",
+"footway": "sidewalk",
+"highway": "footway",
+"lit": "yes",
+"smoothness": "good",
+"surface": "asphalt"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-72.38,
+77.14
+],
+[
+-73.08,
+79.65
+],
+[
+-73.71,
+81.92
+]
+]
+},
+"properties": {
+"osm": "way/1485969933",
+"kind": "line",
+"crossing": "unmarked",
+"crossing:markings": "no",
+"footway": "crossing",
+"highway": "footway"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-73.71,
+81.92
+],
+[
+-75.54,
+100.87
+],
+[
+-76.74,
+111.36
+],
+[
+-79.21,
+131.38
+],
+[
+-79.5,
+137.3
+],
+[
+-78.95,
+149.58
+],
+[
+-77.88,
+156.5
+],
+[
+-75.05,
+160.82
+],
+[
+-70.92,
+165.31
+],
+[
+-68.13,
+166.68
+],
+[
+-64.91,
+168.07
+],
+[
+-58.51,
+168.82
+],
+[
+-56.66,
+168.78
+],
+[
+-52.36,
+169.23
+],
+[
+-39.24,
+165.16
+],
+[
+-26.69,
+163.25
+],
+[
+-25.13,
+163.31
+],
+[
+-24.19,
+163.8
+]
+]
+},
+"properties": {
+"osm": "way/1485969934",
+"kind": "line",
+"highway": "footway"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-76.25,
+78.11
+],
+[
+-75.27,
+78.48
+],
+[
+-74.79,
+78.65
+],
+[
+-73.08,
+79.65
+],
+[
+-67.85,
+82.7
+]
+]
+},
+"properties": {
+"osm": "way/1485969936",
+"kind": "line",
+"foot": "yes",
+"handrail": "yes",
+"highway": "service",
+"incline": "down",
+"lit": "yes",
+"name": "Scalinata Tavarone",
+"ramp": "no",
+"service": "driveway",
+"surface": "concrete"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-25.23,
+-111.82
+],
+[
+-28.22,
+-115.15
+],
+[
+-65.75,
+-157.05
+]
+]
+},
+"properties": {
+"osm": "way/1485969949",
+"kind": "line",
+"access": "no",
+"bicycle": "yes",
+"foot": "yes",
+"highway": "residential",
+"horse": "unknown",
+"motor_vehicle": "designated",
+"name": "Via Don Giovanni Minzoni",
+"name:etymology:wikidata": "Q749678",
+"oneway": "yes",
+"surface": "asphalt"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+146.26,
+-69.1
+],
+[
+142.94,
+-63.49
+],
+[
+148.33,
+-60.42
+],
+[
+150.61,
+-56.85
+],
+[
+154.05,
+-44.37
+],
+[
+157.24,
+-39.56
+],
+[
+163.34,
+-29.69
+],
+[
+165.36,
+-18.12
+],
+[
+148.86,
+-4.37
+],
+[
+146.9,
+-2.52
+],
+[
+123.05,
+-29.94
+],
+[
+125.89,
+-31.69
+],
+[
+126.43,
+-32.03
+],
+[
+129.81,
+-33.2
+],
+[
+132.8,
+-34.3
+],
+[
+135.21,
+-35.86
+],
+[
+138.45,
+-36.58
+],
+[
+142.81,
+-36.45
+],
+[
+146.77,
+-36.38
+],
+[
+149.5,
+-36.84
+],
+[
+152.1,
+-37.55
+],
+[
+157.24,
+-39.56
+],
+[
+161.39,
+-40.54
+],
+[
+169.0,
+-38.59
+],
+[
+171.79,
+-38.39
+],
+[
+174.4,
+-39.11
+],
+[
+177.44,
+-40.6
+]
+]
+},
+"properties": {
+"osm": "way/1486816243",
+"kind": "line",
+"highway": "path"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+125.89,
+-31.69
+],
+[
+148.86,
+-4.37
+]
+]
+},
+"properties": {
+"osm": "way/1486816244",
+"kind": "line",
+"highway": "path"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+126.43,
+-32.03
+],
+[
+119.21,
+-40.93
+],
+[
+119.15,
+-46.32
+],
+[
+118.33,
+-48.91
+]
+]
+},
+"properties": {
+"osm": "way/1486816245",
+"kind": "line",
+"highway": "path"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+106.27,
+-39.54
+],
+[
+107.27,
+-40.32
+],
+[
+118.33,
+-48.91
+],
+[
+142.96,
+-72.24
+]
+]
+},
+"properties": {
+"osm": "way/1486816246",
+"kind": "line",
+"footway": "sidewalk",
+"highway": "footway"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+107.27,
+-40.32
+],
+[
+104.5,
+-43.92
+],
+[
+101.75,
+-47.46
+]
+]
+},
+"properties": {
+"osm": "way/1486816247",
+"kind": "line",
+"crossing": "uncontrolled",
+"crossing:markings": "yes",
+"footway": "crossing",
+"highway": "footway"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+142.94,
+-63.49
+],
+[
+119.15,
+-46.32
+]
+]
+},
+"properties": {
+"osm": "way/1486816248",
+"kind": "line",
+"highway": "path",
+"surface": "gravel"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+119.15,
+-46.32
+],
+[
+112.04,
+-39.74
+],
+[
+123.05,
+-29.94
+]
+]
+},
+"properties": {
+"osm": "way/1486816249",
+"kind": "line",
+"highway": "path"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+70.91,
+90.42
+],
+[
+67.05,
+89.41
+],
+[
+64.47,
+90.25
+],
+[
+63.02,
+90.71
+],
+[
+60.29,
+93.19
+]
+]
+},
+"properties": {
+"osm": "way/1498247022",
+"kind": "line",
+"footway": "sidewalk",
+"highway": "footway"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+64.47,
+90.25
+],
+[
+135.29,
+170.26
+],
+[
+136.18,
+171.28
+]
+]
+},
+"properties": {
+"osm": "way/1498247023",
+"kind": "line",
+"footway": "sidewalk",
+"highway": "footway",
+"tunnel": "building_passage"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+60.29,
+93.19
+],
+[
+56.21,
+88.49
+],
+[
+53.72,
+85.64
+]
+]
+},
+"properties": {
+"osm": "way/1498247028",
+"kind": "line",
+"crossing": "uncontrolled",
+"crossing:markings": "yes",
+"footway": "crossing",
+"highway": "footway"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+53.72,
+85.64
+],
+[
+38.61,
+69.43
+],
+[
+10.23,
+38.61
+],
+[
+-1.18,
+26.2
+],
+[
+-13.05,
+11.58
+],
+[
+-34.04,
+-12.91
+],
+[
+-38.47,
+-18.89
+],
+[
+-44.12,
+-26.51
+],
+[
+-70.54,
+-55.54
+],
+[
+-76.66,
+-61.88
+]
+]
+},
+"properties": {
+"osm": "way/1498247029",
+"kind": "line",
+"bicycle": "designated",
+"foot": "designated",
+"highway": "cycleway"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-76.66,
+-61.88
+],
+[
+-78.95,
+-64.68
+],
+[
+-81.07,
+-67.26
+]
+]
+},
+"properties": {
+"osm": "way/1498247030",
+"kind": "line",
+"crossing": "uncontrolled",
+"crossing:markings": "yes",
+"footway": "crossing",
+"highway": "footway"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-81.07,
+-67.26
+],
+[
+-81.96,
+-68.72
+],
+[
+-83.46,
+-71.14
+],
+[
+-84.65,
+-77.41
+],
+[
+-134.38,
+-137.97
+],
+[
+-310.72,
+-339.77
+],
+[
+-324.22,
+-355.0
+],
+[
+-324.91,
+-355.7
+],
+[
+-363.47,
+-394.98
+]
+]
+},
+"properties": {
+"osm": "way/1498247031",
+"kind": "line",
+"footway": "sidewalk",
+"highway": "footway",
+"tunnel": "building_passage"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-321.76,
+-356.87
+],
+[
+-271.44,
+-299.83
+],
+[
+-270.77,
+-299.06
+],
+[
+-216.59,
+-237.62
+],
+[
+-212.84,
+-233.38
+],
+[
+-183.33,
+-200.31
+],
+[
+-170.73,
+-186.19
+],
+[
+-164.05,
+-178.53
+],
+[
+-138.18,
+-148.87
+],
+[
+-136.54,
+-146.94
+],
+[
+-111.29,
+-117.35
+],
+[
+-101.3,
+-105.64
+],
+[
+-73.9,
+-74.95
+],
+[
+-81.96,
+-68.72
+]
+]
+},
+"properties": {
+"osm": "way/1498247032",
+"kind": "line",
+"highway": "cycleway"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-76.66,
+-61.88
+],
+[
+-92.94,
+-46.59
+],
+[
+-100.0,
+-45.59
+]
+]
+},
+"properties": {
+"osm": "way/1536001410",
+"kind": "line",
+"footway": "sidewalk",
+"highway": "footway"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+-73.9,
+-74.95
+],
+[
+-75.41,
+-67.79
+],
+[
+-76.66,
+-61.88
+]
+]
+},
+"properties": {
+"osm": "way/1536001411",
+"kind": "line",
+"crossing": "uncontrolled",
+"crossing:markings": "yes",
+"cycleway": "crossing",
+"highway": "cycleway"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+17.44,
+32.26
+]
+},
+"properties": {
+"osm": "node/208719126",
+"kind": "point",
+"tipo": "highway=crossing",
+"crossing": "uncontrolled",
+"crossing:markings": "yes",
+"highway": "crossing"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-28.54,
+16.83
+]
+},
+"properties": {
+"osm": "node/208724666",
+"kind": "point",
+"tipo": "amenity=post_office",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "12b",
+"addr:postcode": "19121",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Piazza Giuseppe Verdi",
+"amenity": "post_office",
+"atm": "yes",
+"brand": "Poste Italiane",
+"brand:wikidata": "Q495026",
+"brand:wikipedia": "en:Poste italiane",
+"check_date": "2025-07-27",
+"name": "Poste Italiane",
+"opening_hours": "Mo-Fr 08:20-19:05; Sa 08:20-12:35; Su, PH off",
+"operator": "Poste Italiane",
+"operator:wikidata": "Q495026",
+"phone": "+39 0187 258431"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+33.12,
+17.33
+]
+},
+"properties": {
+"osm": "node/1391559776",
+"kind": "point",
+"tipo": "highway=crossing",
+"crossing": "uncontrolled",
+"crossing:markings": "yes",
+"highway": "crossing"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+84.55,
+63.43
+]
+},
+"properties": {
+"osm": "node/1391559781",
+"kind": "point",
+"tipo": "highway=crossing",
+"crossing": "zebra",
+"highway": "crossing",
+"tactile_paving": "no"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-66.56,
+32.54
+]
+},
+"properties": {
+"osm": "node/1716993814",
+"kind": "point",
+"tipo": "highway=crossing",
+"crossing": "uncontrolled",
+"crossing:markings": "yes",
+"highway": "crossing"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-130.87,
+-3.17
+]
+},
+"properties": {
+"osm": "node/1716993999",
+"kind": "point",
+"tipo": "highway=crossing",
+"crossing": "uncontrolled",
+"crossing:markings": "yes",
+"highway": "crossing"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-31.06,
+-70.54
+]
+},
+"properties": {
+"osm": "node/2158195876",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "38",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Piazza Giuseppe Verdi",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-27.35,
+-66.28
+]
+},
+"properties": {
+"osm": "node/2158195940",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "36",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Piazza Giuseppe Verdi",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-116.77,
+-39.91
+]
+},
+"properties": {
+"osm": "node/2158196409",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "51",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Via del Torretto",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-142.43,
+-35.38
+]
+},
+"properties": {
+"osm": "node/2158196531",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "46",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Via del Torretto",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-77.81,
+-22.9
+]
+},
+"properties": {
+"osm": "node/2158196738",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "68",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Via del Torretto",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-69.81,
+-7.3
+]
+},
+"properties": {
+"osm": "node/2158197107",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "65",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Via del Torretto",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+28.29,
+-89.14
+]
+},
+"properties": {
+"osm": "node/2337633429",
+"kind": "point",
+"tipo": "amenity=bank",
+"amenity": "bank",
+"atm": "yes",
+"brand": "UniCredit Bank",
+"brand:wikidata": "Q45568",
+"name": "UniCredit Bank"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-91.98,
+114.64
+]
+},
+"properties": {
+"osm": "node/2358463648",
+"kind": "point",
+"tipo": "amenity=library",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:full": "Via XX Settembre 34",
+"addr:postcode": "19121",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"amenity": "library",
+"contact:email": "puccini@castagna.it",
+"contact:fax": "+39 0187 770347",
+"contact:phone": "+39 0187 770333",
+"name": "Biblioteca del Conservatorio Statale di Musica Giacomo Puccini",
+"ref": "GB00000464",
+"ref:ntcn": "07/00111221",
+"wikidata": "Q113528799"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+22.02,
+97.42
+]
+},
+"properties": {
+"osm": "node/2358463721",
+"kind": "point",
+"tipo": "amenity=library",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "3",
+"addr:postcode": "19124;19121",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Viale Mazzini",
+"amenity": "library",
+"contact:email": "biblioteca@liceocosta1.191.it",
+"contact:phone": "+39 0187 734520",
+"name": "Biblioteca del Liceo Classico Lorenzo Costa",
+"ref": "GB00000444",
+"ref:ntcn": "07/00208293",
+"wikidata": "Q113360003"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+54.9,
+-49.43
+]
+},
+"properties": {
+"osm": "node/2358464232",
+"kind": "point",
+"tipo": "amenity=library",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:full": "Via Don Minzoni 64",
+"addr:postcode": "19100",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"amenity": "library",
+"contact:fax": "+39 0187 732187",
+"contact:phone": "+39 0187 734424",
+"name": "Biblioteca dell'Ufficio Inventario dei Beni Culturali della Diocesi",
+"ref": "GB00000419"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+87.49,
+-116.46
+]
+},
+"properties": {
+"osm": "node/3822359189",
+"kind": "point",
+"tipo": "amenity=fountain",
+"amenity": "fountain",
+"name": "Resistenza"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-2.48,
+-31.09
+]
+},
+"properties": {
+"osm": "node/4867333700",
+"kind": "point",
+"tipo": "highway=bus_stop",
+"bench": "yes",
+"bin": "yes",
+"bus": "yes",
+"departures_board": "yes",
+"highway": "bus_stop",
+"lit": "yes",
+"name": "Verdi",
+"public_transport": "platform",
+"ref": "SP117",
+"shelter": "yes",
+"tactile_paving": "no",
+"trolleybus": "yes",
+"wikidata": "Q111988479"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+5.18,
+23.5
+]
+},
+"properties": {
+"osm": "node/4867333701",
+"kind": "point",
+"tipo": "highway=bus_stop",
+"bench": "yes",
+"bin": "no",
+"bus": "yes",
+"departures_board": "realtime",
+"highway": "bus_stop",
+"lit": "yes",
+"name": "Verdi",
+"public_transport": "platform",
+"ref": "SP116",
+"shelter": "yes",
+"tactile_paving": "no",
+"trolleybus": "yes",
+"wikidata": "Q111988479"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+59.05,
+-5.37
+]
+},
+"properties": {
+"osm": "node/5030285500",
+"kind": "point",
+"tipo": "man_made=obelisk",
+"man_made": "obelisk",
+"motor_vehicle": "no"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+119.0,
+33.46
+]
+},
+"properties": {
+"osm": "node/5119322606",
+"kind": "point",
+"tipo": "highway=crossing",
+"crossing": "zebra",
+"highway": "crossing"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+117.61,
+47.64
+]
+},
+"properties": {
+"osm": "node/5119322608",
+"kind": "point",
+"tipo": "highway=crossing",
+"crossing": "zebra",
+"highway": "crossing"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-28.22,
+-133.13
+]
+},
+"properties": {
+"osm": "node/6528456786",
+"kind": "point",
+"tipo": "amenity=restaurant",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "24",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Via Giovanni Minzoni",
+"amenity": "restaurant",
+"name": "La Posta",
+"website": "http://www.lapostadiclaudio.com"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+19.36,
+31.61
+]
+},
+"properties": {
+"osm": "node/6742075388",
+"kind": "point",
+"tipo": "amenity=drinking_water",
+"amenity": "drinking_water",
+"bottle": "yes",
+"man_made": "water_tap",
+"wheelchair": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-32.13,
+-27.62
+]
+},
+"properties": {
+"osm": "node/6742076586",
+"kind": "point",
+"tipo": "amenity=drinking_water",
+"amenity": "drinking_water",
+"man_made": "water_tap"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+106.24,
+2.36
+]
+},
+"properties": {
+"osm": "node/7142083994",
+"kind": "point",
+"tipo": "office=government",
+"government": "social_welfare",
+"name": "INPS",
+"office": "government"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-33.6,
+12.63
+]
+},
+"properties": {
+"osm": "node/7674136277",
+"kind": "point",
+"tipo": "amenity=atm",
+"amenity": "atm",
+"brand": "Postamat",
+"brand:wikidata": "Q3909447",
+"cash_in": "yes",
+"check_date": "2025-06-12",
+"currency:EUR": "yes",
+"network": "Postamat",
+"opening_hours": "24/7",
+"operator": "Poste Italiane",
+"operator:wikidata": "Q495026"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+77.52,
+50.23
+]
+},
+"properties": {
+"osm": "node/9595879089",
+"kind": "point",
+"tipo": "amenity=cafe",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "16/17",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Piazza Giuseppe Verdi",
+"amenity": "cafe",
+"name": "Bar Tonelli",
+"outdoor_seating": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-40.47,
+-86.8
+]
+},
+"properties": {
+"osm": "node/9726135702",
+"kind": "point",
+"tipo": "amenity=bank",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:postcode": "19100",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Piazza Giuseppe Verdi",
+"amenity": "bank",
+"brand": "Crédit Agricole",
+"brand:wikidata": "Q2938832",
+"email": "cu00162caitalia@credit-agricole.it",
+"name": "Crédit Agricole",
+"phone": "+39 0187 752011"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-42.53,
+-87.8
+]
+},
+"properties": {
+"osm": "node/9726135703",
+"kind": "point",
+"tipo": "amenity=atm",
+"amenity": "atm",
+"brand": "Crédit Agricole",
+"brand:wikidata": "Q2938832",
+"email": "cu00162caitalia@credit-agricole.it",
+"name": "Crédit Agricole",
+"operator": "Crédit Agricole",
+"operator:wikidata": "Q2938832",
+"phone": "+39 0187 752011"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-67.61,
+-84.99
+]
+},
+"properties": {
+"osm": "node/10960386107",
+"kind": "point",
+"tipo": "highway=crossing",
+"crossing": "zebra",
+"highway": "crossing",
+"tactile_paving": "no"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-54.77,
+-85.92
+]
+},
+"properties": {
+"osm": "node/10960386108",
+"kind": "point",
+"tipo": "highway=crossing",
+"crossing": "zebra",
+"highway": "crossing",
+"tactile_paving": "no"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+57.36,
+87.43
+]
+},
+"properties": {
+"osm": "node/10960386121",
+"kind": "point",
+"tipo": "highway=crossing",
+"crossing": "zebra",
+"crossing:island": "no",
+"highway": "crossing",
+"kerb": "lowered",
+"tactile_paving": "no"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+79.1,
+86.24
+]
+},
+"properties": {
+"osm": "node/10960386122",
+"kind": "point",
+"tipo": "highway=crossing",
+"crossing": "zebra",
+"highway": "crossing",
+"kerb": "lowered",
+"tactile_paving": "no"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+11.61,
+129.62
+]
+},
+"properties": {
+"osm": "node/11020008529",
+"kind": "point",
+"tipo": "highway=crossing",
+"crossing": "uncontrolled",
+"crossing:markings": "yes",
+"highway": "crossing"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+52.58,
+16.48
+]
+},
+"properties": {
+"osm": "node/11111228038",
+"kind": "point",
+"tipo": "shop=pastry",
+"shop": "pastry"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+71.07,
+42.17
+]
+},
+"properties": {
+"osm": "node/11111237435",
+"kind": "point",
+"tipo": "amenity=ice_cream",
+"amenity": "ice_cream"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+111.42,
+26.45
+]
+},
+"properties": {
+"osm": "node/11125825132",
+"kind": "point",
+"tipo": "power=substation",
+"operator": "E-Distribuzione S.p.A.",
+"operator:wikidata": "Q3725215",
+"operator:wikipedia": "it:E-distribuzione",
+"power": "substation",
+"ref": "482948",
+"substation": "minor_distribution",
+"voltage": "15000;400"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-9.48,
+61.94
+]
+},
+"properties": {
+"osm": "node/11132319980",
+"kind": "point",
+"tipo": "power=substation",
+"name": "Dei Colli",
+"operator": "e-distribuzione S.p.A.",
+"operator:wikidata": "Q3725215",
+"operator:wikipedia": "it:E-distribuzione",
+"power": "substation",
+"ref": "145671",
+"substation": "minor_distribution",
+"voltage": "15000;400"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+25.39,
+67.72
+]
+},
+"properties": {
+"osm": "node/11403837602",
+"kind": "point",
+"tipo": "altro",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "15",
+"addr:postcode": "19121",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Piazza Giuseppe Verdi",
+"wheelchair": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+78.21,
+106.27
+]
+},
+"properties": {
+"osm": "node/11878711884",
+"kind": "point",
+"tipo": "shop=bakery",
+"check_date:opening_hours": "2024-05-04",
+"indoor_seating": "no",
+"name": "Magie da Formo",
+"opening_hours:signed": "no",
+"outdoor_seating": "no",
+"payment:credit_cards": "yes",
+"payment:debit_cards": "yes",
+"shop": "bakery",
+"takeaway": "only",
+"wheelchair": "no"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-85.52,
+-31.67
+]
+},
+"properties": {
+"osm": "node/12079838192",
+"kind": "point",
+"tipo": "amenity=restaurant",
+"amenity": "restaurant",
+"name": "Osteria Da Bartali",
+"opening_hours": "We-Mo 12:30-14:30,19:30-22:30"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-20.73,
+-115.66
+]
+},
+"properties": {
+"osm": "node/12549153174",
+"kind": "point",
+"tipo": "highway=crossing",
+"crossing": "uncontrolled",
+"crossing:markings": "yes",
+"highway": "crossing"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-22.32,
+-108.57
+]
+},
+"properties": {
+"osm": "node/12549153176",
+"kind": "point",
+"tipo": "highway=crossing",
+"crossing": "uncontrolled",
+"crossing:markings": "yes",
+"highway": "crossing"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-29.17,
+-108.37
+]
+},
+"properties": {
+"osm": "node/12549153178",
+"kind": "point",
+"tipo": "highway=crossing",
+"crossing": "uncontrolled",
+"crossing:markings": "yes",
+"highway": "crossing"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-28.22,
+-115.15
+]
+},
+"properties": {
+"osm": "node/12549153180",
+"kind": "point",
+"tipo": "highway=crossing",
+"crossing": "uncontrolled",
+"crossing:markings": "yes",
+"highway": "crossing"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+13.2,
+-68.92
+]
+},
+"properties": {
+"osm": "node/12549153182",
+"kind": "point",
+"tipo": "highway=crossing",
+"crossing": "uncontrolled",
+"crossing:markings": "yes",
+"highway": "crossing"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+19.18,
+-69.98
+]
+},
+"properties": {
+"osm": "node/12549153184",
+"kind": "point",
+"tipo": "highway=crossing",
+"crossing": "uncontrolled",
+"crossing:markings": "yes",
+"highway": "crossing"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+19.46,
+-61.94
+]
+},
+"properties": {
+"osm": "node/12549153187",
+"kind": "point",
+"tipo": "highway=crossing",
+"crossing": "uncontrolled",
+"crossing:markings": "yes",
+"highway": "crossing"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+63.41,
+-12.87
+]
+},
+"properties": {
+"osm": "node/12549153190",
+"kind": "point",
+"tipo": "highway=crossing",
+"crossing": "uncontrolled",
+"crossing:markings": "yes",
+"highway": "crossing"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+69.07,
+-14.16
+]
+},
+"properties": {
+"osm": "node/12549153192",
+"kind": "point",
+"tipo": "highway=crossing",
+"crossing": "uncontrolled",
+"crossing:markings": "yes",
+"highway": "crossing"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+106.26,
+34.97
+]
+},
+"properties": {
+"osm": "node/12549153195",
+"kind": "point",
+"tipo": "highway=crossing",
+"crossing": "uncontrolled",
+"crossing:markings": "yes",
+"highway": "crossing"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-38.22,
+-25.26
+]
+},
+"properties": {
+"osm": "node/12833953010",
+"kind": "point",
+"tipo": "amenity=waste_basket",
+"amenity": "waste_basket"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-72.35,
+67.98
+]
+},
+"properties": {
+"osm": "node/12874927639",
+"kind": "point",
+"tipo": "altro",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "42/a",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Via Tolone"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-46.9,
+-19.85
+]
+},
+"properties": {
+"osm": "node/12908888231",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "23",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Via del Torretto",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-140.81,
+-26.67
+]
+},
+"properties": {
+"osm": "node/12908893069",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "43",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Via del Torretto",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-50.83,
+-16.49
+]
+},
+"properties": {
+"osm": "node/12908902194",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "25",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Via del Torretto",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-88.08,
+-18.69
+]
+},
+"properties": {
+"osm": "node/12908914333",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "55",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Via del Torretto",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-108.87,
+-23.46
+]
+},
+"properties": {
+"osm": "node/12908925837",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "47",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Via del Torretto",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-54.51,
+-13.36
+]
+},
+"properties": {
+"osm": "node/12908932743",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "27",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Via del Torretto",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-79.97,
+-13.74
+]
+},
+"properties": {
+"osm": "node/12908935526",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "59",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Via del Torretto",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-71.56,
+-8.48
+]
+},
+"properties": {
+"osm": "node/12908936014",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "63",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Via del Torretto",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-33.35,
+18.46
+]
+},
+"properties": {
+"osm": "node/12908937121",
+"kind": "point",
+"tipo": "amenity=post_box",
+"amenity": "post_box"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-93.09,
+-20.65
+]
+},
+"properties": {
+"osm": "node/12908938477",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "53",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Via del Torretto",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-65.19,
+-4.61
+]
+},
+"properties": {
+"osm": "node/12908943514",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "67",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Via del Torretto",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-76.21,
+-11.59
+]
+},
+"properties": {
+"osm": "node/12908945814",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "61",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Via del Torretto",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+98.64,
+-35.83
+]
+},
+"properties": {
+"osm": "node/13030974235",
+"kind": "point",
+"tipo": "amenity=vending_machine",
+"amenity": "vending_machine",
+"check_date": "2025-07-27",
+"vending": "parking_tickets"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-82.09,
+-76.99
+]
+},
+"properties": {
+"osm": "node/13030974238",
+"kind": "point",
+"tipo": "amenity=bank",
+"amenity": "bank",
+"brand": "Generali",
+"brand:wikidata": "Q670482",
+"check_date": "2025-07-27",
+"name": "Generali"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+101.75,
+-98.47
+]
+},
+"properties": {
+"osm": "node/13030974240",
+"kind": "point",
+"tipo": "amenity=vending_machine",
+"amenity": "vending_machine",
+"check_date": "2025-07-27",
+"vending": "parking_tickets"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-40.41,
+-51.12
+]
+},
+"properties": {
+"osm": "node/13045313005",
+"kind": "point",
+"tipo": "tourism=artwork",
+"artist_name": "Daniel Buren",
+"artwork_type": "arch",
+"name": "Archi di Daniel Buren",
+"tourism": "artwork",
+"wikidata": "Q113388745"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+5.65,
+-138.99
+]
+},
+"properties": {
+"osm": "node/13057442152",
+"kind": "point",
+"tipo": "highway=crossing",
+"crossing": "uncontrolled",
+"crossing:markings": "yes",
+"highway": "crossing"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+45.9,
+-93.39
+]
+},
+"properties": {
+"osm": "node/13057442153",
+"kind": "point",
+"tipo": "highway=crossing",
+"crossing": "uncontrolled",
+"crossing:markings": "yes",
+"highway": "crossing"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-78.95,
+-64.68
+]
+},
+"properties": {
+"osm": "node/13057442157",
+"kind": "point",
+"tipo": "highway=crossing",
+"crossing": "uncontrolled",
+"crossing:markings": "yes",
+"highway": "crossing"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-84.78,
+-26.84
+]
+},
+"properties": {
+"osm": "node/13112370585",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "64",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Via del Torretto",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-129.12,
+-33.18
+]
+},
+"properties": {
+"osm": "node/13112370586",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "52",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Via del Torretto",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-138.32,
+-33.5
+]
+},
+"properties": {
+"osm": "node/13112383885",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "48",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Via del Torretto",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-64.77,
+-15.5
+]
+},
+"properties": {
+"osm": "node/13112392746",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "74",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Via del Torretto",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-145.28,
+-34.09
+]
+},
+"properties": {
+"osm": "node/13112401681",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "44",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Via del Torretto",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-47.3,
+-23.53
+]
+},
+"properties": {
+"osm": "node/13112405276",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "12",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Piazza Giuseppe Verdi",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-120.24,
+-36.77
+]
+},
+"properties": {
+"osm": "node/13112410947",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "53",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Via del Torretto",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-61.52,
+-13.66
+]
+},
+"properties": {
+"osm": "node/13112411162",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "76",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Via del Torretto",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-68.13,
+-17.41
+]
+},
+"properties": {
+"osm": "node/13112411164",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "72",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Via del Torretto",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-72.23,
+-19.74
+]
+},
+"properties": {
+"osm": "node/13112411165",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "70",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Via del Torretto",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-134.9,
+-33.38
+]
+},
+"properties": {
+"osm": "node/13112417624",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "50",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Via del Torretto",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-90.97,
+-29.19
+]
+},
+"properties": {
+"osm": "node/13112422918",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "60",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Via del Torretto",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+39.92,
+-95.96
+]
+},
+"properties": {
+"osm": "node/13112751592",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "1",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Via Massimo d'Azeglio",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-67.5,
+-95.43
+]
+},
+"properties": {
+"osm": "node/13112771247",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "66",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Via Domenico Chiodo",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-38.05,
+-78.58
+]
+},
+"properties": {
+"osm": "node/13112798995",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "41",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Piazza Giuseppe Verdi",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-86.85,
+-117.61
+]
+},
+"properties": {
+"osm": "node/13112813046",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "52",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Via Domenico Chiodo",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-33.3,
+-73.13
+]
+},
+"properties": {
+"osm": "node/13112813047",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "39",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Piazza Giuseppe Verdi",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-69.81,
+-98.07
+]
+},
+"properties": {
+"osm": "node/13112818540",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "64",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Via Domenico Chiodo",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-29.37,
+-68.61
+]
+},
+"properties": {
+"osm": "node/13112818541",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "37",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Piazza Giuseppe Verdi",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+51.39,
+-86.09
+]
+},
+"properties": {
+"osm": "node/13112820116",
+"kind": "point",
+"tipo": "amenity=vending_machine",
+"amenity": "vending_machine",
+"vending": "parking_tickets"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-24.92,
+-63.49
+]
+},
+"properties": {
+"osm": "node/13112820967",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "34",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Piazza Giuseppe Verdi",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-7.81,
+-53.81
+]
+},
+"properties": {
+"osm": "node/13112821519",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "19",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Via Massimo d'Azeglio",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-22.43,
+-62.56
+]
+},
+"properties": {
+"osm": "node/13112821839",
+"kind": "point",
+"tipo": "shop=bakery",
+"name": "casalini punto caldo",
+"ref": "12",
+"shop": "bakery"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+72.6,
+-84.45
+]
+},
+"properties": {
+"osm": "node/13112821840",
+"kind": "point",
+"tipo": "amenity=bench",
+"amenity": "bench",
+"backrest": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-65.44,
+-93.09
+]
+},
+"properties": {
+"osm": "node/13112822088",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "68",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Via Domenico Chiodo",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-80.11,
+-109.88
+]
+},
+"properties": {
+"osm": "node/13112825831",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "56",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Via Domenico Chiodo",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-64.97,
+-92.54
+]
+},
+"properties": {
+"osm": "node/13112826451",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "70",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Via Domenico Chiodo",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-42.87,
+-84.14
+]
+},
+"properties": {
+"osm": "node/13112830011",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "43",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Piazza Giuseppe Verdi",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-83.93,
+-114.27
+]
+},
+"properties": {
+"osm": "node/13112831314",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "54",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Via Domenico Chiodo",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-76.82,
+-106.11
+]
+},
+"properties": {
+"osm": "node/13112831437",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "58",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Via Domenico Chiodo",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-26.31,
+-65.08
+]
+},
+"properties": {
+"osm": "node/13112833014",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "35",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Piazza Giuseppe Verdi",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-23.49,
+-61.84
+]
+},
+"properties": {
+"osm": "node/13112834906",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "33",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Piazza Giuseppe Verdi",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-74.55,
+-103.52
+]
+},
+"properties": {
+"osm": "node/13112835013",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "60",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Via Domenico Chiodo",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-21.55,
+-59.6
+]
+},
+"properties": {
+"osm": "node/13112835014",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "32",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Piazza Giuseppe Verdi",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-10.78,
+-51.22
+]
+},
+"properties": {
+"osm": "node/13112835308",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "5",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Via Massimo d'Azeglio",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-5.84,
+-55.54
+]
+},
+"properties": {
+"osm": "node/13112835402",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "17",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Via Massimo d'Azeglio",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-35.75,
+-75.94
+]
+},
+"properties": {
+"osm": "node/13112835502",
+"kind": "point",
+"tipo": "entrance",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "40",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Piazza Giuseppe Verdi",
+"entrance": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+95.21,
+-35.87
+]
+},
+"properties": {
+"osm": "node/13118848964",
+"kind": "point",
+"tipo": "highway=crossing",
+"crossing": "uncontrolled",
+"crossing:markings": "yes",
+"highway": "crossing"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+104.5,
+-43.92
+]
+},
+"properties": {
+"osm": "node/13118848965",
+"kind": "point",
+"tipo": "highway=crossing",
+"crossing": "uncontrolled",
+"crossing:markings": "yes",
+"highway": "crossing"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+103.47,
+-36.66
+]
+},
+"properties": {
+"osm": "node/13118848966",
+"kind": "point",
+"tipo": "highway=crossing",
+"crossing": "uncontrolled",
+"crossing:markings": "yes",
+"highway": "crossing"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+88.97,
+39.5
+]
+},
+"properties": {
+"osm": "node/13142221203",
+"kind": "point",
+"tipo": "office=therapist",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "19",
+"addr:place": "Piazza Giuseppe Verdi",
+"addr:postcode": "19121",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"health_facility:type": "office",
+"healthcare": "yes",
+"healthcare:speciality": "psychology",
+"medical_system:western": "yes",
+"name": "Dott.ssa Giorgia Bertonati, Psicologa",
+"office": "therapist",
+"type": "health",
+"website": "https://giorgiabertonatipsicologa.it"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-66.3,
+-17.35
+]
+},
+"properties": {
+"osm": "node/13319487870",
+"kind": "point",
+"tipo": "amenity=driving_school",
+"amenity": "driving_school",
+"level": "0",
+"license_classes": "A;A1;B;AM;A2;GA",
+"name": "Autoscuola Ligure",
+"phone": "+39 0187 739520",
+"wheelchair": "yes"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-51.18,
+5.03
+]
+},
+"properties": {
+"osm": "node/13341212289",
+"kind": "point",
+"tipo": "amenity=police",
+"amenity": "police",
+"name": "Polizia Postale",
+"name:wikidata": "Q3907570",
+"not:operator:wikidata": "Q897817",
+"operator": "Polizia Postale",
+"operator:wikidata": "Q3907570"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-128.39,
+-33.28
+]
+},
+"properties": {
+"osm": "node/13367710399",
+"kind": "point",
+"tipo": "office=estate_agent",
+"name": "Tecnorete",
+"office": "estate_agent"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+108.5,
+92.22
+]
+},
+"properties": {
+"osm": "node/13570375168",
+"kind": "point",
+"tipo": "amenity=townhall",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "2",
+"addr:postcode": "19124",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"addr:street": "Via Vittorio Veneto",
+"amenity": "townhall",
+"name": "Provincia della Spezia",
+"phone": "+39 0187 74 21",
+"townhall:type": "province"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.08,
+79.65
+]
+},
+"properties": {
+"osm": "node/13622472452",
+"kind": "point",
+"tipo": "highway=crossing",
+"crossing": "unmarked",
+"crossing:markings": "no",
+"highway": "crossing"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+56.21,
+88.49
+]
+},
+"properties": {
+"osm": "node/13721162200",
+"kind": "point",
+"tipo": "highway=crossing",
+"crossing": "uncontrolled",
+"crossing:markings": "yes",
+"highway": "crossing"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-75.41,
+-67.79
+]
+},
+"properties": {
+"osm": "node/13993573662",
+"kind": "point",
+"tipo": "highway=crossing",
+"crossing": "uncontrolled",
+"crossing:markings": "yes",
+"highway": "crossing"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+68.33,
+40.42
+]
+},
+"properties": {
+"osm": "node/14155691810",
+"kind": "point",
+"tipo": "office=therapist",
+"addr:city": "La Spezia",
+"addr:country": "IT",
+"addr:housenumber": "19",
+"addr:place": "Piazza Giuseppe Verdi",
+"addr:postcode": "19121",
+"addr:province": "SP",
+"addr:state": "Liguria",
+"email": "studiointegratopverdi19@gmail.com",
+"health_facility:for": "adult;child;senior;youth",
+"health_facility:type": "office",
+"healthcare": "psychotherapist",
+"healthcare:speciality": "psychology;psychotherapist;pedagogics;emdr",
+"medical_system:western": "yes",
+"name": "Studio Integrato di Psicoterapia EMDR e Psicopedagogia",
+"office": "therapist",
+"operator": "Studio Integrato di Psicoterapia EMDR e Psicopedagogia",
+"phone": "+39 344 4128273"
+}
+}
+]
+}

@@ -1658,6 +1658,153 @@ illuminano vicino allo spawn con la scritta a terra "VAI VERSO PIAZZA GARIBALDI"
 
 ---
 
+## Prossima zona a teletrasporto (scelta)
+- [x] (geo-scout, 2026-11-28) Confronto di 9 candidate in `ref/candidate_prossima_zona.md` (OSM, DB Geotopografico NC5 Regione Liguria
+      CC BY 4.0 con **altezze in gronda reali** per il 97-100 % degli edifici, Commons, Panoramax, Wikipedia; foto dell'utente escluse dal
+      punteggio). Raccomandazione: **1ª Piazza Verdi** (archi di Buren, Poste), **alternativa Via del Prione** (403 foto Panoramax, si attacca a
+      Garibaldi), terza Piazza Europa + Cristo Re.
+- [x] (utente, 2026-11-28) Zona scelta: **Piazza Verdi**. Archi di Buren **fedeli** (responsabilità dell'utente, da ricontrollare prima
+      della pubblicazione: `docs/CREDITS.md`).
+- [x] (geo-scout, 2026-11-28) Scheda `ref/piazza_verdi.md` + dati in `ref/piazza_verdi/` (OSM in terna locale allineata al progetto, origine
+      al centroide della piazza; **altezze NC5 in gronda per tutti i 39 edifici entro 40 m**, 4,8-30,3 m; Poste 14,7 m, torre 22,2 m),
+      24 foto libere in `ref/foto/piazza_verdi/web/` (`fonti.md`). Piazza 190,3 × 43,4 m, 8883 m², asse a az 41°. Portali di Buren
+      **[F] 3,2 × 2,8 m, sezione 0,40, passo ~3,8 m, 8-10 per filare** (O giallo/blu, E verde/arancio, specchi, fianchi a righe B/N).
+      Collocazione proposta **T = (−50000, 130000, 30000) uu** sopra il golfo (da verificare con i vertici del fondale).
+- [x] (utente, 2026-11-28) 16 catture Google Maps / Street View in `ref/foto/piazza verdi/` (cartella con lo spazio), deroga [SV].
+- [x] (geo-scout, 2026-11-28) **Foto dell'utente U1-U16 analizzate** (scheda §10b: punto di presa, direzione, contenuto, ritagli per
+      texture [SV]; U16 = vista 3D aerea, solo riferimento). **Portali di Buren (§5.2-5.6) [F]:** tre tipi (colorato, a specchio, nero a
+      righe); **10 per filare** + **4 neri a righe** agli attraversamenti X −40 e +35,5 (ruotati di 90°, verso le vie laterali) = **24**;
+      filare E dalla cavea: facce interne S S S S A V A V S S, facce esterne colorate (i 4 centrali bicolori A/V, i 2 di testata specchio
+      dentro e colore fuori) [F U1, U11, U15, C5]; filare O speculare (B-G-B-G-B dalla testata, 2 specchi di testata) [F U2, U5, U9, U13; 4
+      specchi lato cavea S]. Misure con scala dalla riga di Buren (5 righe × 8,7 cm sul fianco): **3,27 × 2,85 m, sezione 0,435, luce
+      2,40 × 2,415, passo ~5,8 m** (misurato 5,3-6,8; il vecchio 3,8 m da C5 è superato): i filari riempiono i settori (E X +41…+93,2,
+      O X −44…−96,2). Colonne di testa bianche microforate ~0,47 m × ~5,3 m (E X +37, O X −40); colonne della vasca centrale bianche a
+      righe verdi ~7 m, ≥ 2; vasca centrale ~17 × 2,8 m; cavea a 2 gradoni [F]. **Correzioni alla scheda:** tinte A/C (rosso-salmone)
+      e F/G (Liberty grigio) anche in §4 e `fonti.md` (C1, C4, C5); **C1 guarda a SW**, la collina grande è oltre Via Chiodo (§3, §10, §13);
+      **E senza mansarda né torrette** (le torrette sono di G); D crema-avorio, I beige-sabbia, L con basamento rosso e grande arco, M
+      Liberty ocra con mansarda, O salmone; corridoio in pietra grigia a toni variati (non scura), settore E a prati con aranci (~18-20),
+      settore O a vasche con cascatelle, fioriere, piattaforme e panchine in alluminio; bus ancora in servizio; nebulizzatori assenti.
+      Parodie dei nomi visti in §11; §16 ridotta a 7 domande. **Modifiche alla tranche 1 per blender-artist:** vedi la riga sotto.
+- [x] (blender-artist, 2026-11-28, fatto: vedi la riga "tranche 2" qui sotto) **Piazza Verdi, correzioni della tranche 1 dalle foto U1-U16** (scheda §4, §8, §13; prima dell'import in UEFN):
+      1. `SM_Verdi_Facciata_E`: togliere **mansarda e torrette** (tetto a padiglione in coppi, cornicione a mensole; U7, U12, U16) — torna
+         anche sotto la deroga di 8k tri; pasticceria con **tende rosse** "PASTICCERIA BIGNÈ DI BUREN" invece del pannello bordeaux (U7, U12).
+      2. `SM_Verdi_Facciata_G`: aggiungere **mansarda in ardesia ad abbaini e due torrette d'angolo** (C1, U13).
+      3. `SM_Verdi_Facciata_D`: tinta **crema-avorio chiaro** (non paglierino), timpani al 1° piano, PT a bugnato, persiane marroni (U12, U13).
+      4. `SM_Verdi_Facciata_I`: tinta **beige-sabbia calda** invece di `BugnatoLiscio_Bruno`; ingresso con portale e scalinata di 5-6
+         gradini al centro del fronte sulla piazza (U8, U15).
+      5. `SM_Verdi_Facciata_L`: basamento **rosso-salmone con un grande arco** a piano terra verso la piazza, piani alti crema-rosati
+         (U5, U13; [S] se l'arco non è del risvolto di F); `SM_Verdi_Facciata_M`: Liberty ocra **con mansarda ad abbaini** (U13).
+      6. `SM_Verdi_Fondale_Chiodo`: **togliere l'arco in asse**: in fondo la via scende libera e sale la collina grande (C1, U13, U14).
+      7. `T_Verdi_LastreScure` (corridoio e asse): **più chiara e a toni variati** (grigio-azzurro e grigio medio con ~15-20 % di lastre
+         beige/rosate; base ~(125, 125, 128) invece di (92, 96, 102)); striscia tattile **beige** (U1, U2, U5, U10).
+      8. `SM_Verdi_Suolo_Est`: ai lati del corridoio **prati** con fasce pavimentate trasversali invece dei campi di graniglia (U10, U16);
+         `SM_Verdi_Suolo_Ovest`: lasciare (o ricavare) le due **vasche** ai lati del corridoio, ribassate ~0,15 m verso il corridoio con
+         muro di ~0,5 m verso i marciapiedi (U2, U3, U9) — oppure rimandare alla tranche 2 se le vasche saranno mesh a parte.
+      9. `SM_Verdi_Facciata_A/C/F` già corrette nella tranche 1 (A/C rossi, F Liberty con archi a piano terra): **confermate** da U4, U9, U13.
+- [ ] (utente) Domande residue della scheda §16 (filare O visto dalla cavea, una misura col metro o i passi fra due portali, colonne della
+      vasca, Poste di fronte e fontana di giorno, vasche, arco di testata).
+- [x] (blender-artist, 2026-11-28) **Piazza Verdi, tranche 1** (senza portali né colonne di Buren) in `blender/piazza_verdi.blend`, script
+      `blender/scripts/verdi_dati.py`, `_tex.py`, `_facciate.py` (riusa il generatore Garibaldi), `_suolo.py`, `_poste.py`, `_fondali.py`,
+      `_export.py`. **87 FBX** in `exports/piazza_verdi/` (29 asset × LOD0/1/2; LOD0 con UCX ed Embed Textures, LOD1/2 con rotazione cotta),
+      tutti con origine (0,0,0) della terna locale → in UEFN tutti nel punto T (CSV `exports/piazza_verdi/verdi_posizioni.csv`: metri,
+      uu relativi a T e assoluti con T = (−50000, 130000, 30000), yaw 0). Triangoli LOD0 / LOD1 / LOD2:
+      `SM_Verdi_Poste` 2667 / 2433 / 771 (66,4 × 34,8 × 24,4 m; torre gronda Z 22,88 NC5, orologio, feritoia, 3 finestre ad arco per lato,
+      9 nicchie con arcata e finestra, fascia in mattoni, gradinata di 10 alzate fino a Z 1,6, scalinata angolare E fino a Z 3,2 [S], gradoni
+      O [S], 2 pennoni 18 m; 22 UCX + rampa convessa). Facciate `SM_Verdi_Facciata_<A…G, I, L…O>` (12, con B corpo basso): A 3255, B 112,
+      C 3334, D 7136, **E 10368** (93 m di fronte con risvolti, mansarda e 2 torrette), F 5614, G 5618, I 4580, L 4950, M 6112, N 3224, O 4149
+      (LOD1 ~60-70 %, LOD2 ~8-12 %); gronde reali NC5, zoccolo dove il piede è sopra la piazza (F/G +0,23, I +0,91, N +0,28). Suolo per
+      settori `SM_Verdi_Suolo_Ovest/Centro/Est/TestataO/TestataE` (304/418/346/140/182 tri; cavea −0,90 con gradone a −0,45 e rampe in asse
+      [S], corsie bus, canalette, sedute-cordolo h 0,45, attraversamenti in cubetti X −40 e in lastre X +35,5, zebre OSM, marciapiedi +12 cm
+      sulle vie di testata; UCX a box + 2 rampe convesse). Fondali `SM_Verdi_Fondale_*` (11, 1334-3700 tri): Chiodo (arco del portico),
+      Veneto (sagoma della collina), TommaseoN/S, XXSettembreN/S, Azeglio, Micca (obelisco), Torretto (Scalinata Fillia [S]), Colli,
+      RetroPoste (Grattacielo Bibbiani 41 m e due palazzi di seconda linea, quote NC5). Texture nuove procedurali in
+      `blender/textures/piazza_verdi/` (CREDITS). Render `docs/qa/arte_verdi_{generale,arrivo,poste,c1,c4}.png` e confronti foto/render
+      `arte_verdi_{poste,c1,c4}_confronto.png`. **Correzione della scheda §4:** rosso-salmone su A/C, Liberty grigio su F/G (vedi log).
+      **Per uefn-builder:** materiali nuovi `M_Verdi_*` (14) + riuso dei `M_Garibaldi_*` già in UEFN; verificare il limite di memoria.
+- [x] (blender-artist, 2026-11-28) **Piazza Verdi, ritocchi prima dell'import** (copia di sicurezza `blender/piazza_verdi_pre_ritocchi.blend`;
+      FBX sovrascritti, stessi nomi). `SM_Verdi_Poste` v2 **4063 / 2763 / 1129 tri** (66,5 × 34,9 × 24,8 m): piloni con lesene fra nicchie
+      profonde 0,60, arcate con spallette 0,45 e ghiera, finestre strombate, cornice marcapiano a due ordini e cornicione a tre, davanzale
+      continuo nella fascia in mattoni; torre con cornice di cella, archi con ghiera, orologio a 12 tacche romboidali **senza quadrante**
+      [F C10], feritoia incorniciata, tetto in coppi; tetti a padiglione con sporto, frontalino, colmi e 3 comignoli; scalinata E a cascata con
+      fioriere; **nessuna insegna** (in C10 non c'è; bancomat giallo generico). Texture `T_Verdi_TravertinoConci` (miele, conci di tinte
+      diverse, colature nere) e `T_Verdi_Mattoni` (più bruni) rigenerate. Fondali con **terreno reale dal DEM Copernicus** e texture del
+      fondale dell'isola (materiali `M_Fondale_Colline_N/NE/SO/O` già in UEFN): `SM_Verdi_Fondale_Veneto` 4362 / 2910 / 1160 (via
+      prolungata fino a X 390 con case semplici e chiusura bassa; cresta reale a 4,2-4,7 km, 2,5-4,5°) e `SM_Verdi_Fondale_Chiodo`
+      3579 / 1679 / 983 (Monte Parodi/Biassa a 3-4 km, 8-10°). `SM_Verdi_Fondale_RetroPoste` 2178 / 1554 / **42** (LOD2 = soli volumi).
+      **Nota:** la "collina grande" di C1 e C4 è verso SW (Via Chiodo), non verso Via Veneto: C1 guarda a SW (EXIF az 225 corretto),
+      la scheda §10 la dava verso NE. Render `docs/qa/arte_verdi_poste.png`, `_poste_confronto.png`, `_generale.png` rifatti.
+- [x] (uefn-builder, 2026-11-28, ripreso e chiuso: vedi la riga "Import e posa ... tranche 1 corretta + tranche 2" sotto) **Import e posa di Piazza Verdi tranche 1 in UEFN**. Il 2026-11-28 è stato **sospeso prima dell'import** per la memoria.
+      Stato dell'editor: 659 attori, 0 pacchetti sporchi, nessun asset Verdi presente. Memoria privata dell'editor **18,3 GB** (picco 19,8),
+      impegno di sistema libero **2,0 GB su 39,6**, RAM fisica libera 2,0 GB (Blender aperto con 3,2 GB): è lo stesso quadro del crash per
+      file di paging esaurito del 26/11. Fatto solo il controllo di T = (−50000, 130000, 30000): nessun triangolo di `SM_Fondale_Tenda` né di
+      `_Colline_S/_SE/_SO` sopra il quadrato di ±400 m (il vertice più vicino è a 651 m, su `Colline_S`) e nessun altro attore entro 400 m,
+      quindi **T è valido**. Da riprendere dopo il riavvio di UEFN (ed eventualmente la chiusura di Blender).
+- [x] (uefn-builder, 2026-11-28) **Import e posa di Piazza Verdi in UEFN (tranche 1 corretta + tranche 2 Buren)** in T = (−50000, 130000,
+      30000). Dettagli in `docs/uefn_arte.md` §59. 35 asset × 3 LOD (**102 074 / 58 855 / 14 165 tri**, uguali ai numeri qui sopra) in
+      `LaSpezia/Arte/PiazzaVerdi/*`, UCX = convessi, 0 sezioni su slot sbagliati; 48 texture (44 + 4 costanti 8 px per le tinte piene),
+      **27 MI nuove** `MI_Verdi_*` (portali: Specchio, Profilo, Arancio, Verde, Giallo, Blu, NeroOpaco, Bianco, VetroVerde, Righe,
+      Microforata), riusate `MI_Garibaldi_*` (acqua delle vasche = `MI_Garibaldi_Acqua`), `MI_Fondale_Colline_*`, `MI_Morin_Prato`,
+      `MI_Albero_Platano_Corteccia`. Attori **659 → 719**: 29 in T, 24 portali singoli con materiali per istanza dal CSV, 4 colonne, vasca,
+      2 HISM aranci (10 + 10), Outliner `Arte/PiazzaVerdi/*`, `LDMaxDrawDistance` 40000. **Nanite escluso sui componenti**
+      (`disallow_nanite`): con Nanite la distanza di taglio era ignorata e la piazza si vedeva in cielo dallo spawn; ora dallo spawn solo cielo.
+      **`Verdi_Fondale_Veneto` e `_Chiodo` nascosti in gioco** (terreno DEM fino a 5,9 km: sfera d'ingombro di 3,5 km, non nascondibili con la
+      distanza). Verifiche: cavea −0,90, gradone −0,45, vasche O collisione −0,30, portali con luce libera e collisione su montanti/architrave.
+      Validazione 111/111 asset + 60/60 attori, 0 pacchetti sporchi. Catture `docs/qa/uefn_verdi_{generale,buren,poste}.png`. Memoria di
+      sistema libera 7,22 GB → 5,31 GB (minimo 4,87). Temporanei: 70 `_Temp/TMPV_*` senza referencer (eliminabili con conferma).
+      Nessun device/teletrasporto creato (sblocco non deciso). **Aperti:** (blender-artist) fondali Veneto/Chiodo da separare in mesh compatte;
+      fessure suolo/facciata D 0,21-0,80 m, I 0,65, F 0,40, E 0,30; 10 sbocchi delle vie senza pavimento né fondo (barriere come Garibaldi
+      quando si decide lo sblocco, o UCX nei fondali); specchi "cromati" nelle catture (da verificare in gioco con Lumen); Memory Calculation
+      da leggere dopo un avvio dell'utente.
+- [x] (blender-artist, 2026-11-28) **Piazza Verdi, correzioni della tranche 1 + tranche 2 (opera di Buren, vasche, prati, aranci)**.
+      Copia di sicurezza `blender/piazza_verdi_pre_tranche2.blend`; FBX sovrascritti con gli stessi nomi + 18 nuovi (6 asset × LOD0/1/2) in
+      `exports/piazza_verdi/`, preset CLAUDE.md §4 (morin_export, LOD0 con UCX ed Embed Textures). Script nuovi `verdi_buren.py`,
+      `verdi_verde.py`; aggiornati `verdi_dati/_tex/_facciate/_suolo/_fondali/_export.py` e `garibaldi_facciate.py` (chiave opzionale
+      `pt_big`, Garibaldi invariato). Triangoli LOD0 / LOD1 / LOD2 e misure:
+      **Correzioni:** `Facciata_E` 10354 / 6986 / 764 (56,0 × 29,0 × 26,3 m): senza mansarda né torrette, pasticceria con 3 tende rosse
+      "PASTICCERIA" / "PASTICCERIA BIGNÈ DI BUREN"; **resta sopra gli 8k** (le tende con testo valgono ~1,1k, gli archi del PT ~1,3k: deroga
+      confermata nel log). `Facciata_G` 5804 / 3876 / 542 (26,4 × 14,6 × 39,3 m): mansarda in ardesia ad abbaini + 2 torrette a padiglione.
+      `Facciata_D` 7205 / 4903 / 556: crema-avorio (`M_Garibaldi_Intonaco_Avorio`), timpani al 1° piano, PT a bugnato crema, persiane marroni.
+      `Facciata_I` 4724 / 3260 / 312 (53,7 × 21,4 × 25,8 m): bugnato beige-sabbia (`M_Verdi_BugnatoLiscio_Sabbia`), portone 2,8 × 4,7 m al
+      centro del fronte con paraste bugnate e trabeazione, **scalinata di 6 gradini** 9 × 2,0 m fino al piede NC5 (+0,91), UCX a cuneo.
+      `Facciata_L` 5067 / 3281 / 415: piani alti crema-rosati (`M_Verdi_Intonaco_CremaRosa`), basamento rosso-salmone ad archi con il
+      **grande arco 4,2 × 5,4 m** sul fronte verso la piazza vicino a Via Chiodo (lasciato su L come in scheda §4: in U13 è sulla casa di
+      testata a destra dell'asse; [S] se fosse il risvolto di F), niente mansarda. `Facciata_M` 6232 / 4040 / 520: giallo, mansarda ad
+      abbaini. `Facciata_A` 3407 (+ "ELEGANZA IN PIAZZA") e `_F` 5843 (+ "LA FARFALLA DI PIAZZA VERDI") riesportate per le insegne.
+      `Fondale_Chiodo` 3540 / 1652 / 956: **niente arco in asse**, case di testata ribassate di 6 m (la via "scende") e collina DEM libera.
+      `T_Verdi_LastreScure` rigenerata (base (125,125,128), grigio-azzurro / grigio medio + ~18 % beige e rosate), striscia tattile beige
+      rigata `M_Verdi_Tattile` (nuova). `Suolo_Ovest` 1092 / 736 / 504: **due vasche** ai lati del corridoio (acqua −0,15 `M_Garibaldi_Acqua`,
+      fondo −0,45, fascia di sfioro a raso verso il corridoio, muro-seduta in travertino h 0,50 verso le corsie con 10 cascatelle a lama,
+      3 piattaforme trasversali in lastre larghe 3 m, 12 fioriere tonde Ø 1,8 con prato, UCX 37). `Suolo_Est` 334 / 204 / 156: **prati**
+      (`M_Morin_Prato`) ai lati del corridoio con 5 fasce trasversali in lastre (2,4 m, fra i portali 1-2, 3-4, ...), cordoli h 0,12 verso le
+      corsie, niente sedute-cordolo. `Suolo_Centro` 418 / 244 / 224 (solo striscia tattile).
+      **Buren [BUREN]:** `SM_Verdi_Buren_Portale` **56 / 32 / 24** (0,435 × 3,27 × 2,85 m, luce 2,40 × 2,415, a terra; slot 0 `M_Verdi_Buren_FacciaA`
+      = faccia −X locale, 1 `_FacciaB` = +X, 2 `_Righe` = fianchi/sommità/intradosso a 5 righe B/N da 8,7 cm, 3 `_Profilo` = smusso metallico
+      di 2 cm sul bordo delle facce, solo LOD0; UCX 3 box). Varianti = materiali sugli slot 0/1: `M_Verdi_Buren_Specchio` (metallic 1,
+      roughness 0,03), `_Arancio` (225,70,35), `_Verde` (40,165,50), `_Giallo` (245,205,30), `_Blu` (30,140,215) (roughness 0,22),
+      `_NeroOpaco` (14,14,15; roughness 0,75, specular 0,1). `SM_Verdi_Buren_Colonna` 74 / 42 / 10 (0,47 × 0,47 × 5,3 m; bande microforate
+      incassate 15 mm, `M_Verdi_Buren_Bianco` + `_Microforata`). `SM_Verdi_Buren_ColonnaVasca` 74 / 42 / 10 (0,65 × 0,65 × 7,0 m; travertino +
+      2 righe `M_Verdi_Buren_VetroVerde` per faccia). `SM_Verdi_Vasca_Centrale` 28 / 28 / 18 (17,0 × 2,8 × 0,12 m, acqua piatta a +0,06, UCX
+      4 box). **Aranci** `SM_Verdi_AranciaA/B` 1974 / 958 / 286 (≈ 4,2 × 3,8 × 4,0 e 3,9 × 3,8 × 3,8 m; card masked, `M_Verdi_Arancio_Chioma`
+      + `M_Albero_Platano_Corteccia`; UCX tronco). **Posa:** `exports/piazza_verdi/verdi_buren_posizioni.csv` (49 righe: 24 portali con
+      materiale per slot, 2 + 2 colonne, vasca, 20 aranci; metri, uu relativi a T e assoluti con T = (−50000, 130000, 30000), yaw UE =
+      −yaw locale; i 4 neri yaw locale 90 → UE −90). Filare E: X +41,0…+93,2, faccia A = interna (verso la cavea); filare O: X −44,0…−96,2,
+      faccia **B** = interna. Sequenze come scheda §5.3. `verdi_posizioni.csv` riscritto senza questi prop (restano gli asset nel punto T).
+      **Render:** `docs/qa/arte_verdi_buren_confronto.png` (U1 | render), `arte_verdi_u13_confronto.png` (D, A/C, M con mansarda, G con
+      torrette, L con l'arco, vasca e colonna), `arte_verdi_u15_confronto.png` (Liceo e facce esterne del filare E), `arte_verdi_u12_confronto.png`
+      (portale nero, pasticceria, D), `arte_verdi_generale.png` aggiornato.
+      **Per uefn-builder:** materiali nuovi `M_Verdi_Buren_*` a tinta piena (parametri nelle custom property `verdi_srgb/roughness/metallic`
+      del .blend, ripetuti qui sopra), `M_Verdi_Tattile`, `M_Verdi_Arancio_Chioma` (masked, two-sided), `M_Verdi_BugnatoLiscio_Sabbia`,
+      `M_Verdi_Intonaco_CremaRosa`; riusi `M_Morin_Prato`, `M_Garibaldi_Acqua`, `M_Albero_Platano_Corteccia`. Gli slot 0/1 del portale si
+      sovrascrivono per istanza (override dei materiali dell'attore) secondo il CSV.
+- [ ] (blender-artist) Piazza Verdi, resto della tranche 2: magnolie (aiuole ai lati della cavea), alberelli caducifogli nelle fioriere O
+      (posizioni = centri delle fioriere, `verdi_suolo.fioriere_pos()`), panchine (alluminio sulle piattaforme O, verdi e panche nei prati E:
+      riuso kit Morin/Garibaldi), lampioni bianchi 8-9 m, griglie di sfioro in ghisa, faretti incassati dei portali, fili del filobus,
+      pensiline, cono gelato, fioriere corten, fontana futurista (ancora senza foto di giorno), seconda scalinata del Liceo verso Via XX
+      Settembre, terza colonna della vasca (se esiste, §16).
+- [ ] (opzionale) Correggere le altezze di Garibaldi D, E, F con NC5 (scheda candidate §1).
+
+---
+
 ## Progressione: ancore d'oro, reputazione, noleggio, quest, boss
 Decisioni e piano in `docs/design_progressione.md`. Una tappa alla volta, ognuna provata dall'utente.
 
@@ -1735,8 +1882,182 @@ Decisioni e piano in `docs/design_progressione.md`. Una tappa alla volta, ognuna
         (materiali forse solo dai forzieri). Proposte: (a) **negozio a PILA** in Verse (verse-dev): pulsante "Compra - N PILA" accanto a ogni
         distributore → `SpendAnchors` → `vending_machine_device.SpawnItem()` (eroga l'oggetto mostrato; costi del device restano come riserva);
         (b) impostazione dell'isola `bInfiniteBuildingResources` SÌ (costruzione già NESSUNO): distributori di fatto gratuiti;
-        (c) `GoldSiphonValue` > 0 e prezzi in oro: si paga con le eliminazioni.
+        (c) `GoldSiphonValue` > 0 e prezzi in oro: si paga con le eliminazioni. → **Scelta (a) in variante**, vedi riga seguente.
+- [x] (verse-dev, 2026-11-28) **Negozio a PILA** (`pila_shop.verse`, device `pila_shop_device` = `Negozio_Manager`): 6 articoli = pulsante invisibile +
+      concessore + cartello sul muro nord del ristorante d'angolo, ai lati della porta di servizio (armi a sinistra X −700, munizioni a destra X −355).
+      Prezzi approvati: pistola 50, pompa 100, assalto 150, leggere 15 (×60), cartucce 15 (×15), medie 20 (×60). Distributori nativi **disabilitati e
+      spostati a Z −1000** (non cancellati, reversibile). Build 0 errori, 21/21 VALID, salvato. Attori 631 → 650. Dettagli in `docs/design_progressione.md`
+      "Negozio a PILA (2026-11-28)".
+  - [ ] (utente) Prova (elenco "Da provare" del negozio): leggibilità dei cartelli, scelta dell'articolo guardandolo, pagamento, quantità.
+- [x] (verse-dev, 2026-11-28) **Segnalini degli informatori**: Indicatore mappa con icona CHAT turchese sopra Gino, Nonna Pina e Baciccia (quello di
+      Baciccia si accende/spegne col personaggio da `faro_keeper.verse`); i 3 cartelloni del nome in fase NESSUNA (non cancellati). L'indicatore mappa
+      compare solo su minimappa/mappa, non nel mondo. Attori 650 → 653. Dettagli in `docs/design_progressione.md` "Segnalini degli informatori".
+  - [ ] (utente) Prova: icone sulla minimappa; quella di Baciccia solo dopo la sconfitta del Capo delle Ombre; nomi sopra la testa spariti.
+- [x] (uefn-builder, 2026-11-28) **Negozio a PILA spostato allo spawn**: due cartelloni affiancati ("NEGOZIO - ARMI" / "NEGOZIO - MUNIZIONI",
+      `SM_Viale_PannelloParco` scala Z 1,5, sfondo blu notte, 3 righe ciascuno a 55 cm) a destra delle pedane guardando il mare, sul bordo del piazzale
+      verso la strada del molo, centro (1070, −9175), yaw 65, fronte verso le pedane; pulsanti spostati davanti alle righe (raggio 0,26 m). Muro nord vuoto,
+      distributori invariati (Z −1000, disabilitati). 13 collegamenti di `Negozio_Manager` riletti. 25/25 VALID, salvato, attori 653 → 659.
+      Dettagli in `docs/design_progressione.md` "Negozio a PILA - spostato allo spawn (2026-11-28)".
+  - [ ] (utente) Prova: negozio visibile appena si compare, righe leggibili su una riga, pulsante giusto guardando ogni riga, acquisto.
+  - [x] (uefn-builder, 2026-11-28) Su richiesta dell'utente spostato **dietro lo spawn, parallelo al primo albero**: fila lungo X centrata in (1650, −10550),
+        yaw 180, faccia verso le pedane, fra il lampione e il bordo del parcheggio, all'altezza della prima palma del filare lato città. ≥ 3 m davanti,
+        13 collegamenti riletti, 27/27 VALID, salvato. Cattura `docs/qa/uefn_negozio_dietro_spawn.png`.
+- [x] (uefn-builder, 2026-11-28) **Nomi degli informatori riaccesi e riorientati**: `NPC_Info_NonnaPina_Nome` yaw −85 (verso le pedane),
+      `NPC_Info_Gino_Nome` yaw −90 (verso spawn e camminamento lato ponte), `NPC_Faro_Baciccia_Nome` yaw −44 (verso la radice del ramo 2); fase SEMPRE,
+      abbassati (scritta a ~2,4 m dal suolo invece di ~3,6 m); `NPC_Faro_Baciccia_Manager.ShowNameBoard` = true (nome con il personaggio). Segnalini invariati.
+  - [ ] (utente) Prova: nomi leggibili dritti arrivando dallo spawn / dal molo; quello di Baciccia solo quando c'è lui.
 
+- [x] (verse-dev, 2026-11-28) **Passanti che camminano e non bersagliati**: nuovo `passante_behavior.verse` (`npc_behavior`: passeggia fra punti a caso
+      entro 12 m in Piazza Garibaldi / 6 m su fascia palme e Mirabello, soste 2,5-7 s, a volte 15 s; `SetVulnerability(false)`), assegnato come
+      override del comportamento ai 10 `NPC_Passante_*`; squadra delle 10 `NPCDef_Passante_*` **Neutra → Animali selvatici e creature** (la stessa delle
+      Ombre: alleati, non si sparano). Navmesh: suoli con `CanEverAffectNavigation` SÌ (trace). Dettagli in `docs/design_progressione.md` "Passanti".
+  - [ ] (utente) Prova: i passanti camminano e si fermano; le Ombre non li attaccano; i giocatori non li eliminano.
+- [x] (verse-dev, 2026-11-28) **Avvisi leggibili**: `progression_hud.verse` con coda (niente sovrapposizioni), sosta 2 s + 0,06 s/carattere (4-10 s),
+      entrata 0,35 s / uscita 0,6 s, fondo scuro semitrasparente, righe lunghe a capo; popup Benvenuto e Baciccia sbloccato 20 → 25 s.
+  - [ ] (utente) Prova: ogni avviso si legge con calma, uno alla volta.
+- [x] (verse-dev, 2026-11-28) **Piazza Verdi sbloccabile + Nando del Prione**: campo persistente `VerdiUnlocked` (aggiunto in fondo, predefinito false);
+      `Boss_Garibaldi_Manager.UnlocksVerdi` = true; informatore `NPC_Garibaldi_Nando` (+ nome, 2 popup, segnalino, `zone_informant_device`) in Piazza
+      Garibaldi dopo il Signore delle Ombre; varco `zone_gate_device` (`Verdi_Varco_Manager`): strisce dorate + "VAI VERSO / PIAZZA VERDI" sul piazzale
+      di fine passeggiata (X 563 m) verso Viale Italia, arrivo in Verdi davanti alle Poste, ritorno dalle strisce di Via Chiodo; 11 barriere + soffitto
+      + 5 pavimenti invisibili in Verdi (prova di riempimento: 0 fughe dopo le correzioni, salvo l'ultima lastra non ricontrollata). Attori +~40.
+  - [ ] (utente) Prova completa: vedi `docs/design_progressione.md` "Piazza Verdi sbloccabile" → Da provare.
+  - [x] (verse-dev, 2026-11-28) Cattura dall'alto del varco d'andata `docs/qa/uefn_verdi_varco_alto.png` (piazzale di fine passeggiata, scritta
+        "VAI VERSO / PIAZZA VERDI", Viale Italia, Largo Fiorillo, Giardini). Le strisce magiche nella cattura fuori schermo risultano **bianco-crema**, non oro.
+- [x] (verse-dev, 2026-11-28) **Tappa 6 - "LA REGINA DEGLI SPECCHI" a Piazza Verdi** (`docs/design_progressione.md` "Tappa 6"): `boss_encounter_device`
+      riusato (nuove opzioni `EscortSpawner2`/`UseEscortSpawner2`, `AnnounceZone`; Garibaldi invariato), boss CROMO nella cavea (−22; 0) con 10000 + 3000,
+      due scorte da 3 Ombre (350 + 200) fra i portali O03-O04 ed E04-E05, vista 25 m; premio **1500 PILA + 1500 rep** + fucile d'assalto pesante
+      leggendario (`WID_Assault_Heavy_Athena_SR_Ore_T03`). `zone_informant_device` con modalità nuova `VisibleWhileBossAlive`: **Gegia la fioraia** avvisa
+      mentre la Regina c'è, **Carlin dele Poste** ringrazia dopo la sconfitta ("la prossima zona arriverà presto"). 8 fioriere in pietra (prop Sungold)
+      come ripari. Attori 781 → **804**. Build 0 errori; 26/26 VALID; salvato. Cattura `docs/qa/uefn_verdi_boss_arena.png`.
+  - [ ] (utente) Prova: vedi `docs/design_progressione.md` "Tappa 6" → Da provare.
+  - [ ] (uefn-builder) I ripari del faro e le fioriere di Verdi hanno `is_invulnerable` = **False** dopo il salvataggio (il valore impostato via Python
+        non resta); sulle fioriere è rimasto `can_be_damaged` = False. Verificare in gioco se si distruggono; se sì, impostare l'invulnerabilità dal
+        pannello Dettagli.
+- [x] (verse-dev, 2026-11-28) **Negozio: cartelloni nascosti, nuovo "Er Baracchin de Gianni"**: causa del bug = i device Cartellone spostati via Python
+      tengono i sotto-componenti alla posizione vecchia (in gioco restavano a (1070, −9175)), le tavole `SM_Viale_PannelloParco` invece si spostano: in gioco
+      tavole "PARCO SALVADOR ALLENDE" scoperte da una parte e cartelli blu dall'altra. Tutti i `Negozio_Pannello/Sfondo/Titolo/Cartello/Pulsante_*`
+      nascosti in gioco e spenti (non cancellati). Nuovo `gianni_shop.verse` (`Negozio_Gianni_Manager`) + `NPC_Gianni_Bottegaio` provvisorio a (1650, −10350):
+      "Parla con Gianni" apre il menu con 6 articoli, saldo, COMPRA / "Ti mancano N", CHIUDI.
+  - [x] (uefn-builder, 2026-11-28) `NPC_Gianni_Bottegaio` spostato a (2505, −7605, −30) yaw −90 dietro il banco, componenti riallineati e verificati;
+        interazione raggiungibile dal punto (2505, −7810, −30). Nuovi `NPC_Gianni_Nome` ("Gianni", yaw −10) e `NPC_Gianni_Segnalino` (icona SHOPPING oro).
+        Dettagli `docs/uefn_arte.md` §60.B.
+  - [ ] (utente) Prova del menu: apertura, acquisto, PILA insufficiente, chiusura (CHIUDI, allontanandosi, 60 s).
+- [x] (blender-artist, 2026-11-28) **Baracchino del pescatore su pontone v1** ("ER BARACCHIN DE GIANNI", scheda `ref/baracchino.md` §7):
+      `blender/arte_baracchino.blend`, `blender/scripts/morin_baracchino.py`, 8 asset × 3 LOD in `exports/baracchino/` (24 FBX, UCX nei LOD0),
+      posa `exports/baracchino/baracchino_posizioni.csv` (10 attori + 2 righe di riferimento per Personaggio e interazione).
+      Tri LOD0/1/2 · misure (m): `SM_Morin_Pontone` 1082/540/360 · 6,5 × 6,2 × 4,1 (con pali, puntoni e cima) · 3 UCX;
+      `SM_Morin_Baracchino` 380/190/56 · 3,1 × 3,3 × 3,5 · 9 UCX; `SM_Morin_Passerella` 262/131/50 · 1,4 × 2,3 × 1,36 · 3 UCX
+      (kit **1.724 tri** LOD0, budget 10k); prop `SM_Morin_CassettaPesce_Munizioni` 120/68/18, `SM_Morin_CassaArmi` 112/56/46,
+      `SM_Morin_ReteSugheri` 860/358/92, `SM_Morin_Lanterna` 312/202/162, `SM_Morin_Salvagente` 576/384/64 (1 UCX ciascuno).
+      Texture procedurali 2048: `T_Morin_Baracchino` (atlante) e `T_Morin_Baracchino_Tavole`; legno del piano = `M_Morin_Imbarco_Legno` (già in UEFN).
+      Pontone X 21-27, Y 75-79, piano Z −0,30 (UE −30), passerella X 22,5-23,9 dal ciglio; linea di vista spawn → antenne libera (32 raggi, ≥ 13,6°).
+      Render `docs/qa/arte_baracchino.png`, `docs/qa/arte_baracchino_spawn.png`.
+  - [x] (uefn-builder, 2026-11-28) Import e posa (`docs/uefn_arte.md` §60.B): 8 mesh × 3 LOD in `Arte/Baracchino`, `MI_Morin_Baracchino`/`_Tavole` +
+        6 texture 2048, `MI_Morin_Imbarco_Legno` riusata; 10 attori in `Arte/Baracchino`. Piano −30, new jersey a 20 cm dalla passerella (non spostati),
+        corsia e linea di vista spawn → antenne libere, 33/33 attori e 17/17 asset VALID. Deroga: passerella a Z −2 (vedi sotto).
+        Catture `docs/qa/uefn_baracchino.png`, `uefn_baracchino_spawn.png`.
+  - [x] (blender-artist, 2026-11-28 sera) UCX della rampa fino al piano −30: **`SM_Morin_Passerella_v2`** (stessa mesh 262/131/50 tri, 3 UCX; rampa
+        che arriva a Z −0,30 0,25 m oltre l'appoggio). FBX nuovi `exports/baracchino/SM_Morin_Passerella_v2(_LOD1/_LOD2).fbx`, riga nel CSV del noleggio.
+    - [ ] (uefn-builder) Importare `_v2` e sostituire la mesh di `Baracchino_Passerella`, posata a **Z 0** (togliere la deroga a Z −2).
+  - [x] (blender-artist, 2026-11-28 sera) Gradini di collisione sulla scaletta: **`SM_Morin_Pontone_v2`** (stessa mesh 1082/540/360 tri, 5 UCX: i 3
+        di prima + 2 gradini davanti alla scaletta ovest, piani a −0,65 e −1,00 assoluti con la posa a −0,30, alzate 0,35 m).
+    - [ ] (uefn-builder) Importare `_v2` e sostituire la mesh di `Baracchino_Pontone` (stessa posa (2400, −7700, −30)).
+- [x] (blender-artist, 2026-11-28 sera) **Baracchino del noleggio di Gino** ("ER NOLEGGIO DE GINO", scheda `ref/baracchino.md` §8-§9):
+      `blender/arte_baracchino.blend` (copia `arte_baracchino_pre_noleggio.blend`), script `blender/scripts/morin_baracchino_noleggio.py`,
+      6 asset × 3 LOD in `exports/baracchino/` (18 FBX, UCX nei LOD0), posa `exports/baracchino/baracchino_noleggio_posizioni.csv` (8 attori +
+      2 righe `_v2` + Personaggio e interazione). **Posizione: fascia palme, varco fra le aiuole F1_01 e F1_02**, casotto centrato in (24,4; 92,95)
+      = UE (2440, −9295, 15), yaw 180, banco verso il camminamento (unico varco libero fra X 18 e 70 m; in acqua le zone dei mezzi a noleggio).
+      Tri LOD0/1/2 · misure (m): `SM_Morin_BaracchinoNoleggio` 380/190/56 · 3,1 × 3,3 × 3,5 · 9 UCX; `SM_Morin_Casco` 206/134/74 · 0,30 × 0,35 × 0,29;
+      `SM_Morin_TavolaSurf` 113/56/36 · 2,10 × 0,54 × 0,19; `SM_Morin_Tanica` 56/28/52 · 0,35 × 0,18 × 0,46; `SM_Morin_PannelloChiavi` 90/44/10 ·
+      0,60 × 0,04 × 0,40; `SM_Morin_CimaRotolo` 576/240/144 · 0,50 × 0,50 × 0,16 (1 UCX ciascuno); riuso `SM_Morin_Salvagente`.
+      Texture procedurali 2048 `T_Morin_BaracchinoNoleggio` (atlante) e `_Tavole` (perlinato bianco-verde). Linea di vista spawn → antenne:
+      162 raggi, 0 colpiti; corsia intatta. **Gino: UE (2485, −9300, 15) yaw 90; interazione (2485, −9080, 15) yaw −90.**
+      Render `docs/qa/arte_baracchino_noleggio.png`, `docs/qa/arte_baracchino_noleggio_gianni.png`.
+  - [ ] (uefn-builder) Import (materiali `MI_Morin_BaracchinoNoleggio`/`_Tavole`), posa dal CSV, spostare `NPC_Info_Gino` (+ nome, dialogo) dietro il banco.
+  - [x] (verse-dev) Menu del noleggio su Gino come quello di Gianni; nascondere i 3 pulsanti/cartelloni del noleggio (fatto il 2026-11-28 sera, vedi sotto).
+  - [ ] (utente) In gioco: si scende dalla passerella, si parla con Gianni al banco, si risale dalla scaletta del pontone dopo un tuffo.
+- [x] (blender-artist, 2026-11-28) **Rimorchiatore "Ostinato" → "Testardo"**: `SM_MoloItalia_Rimorchiatore_Testardo` (+LOD1/LOD2) in
+      `exports/molo_italia/`, tri 2504/1960/160, 30,0 × 10,8 × 16,1 m, 2 UCX (come l'Ostinato v2); nome a centro nave, leggibile per intero.
+      FBX dell'Ostinato intatti. Posa `exports/molo_italia/molo_italia_posizioni_v3_testardo.csv` = trasformazione di `Arte_B3_Rimorchiatore_Ostinato`.
+  - [x] (uefn-builder, 2026-11-28) Testardo importato (2504/1960/160 tri, 2 UCX, `MI_MoloItalia_Tinte`) e posato come `Arte_B3_Rimorchiatore_Testardo`;
+        `Arte_B3_Rimorchiatore_Ostinato` nascosto in gioco e in editor, collisione spenta, non cancellato. Nessun'altra mesh/texture con "NATO".
+        Cattura `docs/qa/uefn_testardo.png`. Dettagli `docs/uefn_arte.md` §60.C.
+- [x] (uefn-builder, 2026-11-28) **Bug dei componenti dei device spostati via Python**: il `BoundingBoxComponent` dei device non è nell'elenco dei figli
+      della radice e resta indietro (anche con `SetActorTransform` dell'MCP). Controllato tutto il livello: disallineati solo i 2 distributori (corretti).
+      Regola di spostamento (nudge dei componenti + verifica) in `docs/uefn_arte.md` §60.A.
+- [x] (uefn-builder, 2026-11-28) **Faro: più ripari e più casse** (richiesta dell'utente): 12 ripari in 10 gruppi (container, cassonetti, barriere in
+      calcestruzzo, casse di legno, new jersey) lungo il ramo 2 e attorno all'arena del Capo delle Ombre, invulnerabili; 4 forzieri come `Forziere_07`.
+      Passaggio libero ≥ 5,8 m ovunque, linee di tiro verificate. Cattura `docs/qa/uefn_faro_ripari.png`. Dettagli `docs/uefn_arte.md` §60.D.
+  - [ ] (utente) Prova in gioco: ripari utili, nessun incastro, guardie non bloccate, bottino dei forzieri nuovi.
+- [x] (verse-dev, 2026-11-28 sera) **Correzioni dopo la prova del 28/11** (`docs/design_progressione.md` "Correzioni dopo la prova del 28/11 sera"):
+      - Cartelli allo spawn: **causa = tavole `Negozio_Pannello_*` mai salvate** (modificate via Python senza `modify()`: pacchetto non sporco, OFPA
+        su disco fermo alle 03:27 con le tavole accanto alle pedane, visibili). 18 attori `Negozio_Pannello/Sfondo/Titolo/Cartello/Pulsante_*` spostati
+        a Z − 5000 con la regola §60.A, nascosti, tavole senza collisione; 122 componenti sotto Z −4000; **OFPA verificati su disco** dopo il salvataggio.
+        Nessun'altra differenza disco/editor nei 107 attori entro 40 m dallo spawn.
+      - Ombre contro PNG: squadre verificate (guardie e `NPCDef_Passante_*` "Animali selvatici e creature", salvate); nessuna opzione "solo giocatori"
+        né API per far ignorare un bersaglio. Nuovo `guard_watch.verse` (`Ombre_Sorveglianza_Manager`, 10 generatori): legge la squadra reale delle
+        guardie e i passanti vi entrano con `AddToTeam` (`passante_behavior.verse`); registra ogni allerta su un PNG con l'atteggiamento di squadra.
+        Build 0 errori (8 avvisi di deprecazione noti), 19/19 VALID, salvato, `.verse` copiati in `verse/Progressione/`.
+  - [ ] (utente) Terminare e riavviare la sessione, poi provare: niente cartelli allo spawn; Ombre che non sparano ai passanti; riportare le righe
+        `[Ombre] ...` e `[Passante] ...` del registro Verse.
+  - [ ] (verse-dev, se il registro dice che la squadra delle Ombre non è nella collezione) Provare guardie + passanti su un INDICE SQUADRA alto
+        (prima con una guardia) oppure allontanare i passanti dalle guardie (> 40-50 m).
+- [x] (uefn-builder, 2026-11-28 sera) **Audit editor/disco di tutti gli OFPA** (`docs/uefn_arte.md` §61): copia dei 794 file, risalvataggio di tutti gli
+      805 attori con `modify()` su attore e componenti, confronto proprietà per proprietà. Posizioni: 0 discrepanze. Lavoro del 27-28/11 già su disco
+      (Nanite escluso e fondali nascosti di Verdi, Ostinato, Testardo, baracchino, cartelloni, segnalini, Gianni, distributori, device Verse invisibili).
+      Erano solo in memoria e ora sono salvati: campi `EscortSpawner2` di `Boss_Garibaldi_Manager`, minimappa spenta dei segnalini di Gegia e Carlin,
+      piante delle fioriere di Verdi. Ripari del faro: `is_invulnerable` non si salva (valore calcolato) → **`can_be_damaged = NO`** sugli 8 prop, verificato
+      su disco. Regola "sempre `modify()` + verifica su disco" in §61.C.
+  - [ ] (utente) In gioco: i ripari del faro non si rompono a colpi; la seconda scorta di Garibaldi resta spenta (`UseEscortSpawner2` NO).
+- [x] (uefn-builder, 2026-11-28 sera) **Piazza Verdi "sospesa"**: catture `docs/qa/uefn_verdi_sospesa_*.png`. Dalla passeggiata (spawn, fine passeggiata,
+      faro) la piazza **non si vede**. Da dentro: Via Chiodo e Via Veneto finiscono contro il cielo (fondali nascosti in gioco), dal fondo delle vie e
+      dall'alto si vedono golfo e colline 300 m sotto; XX Settembre e Tommaseo chiuse dai fondali.
+  - [x] (blender-artist, 2026-11-28 sera) **Verdi non più sospesa** (`blender/piazza_verdi.blend`, copia `piazza_verdi_pre_anello.blend`; script
+        `blender/scripts/verdi_anello.py`). 49 asset × 3 LOD = **147 FBX** nuovi in `exports/piazza_verdi/`, tutti in T, yaw 0; CSV
+        `exports/piazza_verdi/verdi_anello_posizioni.csv` con **`LDMaxDrawDistance` consigliata per pezzo**. Tri totali **47 766 / 33 289 / 23 447**.
+        a) `SM_Verdi_Fondale_Chiodo_Case` 2900/1460/876 (67 × 29 × 33 m, UCX dei fondali, taglio 350 m) e `_Veneto_Case` 3722/2718/1080
+           (257 × 29 × 27 m, taglio 450 m) = i vecchi fondali senza il terreno DEM (i vecchi FBX restano, da non usare più).
+        b) `SM_Verdi_CittaBassa_<A..F><1..6>` (22 tessere da 150 m, raggio 400 m): 26 744 / 21 911 / 18 611 tri (max 1890 per tessera), edifici OSM
+           reali (298 entro 400 m, ~260 posati, 15 ristretti vicino a vie/facciate), suolo dal DEM raccordato a Z −0,15 vicino alla piazza, asfalto,
+           prati OSM (Giardini pubblici) con 616 alberi bassi, mare dipinto; taglio 250-550 m. Nessuna collisione.
+        c) `SM_Verdi_Colline_01..25` (settori di 10° verso la passeggiata, 20° altrove): terreno reale fino a 9 km compresso fra 400 m e r_out
+           (800 m, 500 m nella direzione della Morin), profilo d'orizzonte conservato, gonne interna ed esterna; 800/400/160 tri, taglio 550-800 m.
+        Verifica geometrica: dai punti Morin (spawn, fine passeggiata, faro, griglia della zona giocabile X −10…570 m, Molo Italia, antenne,
+        Garibaldi) ogni pezzo è oltre la propria distanza di taglio (distanza dal bordo della sfera d'ingombro): **margine minimo 126 m**
+        (Colline verso la passeggiata), Città ≥ 212 m, Case ≥ 584 m; da ogni punto della piazza (anche a +32 m) ogni pezzo è entro la distanza di
+        taglio (misurata al centro). Render `docs/qa/arte_verdi_anello_{dentro_chiodo,dentro_veneto,alto_sud,alto_ovest,bordo_chiodo,aereo}.png`.
+  - [x] (uefn-builder, 2026-11-28 sera) **Anello importato e posato** (`docs/uefn_arte.md` §62.B): 49 asset in `Arte/PiazzaVerdi/Anello` (tri = CSV,
+        colore vertice con FbxFactory), 49 attori in T con `disallow_nanite`, città/colline NoCollision, `_Case` visibili (fondali vecchi ancora nascosti).
+        **Scarto:** in Fortnite la distanza di taglio si moltiplica per la Distanza visiva (Bassa 1,0, Media 1,33, Alta/Epica 2,0): con le LD del CSV
+        colline e palazzi apparivano nel cielo dalla passeggiata; 28 LD ridotte a (dist. Morin meno raggio)/2 − 20 m. Catture `docs/qa/uefn_verdi_anello_*.png`:
+        dalla passeggiata solo cielo, da dentro vie chiuse e tetti/colline al posto del vuoto.
+  - [ ] (blender-artist) Colline verso la Morin con rapporto distanza Morin / distanza massima dalla piazza ≥ 2 (oggi 1,30), così l'anello resta completo
+        anche con Distanza visiva Bassa/Media; LD del CSV calcolate per scala 2,0.
+  - [ ] (utente) Prova in gioco a Verdi e dalla passeggiata anche con Distanza visiva Bassa e Media.
+- [x] (uefn-builder, 2026-11-28 sera) **"Er Noleggio de Gino" e v2 di Gianni** (§62.C): 8 mesh + 6 texture + 2 MI in `Arte/Baracchino`, 8 attori in
+      `Arte/Baracchino/Noleggio`, `Arte_Baracchino_Pontone_v2`/`_Passerella_v2` posati, v1 nascosti (non cancellati). Passerella v2 a **Z −2** (piastra
+      2 cm alta: con Z 0 gradino 2,5 cm sul ciglio; a −2 salto max 0,5 cm, rampa raccordata al pontone). Gino (+ nome yaw 170, segnalino) spostato con §60.A
+      a (2485, −9300, 15) yaw 90; capsula d'interazione raggiunta oltre il banco da (2485, −9080). Corsia libera, linea di vista sulle antenne libera.
+  - [ ] (blender-artist) UCX della piastra di `SM_Morin_Passerella_v2` −2 cm (poi posa a Z 0); LOD2 di `SM_Morin_Tanica` (52 tri) > LOD1 (28).
+  - [x] (verse-dev, 2026-11-28 sera) Menu del noleggio su Gino (`gino_rental.verse`, device `Noleggio_Gino_Manager`): parlando con Gino si apre un menu
+        per giocatore con motoscafo 80, surf 20, moto da cross 40 PILA (prezzi del Verse esistente = lavagna). Pagamento e spawn restano in
+        `vehicle_rental.verse` (nuova funzione pubblica `RentFor`, nessuna logica duplicata). I 9 attori `Noleggio_Pannello/Cartello/Pulsante_*` nascosti,
+        collisione spenta, pulsanti spenti all'avvio (opzione e Verse), cartelloni fase NESSUNA, tutti a Z − 5000 (§60.A); non cancellati. Tolto il
+        collegamento Gino → popup `NPC_Info_Gino_Dialogo`. Build 0 errori; attori 864 → 865. Dettagli in `docs/design_progressione.md` "Er Noleggio de Gino".
+  - [ ] (utente) Prova in gioco del menu di Gino (vedi "Da provare" nella stessa sezione).
+  - [x] (uefn-builder, 2026-11-28 sera) Cartellone **"PIAZZA VERDI"** sul varco (`Verdi_Varco_Cartello`, (56300, −11990, 140) yaw 60, scala 2, testo a ~3 m,
+        visibile a distanza infinita, stile dei nomi NPC). Dettagli `docs/uefn_arte.md` §63.A.
+  - [x] (uefn-builder, 2026-11-28 sera) **Mappa incompleta**: nessun controller della mappa → Fortnite catturava un quadrato di 7 km sull'origine a 3,4 m/px
+        (golfo vuoto azzurro, Verdi/Garibaldi non caricati al momento della cattura). Messi 3 controller (`Device/Mappa`): principale 973 m automatico
+        (0,47 m/px), Verdi 804 m e Garibaldi 681 m "in zona" con priorità 10; acqua + fondale nel golfo vuoto a sud di Mirabello. Attori 865 → 872. §63.
+  - [ ] (utente) Provare minimappa/mappa (passeggiata, faro, Mirabello, dentro Verdi e Garibaldi), cartello del varco, acqua nuova: §63.F.
+  - [ ] (verse-dev, solo se la prova lo chiede) Attivare `Mappa_Controller_PiazzaVerdi`/`_PiazzaGaribaldi` da Verse 2 s dopo il teletrasporto: §63.E.
+  - [x] (uefn-builder, 2026-11-28 sera) **Verde su Viale Italia**: era `Arte_Fondale_Colline_NE` (DEM verde) fino a 15 cm sopra asfalto e marciapiede lato
+        città a X 420-575 m (~1.400 m² + z-fighting). Collina inclinata (Z +159,2, pitch 0,0229°: −30 cm sul viale, 0 al Molo Garibaldi): viale pulito,
+        nessuna terra sommersa, macchie verdi sull'acqua del §35.A sparite. Catture `docs/qa/uefn_viale_verde_{prima,dopo}_*`. `docs/uefn_arte.md` §64.
+  - [ ] (blender-artist) Correzione definitiva in `SM_Fondale_Colline_NE_v3`: vertici X 330-600 m · Y Blender 100-170 m a Z ≤ −0,40 m (o facce sotto il
+        terreno del Blocco 2 eliminate), tutti i LOD; poi attore di nuovo a Z 0 e pitch 0. §64.E.
+  - [ ] (utente) Provare Viale Italia del Blocco 2, colline verso il Molo Garibaldi, acqua vicino al Molo Italia: §64.F.
 ---
 
 ## Log decisioni
@@ -1777,3 +2098,37 @@ Decisioni e piano in `docs/design_progressione.md`. Una tappa alla volta, ognuna
 | 2026-11-27 | Tappa 5: il guardiano del faro (Baciccia) esce solo mentre il Capo delle Ombre è sconfitto (si nasconde quando il boss ritorna), con due popup scelti per giocatore; boss di Garibaldi con un device nuovo riusabile (`boss_encounter_device`, tutto configurabile in editor) invece di modificare `boss_faro.verse`; nessun campo persistente nuovo | Il personaggio è visibile a tutti (non per giocatore) e così non sta mai accanto a un boss attivo; generalizzare il device del faro avrebbe rischiato i collegamenti già provati; dettagli in `docs/design_progressione.md` "Tappa 5" |
 | 2026-11-28 | Noleggio senza mezzi gratis: spawner con fase NESSUNA, `RemoveAgent` per chi sale su un mezzo non suo (passeggeri solo col noleggiatore a bordo), rimborso se il mezzo non compare; punti noleggio = pannello del viale + cartellone a fondo pieno + pulsante invisibile | Richiesta dell'utente dopo la prova; con la fase SEMPRE il mezzo esisteva prima che il Verse lo spegnesse; la piastrina del pulsante non si capiva; dettagli in `docs/design_progressione.md` "Tappa 2 - revisione" |
 | 2026-11-28 | Device Verse con "Visibile in gioco" DISABILITATO (erano le "scrivanie" viste dall'utente vicino al parcheggio); distributori automatici nel vicolo nord del ristorante d'angolo con prezzi in materiali (20/30/40 armi, 10 munizioni) in attesa di decidere l'economia | Il modello del device Verse è visibile in gioco per impostazione predefinita; il distributore nativo non accetta la PILA e non ha costo zero; dettagli in `docs/uefn_arte.md` §58 |
+| 2026-11-28 | Negozio a PILA (pulsante + concessore per articolo, `pila_shop.verse`) al posto dei distributori nativi, che restano nel livello disabilitati e spostati sotto il suolo (Z −1000) | Ogni acquisto si paga in PILA (decisione dell'utente); il distributore nativo accetta solo materiali; il muro nord del ristorante è corto (3,7 m + 1,2 m, con una porta di servizio in mezzo) e i distributori lo occupavano |
+| 2026-11-28 | Nomi degli informatori: Indicatore mappa (icona CHAT, turchese) al posto dei cartelloni, che restano in fase NESSUNA | Richiesta dell'utente; i cartelloni piatti erano orientati male; l'indicatore mappa non ha resa nel mondo né distanza massima |
+| 2026-11-28 | **Piazza Verdi: archi (portali) e colonne di Daniel Buren riprodotti fedelmente**, non in versione ispirata | Decisione dell'utente (via orchestratore): se ne assume la responsabilità come per le texture [SV]; nota in `docs/CREDITS.md` (marca [BUREN]), da ricontrollare prima di qualsiasi pubblicazione |
+| 2026-11-28 | Piazza Verdi: terna locale con origine al centroide della piazza (OSM way 514984616, lat 44.1062178 lon 9.8258703), Z 0 = 2,00 m s.l.m., assi del progetto (la piazza è già allineata a az 41°); altezze degli edifici dal DB NC5 Regione Liguria (CC BY 4.0) | Stessa convenzione di Garibaldi; NC5 dà gronda e piede per ogni edificio (`ref/piazza_verdi.md` §1, §4) |
+| 2026-11-28 | Piazza Verdi: **Palazzo delle Poste pezzo unico** `SM_Verdi_Poste` con budget fino a 25k tri (deroga ai 5k del fondale; LOD0 attuale 2667 tri) | Landmark della piazza (scheda §6.3); torre, scalinate e pennoni in un solo asset come ponte e faro |
+| 2026-11-28 | Piazza Verdi: facciata `SM_Verdi_Facciata_E` a 10,4k tri (oltre gli 8k della deroga facciate) | Un solo asset per 93 m di fronti (lato piazza + due risvolti) con mansarda e torrette Liberty: ~110 tri/m come le altre facciate |
+| 2026-11-28 | Piazza Verdi: **tinte dei fronti A/C e F/G invertite rispetto alla scheda §4** (rosso-salmone con cantonali ocra su A/C, Liberty grigio-bianco su F/G) | In C4 (sguardo verso SW) corsia bus e marciapiede con i negozi sono a destra, quindi la sinistra (rossa) è il lato SE; i piani tornano (A/C PT+5, G PT+7). Da confermare al sopralluogo |
+| 2026-11-28 | Piazza Verdi: suolo piano a Z 0 (niente pendenza NW di 0,2-0,9 m), cavea a −0,90 con gradone intermedio e rampe in asse [S]; facciate con gronda NC5 reale e zoccolo dove il piede è più alto | Leggibilità e flusso (pilastro 3); quote assolute delle gronde conservate |
+| 2026-11-28 | Piazza Verdi: **confermata dalle foto dell'utente** la correzione delle tinte A/C (rosso-salmone) e F/G (Liberty grigio); scheda §4 e `fonti.md` allineate | U4, U9, U13 (geo-scout) |
+| 2026-11-28 | Piazza Verdi: **C1 guarda a SW**; la collina grande è oltre Via Chiodo, in fondo a Via Veneto solo colline basse; il grande arco non è in asse a Via Chiodo ma sul fronte di testata a destra (L/F) | C1, U5, U11, U13, U14; scheda §3, §10, §13 |
+| 2026-11-28 | Piazza Verdi: **E senza mansarda né torrette** (erano di G): la deroga a 10,4k tri di `SM_Verdi_Facciata_E` va rivista dopo la correzione | U7, U12, U16, C1 |
+| 2026-11-28 | Piazza Verdi: **portali di Buren** = 10 per filare + 4 neri a righe agli attraversamenti (24), 3,27 × 2,85 m, sezione 0,435 m, passo ~5,8 m, sequenze in scheda §5.3 [F ±10 %]; sostituiscono le stime 3,2 × 2,8 / passo 3,8 / 8-10 per filare | Scala dalla riga di Buren (5 × 8,7 cm) e geometria della prospettiva in U1, U2; conteggi U1, U2, U5, U9, U11, U13, U15 |
+| 2026-11-28 | Piazza Verdi: `SM_Verdi_Facciata_E` resta a 10,4k tri anche senza mansarda/torrette (tende rosse con testo e archi del PT): deroga confermata | Qualità prima della memoria (preferenza dell'utente); 93 m di fronte, ~110 tri/m come le altre facciate |
+| 2026-11-28 | Piazza Verdi: portale di Buren con **4 slot** (FacciaA, FacciaB, Righe, Profilo) e materiali segnaposto distinti per le due facce; varianti solo con override dei materiali in UEFN | Con lo stesso materiale sulle due facce l'FBX fonderebbe gli slot; un solo mesh per 24 istanze |
+| 2026-11-28 | Piazza Verdi: grande arco a piano terra modellato su **L** (fronte verso la piazza, vicino a Via Chiodo), non su F; `Fondale_Chiodo` senza arco e con case di testata ribassate di 6 m | Scheda §4 (L, con dubbio) e U13; da confermare con la foto richiesta in §16 (6) |
+| 2026-11-28 | Piazza Verdi: settore O con vasche e settore E con prati **dentro** `SM_Verdi_Suolo_Ovest/Est` (acqua come mesh piatta `M_Garibaldi_Acqua`, deroga di Garibaldi); collisione dell'acqua a −0,30 (si guada) | Scheda §5.5, §7; flusso senza punti morti |
+| 2026-11-28 | Passanti nella squadra **Animali selvatici e creature** (come le Ombre) invece di Neutra | Le guardie Ombre sparavano ai Neutri (cattura dell'utente); stessa squadra = alleati. Restano invulnerabili. Effetto collaterale: per i giocatori risultano "ostili" (mirino rosso) ma non danneggiabili |
+| 2026-11-28 | Varco di Piazza Verdi sul **piazzale di fine passeggiata verso Viale Italia** (strisce magiche disegnate sul viale, oltre la barriera), non sulle strisce reali di Largo Fiorillo | Le uniche strisce reali a fine passeggiata (X 567-575 m) portano verso il Molo Italia: un varco lì teletrasporterebbe chi va al faro. Nel livello Viale Italia a X 506/520 non ha strisce disegnate |
+| 2026-11-28 | Negozio: cartelloni sostituiti da un NPC bottegaio con menu Verse ("Er Baracchin de Gianni") | Decisione dell'utente; cartelloni nascosti e spenti, non cancellati |
+| 2026-11-28 | Rimorchiatore "Ostinato" sostituito da **"Testardo"** (nuovo asset, nome a centro nave) | Decisione dell'utente: la scritta parzialmente coperta si leggeva "NATO"; dettagli in `docs/decisioni.md` |
+| 2026-11-28 | Baracchino: pontone a X 21-27 / Y 75-79, piano Z −0,30, passerella X 22,5-23,9 (non X 8-20 della scheda); insegna "ER BARACCHIN DE GIANNI" | Testata del molo fino a X 19,2, linea di vista spawn → antenne a X 12-15, new jersey sul ciglio a X 16,5-22,3; nome deciso dall'utente |
+| 2026-11-28 | Passerella del baracchino posata a **Z −2** invece di 0 (deroga provvisoria) | L'UCX della rampa finisce 4,1 cm sopra il piano del pontone; con −2 cm i salti scendono a 0,5 e 2,1 cm. Torna a Z 0 quando blender-artist corregge l'UCX |
+| 2026-11-28 | Ripari del faro con prop di Fortnite (container, cassonetti, barriere, casse) resi **invulnerabili** + new jersey del progetto; forzieri nuovi = copie del `Forziere_07` | Richiesta dell'utente (più coperture e più casse al boss); coperture stabili, stesso bottino della zona; dettagli `docs/uefn_arte.md` §60.D |
+| 2026-11-28 | Regina degli Specchi: premio 1500 PILA + 1500 rep (faro 500, Garibaldi 1000), scudo 3000 (Garibaldi 1000), scorta 6 × (350 + 200) (Garibaldi 5 × (300 + 150)), vista 25 m (Garibaldi 40) | Precisione già al massimo (MOLTO ELEVATA): il gradino in più viene da scudo e scorta. Vista ridotta perché l'arrivo del teletrasporto è a 30 m dal boss (a Garibaldi 50 m) |
+| 2026-11-28 | Negozio vecchio (18 attori `Negozio_Pannello/Sfondo/Titolo/Cartello/Pulsante_*`) spostato a Z − 5000 e nascosto, non cancellato | Le tavole nascoste via Python non erano mai state salvate e in gioco restavano accanto allo spawn; sotto il suolo resta sicuro anche se un flag non arrivasse in gioco |
+| 2026-11-28 | Tutti gli attori risalvati dallo stato dell'editor (modify + save, copia dei file prima); prop indistruttibili con `can_be_damaged = NO` invece di `is_invulnerable`; regola "sempre `modify()` + verifica su disco" | Audit editor/disco dopo la scoperta di verse-dev; `is_invulnerable` è un valore calcolato che il salvataggio azzera; dettagli `docs/uefn_arte.md` §61 |
+| 2026-11-28 | Passanti allineati a runtime alla squadra reale delle Ombre (`guard_watch.verse` + `AddToTeam`); squadra di menu invariata | Il generatore di guardie non ha un'opzione "solo giocatori" e il digest non offre un modo per far ignorare un bersaglio; l'opzione di menu "Animali selvatici e creature" non garantisce la stessa squadra |
+| 2026-11-28 | Piazza Verdi: anello di città bassa (OSM reale, 400 m) e di colline compresse (DEM fino a 9 km in 400-800 m, 500 m verso la Morin) con distanza di taglio per pezzo, invece di spostare T | Nulla visibile dalla passeggiata (margine ≥ 126 m oltre il taglio) e orizzonte reale da dentro; spostare T avrebbe richiesto di rifare la posa di Verdi e i teletrasporti |
+| 2026-11-28 | Baracchino del noleggio di Gino **a terra nella fascia palme** (varco X 22,2-26,6, di fronte a Gianni oltre il camminamento), non su un secondo pontone | Unico varco libero della fascia fra X 18 e 70 m; l'acqua X 20-60 è delle zone di comparsa dei mezzi; tinta verde e posizione a terra lo distinguono da Gianni |
+| 2026-11-28 | Noleggio solo dal menu di Gino; i punti noleggio vecchi spenti e nascosti (non cancellati); popup di Gino scollegato | Un solo punto di noleggio, come il negozio di Gianni; il popup e il menu insieme si sarebbero sovrapposti; logica di pagamento/spawn unica in `vehicle_rental.verse` |
+| 2026-11-28 | Minimappa: 3 controller della mappa (principale 973 m automatico; Verdi e Garibaldi attivati entrando nella zona, priorità 10) invece della cattura predefinita di Fortnite | Senza controller la mappa era un quadrato di 7 km a 3,4 m/px con golfo vuoto e zone a teletrasporto non catturate (log del client); §63 |
+| 2026-11-28 | Golfo a sud di Mirabello (X −171..341 · Y 310..557 m) riempito con un device Acqua V2 e un fondale semplice (cubo di motore scalato) | Vuoto azzurro sulla mappa e dal piazzale di Mirabello; zona oltre le barriere, solo visiva |
+| 2026-11-28 | Colline NE **inclinate** (pitch 0,0229°, Z +159,2) invece che abbassate in blocco, in attesa della correzione della mesh | Abbassare di 25 cm avrebbe sommerso ~2,4 ha di terra al Molo Garibaldi; l'inclinazione toglie 25-35 cm sul viale e 0 a X 1200 m; §64 |
+| 2026-11-28 | Cartello del varco Verdi: una riga "PIAZZA VERDI" senza frecce | Il cartellone non accetta a capo ed è a due lati (una freccia laterale si invertirebbe dal retro) |

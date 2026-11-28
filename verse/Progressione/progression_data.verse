@@ -54,6 +54,9 @@ progression_data<public> := class<final><persistable>:
     # Tappa 4: quante volte il giocatore ha contribuito a sconfiggere il Capo delle Ombre.
     # Campo aggiunto con valore predefinito: i salvataggi precedenti restano leggibili (valgono 0).
     BossDefeats<public>:int = 0
+    # 2026-11-28: Piazza Verdi sbloccata (sconfiggendo il Signore delle Ombre in Piazza Garibaldi).
+    # Campo aggiunto in fondo con valore predefinito: i salvataggi precedenti restano leggibili (valgono false).
+    VerdiUnlocked<public>:logic = false
 
 # Costruisce un record con TUTTI i campi espliciti.
 # NON usare un costruttore di copia <constructor> con campi "sovrascritti" nell'archetipo:
@@ -66,7 +69,8 @@ BuildProgressionData<public>(
     InGaribaldiUnlocked:logic,
     InCompletedQuests:[]string,
     InGuardsEliminated:int,
-    InBossDefeats:int
+    InBossDefeats:int,
+    InVerdiUnlocked:logic
 )<transacts>:progression_data =
     progression_data:
         Version := ProgressionDataVersion
@@ -76,6 +80,7 @@ BuildProgressionData<public>(
         CompletedQuests := InCompletedQuests
         GuardsEliminated := InGuardsEliminated
         BossDefeats := InBossDefeats
+        VerdiUnlocked := InVerdiUnlocked
 
 # La mappa persistente: una voce per giocatore, salvata automaticamente da Fortnite.
 var SavedProgression:weak_map(player, progression_data) = map{}

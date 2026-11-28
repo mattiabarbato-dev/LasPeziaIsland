@@ -8,7 +8,9 @@
 #
 # API verificate nel digest (Fortnite.digest.verse): character_device (InteractedWithEvent, Enable, Disable, Show,
 # Hide), popup_dialog_device.Show(Agent), billboard_device (ShowText, HideText), guard_spawner_device
-# (SpawnedEvent, EliminatedEvent).
+# (SpawnedEvent, EliminatedEvent), map_indicator_device (Enable, Disable).
+# 2026-11-28: segnalino sulla mappa (Marker) acceso e spento insieme al personaggio; il cartellone col nome resta nel
+# codice ma è spento (ShowNameBoard = false, e il device ha "Abilitato durante la fase" NESSUNA).
 
 using { /Fortnite.com/Devices }
 using { /Verse.org/Simulation }
@@ -33,6 +35,13 @@ faro_keeper_device<public> := class(creative_device):
     # Per chi non l'ha ancora sbloccata.
     @editable
     DialogLocked:popup_dialog_device = popup_dialog_device{}
+    # Segnalino sulla minimappa e sulla mappa (NPC_Faro_Baciccia_Segnalino, "Abilitato all'avvio" NO). Facoltativo:
+    # se non è collegato, Enable/Disable non fanno nulla.
+    @editable
+    Marker:map_indicator_device = map_indicator_device{}
+    # Il cartellone col nome sopra la testa è sostituito dal segnalino: si riaccende solo mettendo true.
+    @editable
+    ShowNameBoard:logic = false
 
     var KeeperVisible:logic = false
 
@@ -47,12 +56,15 @@ faro_keeper_device<public> := class(creative_device):
         set KeeperVisible = true
         Keeper.Show()
         Keeper.Enable()
-        NameBoard.ShowText()
+        Marker.Enable()
+        if (ShowNameBoard?):
+            NameBoard.ShowText()
 
     HideKeeper():void =
         set KeeperVisible = false
         Keeper.Disable()
         Keeper.Hide()
+        Marker.Disable()
         NameBoard.HideText()
 
     OnBossEliminated(Result:device_ai_interaction_result):void =

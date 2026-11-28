@@ -25,6 +25,11 @@ progression_manager<public> := class(creative_device):
     # Anche qui il generatore del boss NON va collegato: il suo premio lo dà boss_encounter_device.
     @editable
     GuardSpawnerGaribaldiEscort:guard_spawner_device = guard_spawner_device{}
+    # Tappa 6: le due scorte della Regina degli Specchi in Piazza Verdi (filari O ed E dei portali).
+    @editable
+    GuardSpawnerVerdiEscortO:guard_spawner_device = guard_spawner_device{}
+    @editable
+    GuardSpawnerVerdiEscortE:guard_spawner_device = guard_spawner_device{}
     # Altri generatori futuri: si aggiungono qui dal pannello Dettagli.
     @editable
     ExtraGuardSpawners:[]guard_spawner_device = array{}
@@ -45,7 +50,7 @@ progression_manager<public> := class(creative_device):
     var EliminationCount:int = 0
 
     OnBegin<override>()<suspends>:void =
-        Spawners := array{GuardSpawnerPasseggiataA, GuardSpawnerPasseggiataB, GuardSpawnerMirabello, GuardSpawnerBossEscort, GuardSpawnerGaribaldiEscort} + ExtraGuardSpawners
+        Spawners := array{GuardSpawnerPasseggiataA, GuardSpawnerPasseggiataB, GuardSpawnerMirabello, GuardSpawnerBossEscort, GuardSpawnerGaribaldiEscort, GuardSpawnerVerdiEscortO, GuardSpawnerVerdiEscortE} + ExtraGuardSpawners
         for (Spawner : Spawners):
             Spawner.EliminatedEvent.Subscribe(OnGuardEliminated)
         Playspace := GetPlayspace()
@@ -150,7 +155,7 @@ progression_manager<public> := class(creative_device):
         Old := GetProgressionData(Player)
         if (Old.GaribaldiUnlocked?):
             return false
-        NewData := BuildProgressionData(Old.Anchors, Old.Reputation, true, Old.CompletedQuests, Old.GuardsEliminated, Old.BossDefeats)
+        NewData := BuildProgressionData(Old.Anchors, Old.Reputation, true, Old.CompletedQuests, Old.GuardsEliminated, Old.BossDefeats, Old.VerdiUnlocked)
         Ok := WriteAndVerify(Player, NewData)
         if (Ok?):
             Print("[Progressione] {PlayerTag(Player)}: Piazza Garibaldi sbloccata")
@@ -160,7 +165,7 @@ progression_manager<public> := class(creative_device):
     RecordBossDefeat<public>(Player:player):int =
         Old := GetProgressionData(Player)
         NewDefeats := ClampInt(Old.BossDefeats + 1, 0, MaxBossDefeats)
-        NewData := BuildProgressionData(Old.Anchors, Old.Reputation, Old.GaribaldiUnlocked, Old.CompletedQuests, Old.GuardsEliminated, NewDefeats)
+        NewData := BuildProgressionData(Old.Anchors, Old.Reputation, Old.GaribaldiUnlocked, Old.CompletedQuests, Old.GuardsEliminated, NewDefeats, Old.VerdiUnlocked)
         Ok := WriteAndVerify(Player, NewData)
         Saved := GetProgressionData(Player)
         Print("[Progressione] {PlayerTag(Player)}: boss sconfitti {Old.BossDefeats} -> {Saved.BossDefeats}, scrittura {if (Ok?) then "OK" else "FALLITA"}")
@@ -170,6 +175,21 @@ progression_manager<public> := class(creative_device):
 
     IsGaribaldiUnlocked<public>(Player:player)<transacts><decides>:void =
         GetProgressionData(Player).GaribaldiUnlocked?
+
+    # Sblocco di Piazza Verdi (sconfiggendo il Signore delle Ombre in Piazza Garibaldi). Stesso schema di UnlockGaribaldi:
+    # true solo se lo sblocco è avvenuto adesso (prima volta).
+    UnlockVerdi<public>(Player:player):logic =
+        Old := GetProgressionData(Player)
+        if (Old.VerdiUnlocked?):
+            return false
+        NewData := BuildProgressionData(Old.Anchors, Old.Reputation, Old.GaribaldiUnlocked, Old.CompletedQuests, Old.GuardsEliminated, Old.BossDefeats, true)
+        Ok := WriteAndVerify(Player, NewData)
+        if (Ok?):
+            Print("[Progressione] {PlayerTag(Player)}: Piazza Verdi sbloccata")
+        Ok
+
+    IsVerdiUnlocked<public>(Player:player)<transacts><decides>:void =
+        GetProgressionData(Player).VerdiUnlocked?
 
     IsQuestCompleted<public>(Player:player, QuestId:string)<transacts><decides>:void =
         Matches := for (Done : GetProgressionData(Player).CompletedQuests, Done = QuestId):
@@ -184,7 +204,7 @@ progression_manager<public> := class(creative_device):
         Old := GetProgressionData(Player)
         if (QuestId.Length = 0 or QuestId.Length > MaxQuestIdLength or Old.CompletedQuests.Length >= MaxCompletedQuests):
             return false
-        NewData := BuildProgressionData(Old.Anchors, Old.Reputation, Old.GaribaldiUnlocked, Old.CompletedQuests + array{QuestId}, Old.GuardsEliminated, Old.BossDefeats)
+        NewData := BuildProgressionData(Old.Anchors, Old.Reputation, Old.GaribaldiUnlocked, Old.CompletedQuests + array{QuestId}, Old.GuardsEliminated, Old.BossDefeats, Old.VerdiUnlocked)
         WriteAndVerify(Player, NewData)
 
     # -----------------------------------------------------------------------
@@ -197,7 +217,7 @@ progression_manager<public> := class(creative_device):
         NewAnchors := ClampInt(Old.Anchors + DeltaAnchors, 0, MaxAnchors)
         NewReputation := ClampInt(Old.Reputation + DeltaReputation, 0, MaxReputation)
         NewGuards := if (IsGuardKill?) then Old.GuardsEliminated + 1 else Old.GuardsEliminated
-        NewData := BuildProgressionData(NewAnchors, NewReputation, Old.GaribaldiUnlocked, Old.CompletedQuests, NewGuards, Old.BossDefeats)
+        NewData := BuildProgressionData(NewAnchors, NewReputation, Old.GaribaldiUnlocked, Old.CompletedQuests, NewGuards, Old.BossDefeats, Old.VerdiUnlocked)
         Ok := WriteAndVerify(Player, NewData)
         # Il pannello mostra SEMPRE il valore riletto dalla weak_map, non quello calcolato:
         # se la scrittura non ha effetto lo si vede subito a schermo e nel registro.
@@ -233,7 +253,7 @@ progression_manager<public> := class(creative_device):
             return false
         if (Saved := SavedProgression[Player]):
             SameNumbers:logic = if (Saved.Anchors = NewData.Anchors, Saved.Reputation = NewData.Reputation, Saved.GuardsEliminated = NewData.GuardsEliminated, Saved.BossDefeats = NewData.BossDefeats) then true else false
-            SameUnlock:logic = if (Saved.GaribaldiUnlocked = NewData.GaribaldiUnlocked) then true else false
+            SameUnlock:logic = if (Saved.GaribaldiUnlocked = NewData.GaribaldiUnlocked, Saved.VerdiUnlocked = NewData.VerdiUnlocked) then true else false
             if (SameNumbers?, SameUnlock?):
                 return true
             Print("[Progressione] {PlayerTag(Player)}: ERRORE rilettura: salvato {Saved.Anchors}/{Saved.Reputation}, atteso {NewData.Anchors}/{NewData.Reputation}")

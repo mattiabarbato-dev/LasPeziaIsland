@@ -5,6 +5,10 @@
   (https://www.openstreetmap.org/copyright).
   Lato città davanti alle strisce d'andata (Pin, Parco Allende, Viale Diaz): estratto API OSM 0.6 del 26.11.2026 e cronologia del
   poligono 205843492 (impronta 2013, import Regione Liguria), in `ref/osm/viale_lato_citta_pin.osm`; scheda `ref/viale_lato_citta_pin.md`.
+- **Regione Liguria, DB Geotopografico NC5, CC BY 4.0** ("Contiene dati Regione Liguria, DB Geotopografico National Core 1:5000,
+  III edizione, licenza CC BY 4.0", https://creativecommons.org/licenses/by/4.0/): impronte e altezze in gronda degli edifici (punti quotati)
+  di Piazza Verdi, WFS `geoservizi.regione.liguria.it/geoserver/M2052`, scaricato il 28.11.2026; dati in `ref/piazza_verdi/nc5/`.
+- Piazza Verdi: estratto Overpass del 28.11.2026 (© OpenStreetMap contributors, ODbL) in `ref/osm/piazza_verdi.osm`; scheda `ref/piazza_verdi.md`.
 - Modello del terreno (fondale delle colline, dati in `ref/dem/`): Copernicus DEM GLO-30, licenza
   "Copernicus WorldDEM-30" (https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf),
   accesso da https://registry.opendata.aws/copernicus-dem/ il 19.11.2026. Nota obbligatoria per i dati modificati (mesh del fondale):
@@ -258,7 +262,7 @@ al campione esatto con il modulo `wave` (il mixdown arrotonda al blocco). Picco 
   (stemma civico, R.D. 4/12/1923; fonte: voce "La Spezia" di it.wikipedia.org); aquila "FORZA AQUILE" **disegnata ex novo** per il progetto
   (non deriva dallo stemma dello Spezia Calcio). Testi col font incorporato in Blender.
 - Scritte 3D col font incorporato in Blender: "LA SPEZIA" (nome della città), "GUARDIA COSTIERA" (ente pubblico, decisione dell'utente),
-  "RISTORANTE", "I PICCIONI", "TIRAMOLLA", "SPINGITUTTO", "OSTINATO", "PICCIONISSIMA" (nomi parodia, nessun marchio reale).
+  "RISTORANTE", "I PICCIONI", "TIRAMOLLA", "SPINGITUTTO", "OSTINATO" (storico; dal 2026-11-28 sostituito da "TESTARDO", `SM_MoloItalia_Rimorchiatore_Testardo`), "PICCIONISSIMA" (nomi parodia, nessun marchio reale).
 
 ## Chiosco ottagonale v3, nave da crociera v2, colline NE v3 (2026-11-20)
 - **[SV]** `T_Morin_ChioscoOtt_v3_D/N/ORM` (2048) e `T_Morin_ChioscoOtt_v3_Vetro_D/N/ORM` (512), `blender/textures/blocco2/`
@@ -451,3 +455,92 @@ recinzione del Parco Salvador Allende (way 913139320), ciclabile (ways 84393784/
   **"TERRAZZA OLIVONA"** (cassonetto sul tetto dell'annesso) e **"LA PUNTINA"** (targa tonda con puntina stilizzata) al posto delle
   insegne reali del locale; "ZONA TRAFFICO LIMITATO", "VARCO ATTIVO", "ECCETTO BICI" testi generici, nessun logo.
 - Riuso senza modifiche: `T_Molo_Asfalto`, `T_Molo_Masselli` ([SV], vedi sopra), `T_Pav_Terra`, `T_Pav_Fascia`.
+
+## Piazza Verdi (2026-11-28, geo-scout) — `ref/piazza_verdi.md`
+- **Opera d'arte riprodotta: gli archi (portali) e le colonne a righe di Piazza Verdi sono un'opera di Daniel Buren** (con l'architetto
+  Giannantonio Vannetti, inaugurata il 30.12.2016). **Riprodotta fedelmente per scelta dell'utente (2026-11-28)**, che se ne assume la
+  responsabilità come per le texture [SV]. **Da ricontrollare prima di qualsiasi pubblicazione** (artista vivente; in Italia la libertà di
+  panorama non copre le opere d'arte). Marca **[BUREN]** per ogni asset derivato (`SM_Verdi_Buren_*`).
+- Palazzo delle Poste (Angiolo Mazzoni, 1933), Palazzo del Governo (Franco Oliva, 1928): architetture riprodotte come edifici della città.
+- Foto di riferimento con licenza libera in `ref/foto/piazza_verdi/web/` (autori e licenze in `ref/foto/piazza_verdi/web/fonti.md`):
+  Wikimedia Commons (Chabe01, WikiEgo7, Al*from*Lig, Valdivarino, Formkurve92, Davide Papalini, Jacopo Bertella: CC BY-SA 3.0/4.0;
+  Tangopaso e autori ignoti: pubblico dominio) e Flickr (Puntin1969: CC BY 2.0; Stuart Smith: CC BY-SA 2.0). Per ora solo riferimento:
+  se una texture ne deriva, va elencata qui con autore e licenza (CC BY-SA → texture rilasciata CC BY-SA).
+
+## Piazza Verdi, tranche 1: suolo, facciate, Poste, fondali (blender-artist, 2026-11-28) — `blender/scripts/verdi_*.py`, `blender/piazza_verdi.blend`
+Geometrie da OpenStreetMap (© OpenStreetMap contributors, ODbL; impronte e assi delle vie di `ref/piazza_verdi/piazza_verdi_osm_locale.geojson`)
+e altezze in gronda/piede dal **DB Geotopografico NC5 Regione Liguria (CC BY 4.0)**. Nessuna geometria né texture Google.
+**Nessun pixel delle foto di Piazza Verdi è nelle texture**: tutte le texture nuove in `blender/textures/piazza_verdi/` sono procedurali
+(numpy); dalle foto libere di `ref/foto/piazza_verdi/web/` sono state lette **solo tinte e disegni** (uso come riferimento, quindi la
+clausola share-alike delle foto CC BY-SA non si applica alle texture). Foto consultate per ogni texture:
+- `T_Verdi_LastreScure_D/N/ORM` (2048, tile 4 m, lastre di basaltina 0,30 × 0,6-1,0 m): C1, C5 (Chabe01 CC BY-SA 4.0; WikiEgo7 CC BY-SA 4.0).
+- `T_Verdi_Graniglia_D/N/ORM` (graniglia/calcestruzzo lavato chiaro): C1, C3, C10 (Chabe01 CC BY-SA 4.0; Formkurve92 CC BY-SA 3.0 de).
+- `T_Verdi_Travertino_D/N/ORM` (tile 2 m, fasce, cordoli, gradoni, scalinate): C1, C3, C10.
+- `T_Verdi_Calcestruzzo_D/N/ORM` (corsie bus rosato-beige): C3, C4 (Chabe01 CC BY-SA 4.0).
+- `T_Verdi_Marciapiede_D/N/ORM` (lastroni di graniglia grigia 0,60 × 0,40): C3, C4.
+- `T_Verdi_Intonaco_Salmone_D`, `T_Verdi_Intonaco_Rosso_D` (fronti A e C; N/ORM = `T_Garibaldi_Intonaco_N/ORM`): C4, F2 (Puntin1969 CC BY 2.0).
+- `T_Verdi_BugnatoLiscio_Grigio_D` (Palazzo del Governo, C17) e `_Bruno_D` (Palazzo degli Studi, C3, C19): ricolorazione della luminanza di
+  `T_Garibaldi_Bugnato_Crema_D` (procedurale), N/ORM = `T_Garibaldi_BugnatoLiscio_N/ORM`.
+- `T_Verdi_TravertinoConci_D/N/ORM` (paramento delle Poste), `T_Verdi_Mattoni_D/N/ORM` (mattoni a vista), `T_Verdi_Coppi_D/N/ORM` (1024),
+  `T_Verdi_Poste_D/N/ORM` (atlante 8 × 8 m: arcata con infisso a fasce, finestre, orologio a 12 tacche, finestre della torre, feritoia,
+  bancomat giallo **generico senza marchio**, tasselli): disegni procedurali, proporzioni e tinte da C10 (Formkurve92 CC BY-SA 3.0 de) e C11
+  (Davide Papalini CC BY-SA 3.0). La scritta "POSTE" in testo geometrico (nome storico del palazzo, nessun logo).
+- Riuso senza modifiche dal kit Garibaldi: `M_Garibaldi_Dettagli` (finestre, persiane, vetrine, tende, insegne), `_Ringhiere`, `_Intonaco_*`,
+  `_Bugnato_Grigio/_Crema`, `_Cubetti`, `_Asfalto` (crediti nella sezione Piazza Garibaldi).
+- Insegne in testo geometrico con **nomi-parodia** (scheda §11): CAFFÈ TONDELLI, GELATERIA ARCHI E CONI, PASTICCERIA BIGNÈ DI BUREN,
+  BANCA DEL SALVADANAIO, CASALONI PUNTO TIEPIDO, SCUOLA GUIDA FRIZIONE LIGURE, ASSICURAZIONI PARTICOLARI, MALIE DA FORNO; "PROVINCIA" sul
+  Palazzo del Governo (iscrizione pubblica). Nessun marchio reale.
+- Nessuna parte dell'opera di Daniel Buren è in questa tranche (portali e colonne rimandati alla tranche 2, marca [BUREN]).
+- Ritocchi 2026-11-28: `T_Verdi_TravertinoConci_D/N/ORM` e `T_Verdi_Mattoni_D/N/ORM` rigenerate (procedurali; tinte, colature e conci letti
+  da C10, Formkurve92 CC BY-SA 3.0 de, solo riferimento). Terreno dei fondali `SM_Verdi_Fondale_Veneto` e `_Chiodo`: **Copernicus DEM GLO-30**
+  (`ref/dem/morin_local_30m.npy`; "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018
+  provided under COPERNICUS by the European Union and ESA; all rights reserved.") con le texture del fondale dell'isola `T_Fondale_Colline_*`
+  (CORINE Land Cover 2018, vedi Dati geografici).
+
+## Piazza Verdi, tranche 2: correzioni e opera di Daniel Buren (blender-artist, 2026-11-28) — `blender/scripts/verdi_buren.py`, `verdi_verde.py`
+- **[BUREN]** `SM_Verdi_Buren_Portale` (24 istanze: 20 nei filari + 4 neri a righe), `SM_Verdi_Buren_Colonna` (2, microforate),
+  `SM_Verdi_Buren_ColonnaVasca` (2, righe verdi), `SM_Verdi_Vasca_Centrale`: riproduzione **fedele** dell'opera di **Daniel Buren** (con
+  G. Vannetti, 2010-2017) per **decisione dell'utente** del 2026-11-28, che se ne assume la responsabilità; **da ricontrollare prima di qualsiasi
+  pubblicazione**. Misure e sequenze dalle foto dell'utente U1-U16 (scheda `ref/piazza_verdi.md` §5), solo come riferimento: **nessun pixel
+  delle foto nelle texture o nei materiali dei portali**. Righe B/N `T_Verdi_Buren_Righe_D/N/ORM` (procedurale, 5 bande da 8,7 cm) e
+  lamiera `T_Verdi_Buren_Microforata_D/N/ORM` (procedurale); tinte piene `M_Verdi_Buren_*` (blu/giallo campionati in U2, arancio/verde da C5
+  e U1: solo misura del colore).
+- **Texture [SV] ricavate da ritagli delle catture: nessuna** in questa tranche. Dalle catture U1, U2, U8, U10, U15 (Street View, deroga [SV]
+  dell'utente) sono state **misurate solo le tinte medie** per tarare texture procedurali: `T_Verdi_LastreScure_D/N/ORM` rigenerata (più chiara,
+  base ~(125,125,128), ~18 % di lastre beige/rosate; U1, U10), `T_Verdi_BugnatoLiscio_Sabbia_D` (Palazzo degli Studi beige-sabbia; U8, U15),
+  `T_Verdi_Intonaco_CremaRosa_D` (fronte L; U5, U13), `T_Verdi_Tattile_D/N/ORM` (striscia tattile beige rigata, procedurale).
+- `T_Verdi_Arancio_Chioma_D/N/ORM` (aranci amari `SM_Verdi_AranciaA/B`): **derivata dalla texture del progetto** `T_Albero_Latifoglia_Chioma`
+  (`blender/textures/molo/`, vedi la sua voce) ricolorata, rimpicciolita e con frutti disegnati proceduralmente. Corteccia riusata
+  `T_Albero_Platano_Corteccia`.
+- Riusi da altre zone già in UEFN: `M_Morin_Prato` (prati del settore E, fioriere), `M_Garibaldi_Acqua` (vasche: acqua come mesh piatta, deroga
+  già usata a Garibaldi).
+- Insegne nuove in testo geometrico con nomi-parodia (scheda §11): PASTICCERIA / PASTICCERIA BIGNÈ DI BUREN su tende rosse, ELEGANZA IN PIAZZA,
+  LA FARFALLA DI PIAZZA VERDI. Nessun marchio reale.
+
+## Baracchino del pescatore su pontone (2026-11-28, blender-artist)
+- Elemento **inventato** (non esiste nella Morin reale), scheda `ref/baracchino.md`. Script `blender/scripts/morin_baracchino.py`.
+- Texture nuove, tutte **procedurali** (nessuna foto, nessun pixel Google o web), `blender/textures/baracchino/`:
+  `T_Morin_Baracchino_D/N/ORM` (2048, atlante: insegna, lavagna, tendone a righe, scaffale interno, cassetta, rete, tinte) e
+  `T_Morin_Baracchino_Tavole_D/N/ORM` (2048, perlinato bianco-azzurro scrostato, 2,8 m per ripetizione).
+- Riuso: `T_Morin_Imbarco_Legno` (piano del pontone e della passerella), già elencata per l'imbarco.
+- Testi dipinti nella texture con font di Windows: insegna **"ER BARACCHIN DE GIANNI"** (nome inventato in dialetto spezzino, decisione
+  dell'utente 2026-11-28; Segoe Print Bold), lavagna dei prezzi in PILA (Ink Free). Nessun marchio; casse di munizioni e armi anonime.
+- Nessun asset Poly Haven o Poly Pizza usato.
+
+## Baracchino del noleggio di Gino + correzioni _v2 del baracchino di Gianni (2026-11-28 sera, blender-artist)
+- Elemento **inventato**, scheda `ref/baracchino.md` §8-§9. Script `blender/scripts/morin_baracchino_noleggio.py` (riusa `morin_baracchino.py`).
+- Texture nuove, tutte **procedurali** (nessuna foto, nessun pixel Google o web), `blender/textures/baracchino/`:
+  `T_Morin_BaracchinoNoleggio_D/N/ORM` (2048, atlante: insegna "ER NOLEGGIO DE GINO", lavagna "NOLEGGIO IN PILA: MOTOSCAFO 80 · SURF 20 ·
+  MOTO DA CROSS 40", tendone bianco-verde, scaffale con caschi/taniche/mute, pannello delle chiavi numerate, tinte dei prop) e
+  `T_Morin_BaracchinoNoleggio_Tavole_D/N/ORM` (2048, perlinato bianco-verde scrostato). Font di Windows (Segoe Print Bold, Ink Free).
+- Nessun marchio (caschi, tanica, tavola da surf anonimi). Nessun asset Poly Haven o Poly Pizza usato.
+
+## Piazza Verdi non più "sospesa": città bassa e colline attorno alla piazza (2026-11-28 sera, blender-artist) — `blender/scripts/verdi_anello.py`
+- `SM_Verdi_CittaBassa_*`: impronte degli edifici **OpenStreetMap** (© OpenStreetMap contributors, ODbL; `ref/dem/edifici_osm_footprint_1600m.json`,
+  già in uso per il fondale dell'isola) entro 400 m dalla piazza reale; parchi, giardini, prati e filari da un estratto **Overpass del 28.11.2026**
+  (© OpenStreetMap contributors, ODbL) salvato in `ref/piazza_verdi/osm_verde_anello.json`. Altezze da OSM o dal DSM Copernicus.
+- Suolo e `SM_Verdi_Colline_*`: terreno dal **Copernicus DEM GLO-30** (nota obbligatoria già riportata in "Dati geografici": "produced using
+  Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and
+  ESA; all rights reserved."), compresso radialmente (profilo dell'orizzonte reale visto dalla piazza).
+- Nessuna texture nuova: riuso di `T_Fondale_Colline_<settore>_D` e `T_Fondale_Facciata_D` (procedurali, fondale dell'isola),
+  `T_Garibaldi_Asfalto`, `T_Morin_Prato`.

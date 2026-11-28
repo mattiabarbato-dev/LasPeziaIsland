@@ -21,7 +21,8 @@ Quote: piano del molo Z 0 (come la banchina), marciapiede lato mare aperto Z +0,
 Pezzi unici del suolo, edifici e monumento: geometria in coordinate di progetto, origine (0,0,0), si posano in (0,0,0).
 Faro, ristorante, lampione, ringhiera, scogliera, dito, barche: origine alla base, si posano dal CSV.
 Nomi parodia (decisione dell'utente 2026-11-20): ristorante "I Piccioni" (I Gabbiani), rimorchiatori "Tiramolla",
-"Spingitutto", "Ostinato", nave da crociera "Piccionissima". Nomi pubblici reali tenuti: "GUARDIA COSTIERA".
+"Spingitutto", "Ostinato" (dal 2026-11-28 "Testardo", SM_MoloItalia_Rimorchiatore_Testardo senza suffisso _v2: costruito con il
+codice v2), nave da crociera "Piccionissima". Nomi pubblici reali tenuti: "GUARDIA COSTIERA".
 """
 import math
 import os
@@ -1362,11 +1363,15 @@ def build_rimorchiatore(coll, nome="Tiramolla", lod=0):
                 y = s * (hw(t) + 0.25)
                 ring = [(x + 0.45 * math.cos(a), y, 1.0 + 0.45 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 9)]
                 g.tube(ring, 0.15, 5, sw="gomma", cap=False)
-        tz = 1.3
-        for s in (-1, 1):   # nome sulle mascone
-            M = Matrix.Translation((L / 2 - 6.5, s * (hw(0.8) + 0.03), tz)) @ Matrix.Rotation(math.radians(0 if s < 0 else 180), 4, "Z") @ \
+        tz, tx, tt = 1.3, L / 2 - 6.5, 0.8
+        if nome == "Testardo":
+            # 2026-11-28: sull'Ostinato il nome stava dietro i pneumatici di prua e si leggeva solo in parte ("NATO").
+            # Il Testardo porta il nome a centro nave (t 0,58), nella fascia nera sotto la banda rossa: sempre leggibile per intero.
+            tz, tx, tt = 0.72, 2.5, 0.583
+        for s in (-1, 1):   # nome sulle fiancate
+            M = Matrix.Translation((tx, s * (hw(tt) + 0.03), tz)) @ Matrix.Rotation(math.radians(0 if s < 0 else 180), 4, "Z") @ \
                 Matrix.Rotation(math.radians(90), 4, "X")
-            g.text(nome.upper(), 0.55, 0.02, M, sw="bianco_scafo", resol=1)
+            g.text(nome.upper(), 0.55, 0.02, M, sw="bianco_scafo", resol=(3 if nome == "Testardo" else 1))   # Testardo: O e D tonde
     o = g.finish(_nm(name) + _sfx(lod), coll)
     if lod == 0:
         _clear_ucx(_nm(name))
@@ -1454,7 +1459,10 @@ LODDED = {
 }
 for _v in "ABC":
     LODDED[f"SM_Molo_Scogliera_{_v}"] = (lambda v: (lambda coll, lod=0: build_scogliera(coll, v, lod)))(_v)
-for _n in ("Tiramolla", "Spingitutto", "Ostinato"):
+# "Ostinato" (storico, 2026-11-20): sostituito dal "Testardo" il 2026-11-28 (decisione dell'utente: in UEFN la scritta OSTINATO,
+# coperta in parte dai pneumatici, si leggeva "NATO"). Gli FBX dell'Ostinato restano in exports/ e in UEFN (da nascondere, non cancellare).
+# for _n in ("Tiramolla", "Spingitutto", "Ostinato"):
+for _n in ("Tiramolla", "Spingitutto", "Testardo"):
     LODDED[f"SM_MoloItalia_Rimorchiatore_{_n}"] = (lambda n: (lambda coll, lod=0: build_rimorchiatore(coll, n, lod)))(_n)
 for _v in ("Blu", "Rosso"):
     LODDED[f"SM_MoloItalia_InfoPoint_{_v}"] = (lambda v: (lambda coll, lod=0: build_infopoint(coll, v, lod)))(_v)
@@ -1628,7 +1636,8 @@ def layout():
         add("barche", f"SM_MoloItalia_Rimorchiatore_{nm}", f"MI_Rimorchiatore_{nm}", x, y + 0.0, Z_W, -90.0 if i == 0 else 90.0)
     e2 = seg_dir(B_LINE[1], B_LINE[2])
     p = _v2(B_LINE[1]) + e2 * 60.0 + _left(e2) * (5.0 + 0.6)
-    add("barche", "SM_MoloItalia_Rimorchiatore_Ostinato", "MI_Rimorchiatore_Ostinato", p.x, p.y, Z_W, yaw_of(e2))
+    # add("barche", "SM_MoloItalia_Rimorchiatore_Ostinato", "MI_Rimorchiatore_Ostinato", p.x, p.y, Z_W, yaw_of(e2))   # storico
+    add("barche", "SM_MoloItalia_Rimorchiatore_Testardo", "MI_Rimorchiatore_Testardo", p.x, p.y, Z_W, yaw_of(e2))
     for i, x in enumerate((606.0, 626.0)):
         add("barche", "SM_MoloItalia_Motovedetta", f"MI_Motovedetta_{i}", x, Y_RADICE_B - 2.3 - 0.4, Z_W, 180.0 * i)
     # --- fondale: nave da crociera e gru del porto commerciale [S]

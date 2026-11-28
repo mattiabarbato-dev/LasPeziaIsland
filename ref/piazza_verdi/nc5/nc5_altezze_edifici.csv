@@ -1,0 +1,64 @@
+nc5_id,osm,dist_piazza_osm,cx,cy,area,z_gronda_geom,z_gronda_max,z_gronda_min,n_gronda,z_piede_min,z_piede_max,n_piede,metodo_piede,altezza_gronda,uso,tipo,monumentale,stato
+37407,way/205841157,0.0,-84.5,-30.4,320,22.48,22.48,22.48,1,1.67,1.67,1,stesso punto,20.8,residenziale,generica,NO,costruito
+37633,way/205838009;way/205839961,0.0,68.2,-36.4,1371,25.97,25.97,25.97,1,1.83,1.83,1,stesso punto,24.1,residenziale,generica,NO,costruito
+37545,way/205837714,0.0,-1.6,-36.2,1586,24.12,24.12,24.12,1,2,2,1,stesso punto,22.1,residenziale,generica,NO,costruito
+37502,rel2765544,0.0,-84.2,36.0,749,28.84,28.84,28.84,1,2.23,2.23,1,stesso punto,26.6,residenziale,generica,NO,costruito
+37498,way/205839378;way/205842596,0.0,-59.3,29.8,495,32.49,32.49,32.49,1,2.23,2.23,1,stesso punto,30.3,residenziale,generica,NO,costruito
+37447,way/205841098,0.0,-56.7,-30.3,321,22.46,22.46,22.46,1,1.67,1.67,1,stesso punto,20.8,residenziale,generica,NO,costruito
+37417,way/205839930,0.0,-70.6,-30.2,79,6.52,6.52,6.52,1,1.67,1.67,1,stesso punto,4.8,residenziale,generica,NO,costruito
+40775,way/205841815,0.0,14.4,30.0,47,24.88,24.88,24.88,1,2.64,2.64,1,stesso punto,22.2,servizio pubblico,generica,NO,costruito
+40693,way/205836693;way/205837562,0.0,68.1,42.2,1732,25.44,25.44,25.44,1,2.91,2.91,1,stesso punto,22.5,servizio pubblico - istruzione - sede di scuola,generica,NO,costruito
+40777,way/205844233,7.1,1.2,40.0,964,17.32,17.32,17.32,1,2.64,2.64,1,stesso punto,14.7,servizio pubblico,generica,NO,costruito
+40776,way/205844233,7.1,4.0,46.4,285,9.14,9.14,9.14,1,2.64,2.64,1,stesso punto,6.5,servizio pubblico,generica,NO,costruito
+40570,rel2765560,11.6,-131.2,22.9,1033,25.47,25.47,25.47,1,1.84,1.84,1,stesso punto,23.6,residenziale,generica,NO,costruito
+40573,rel2765567,12.6,-132.0,-32.3,1501,29.76,29.76,29.76,1,1.71,1.71,1,stesso punto,28.1,residenziale,generica,NO,costruito
+37428,way/205838812,14.3,-49.9,-42.8,93,10.7,10.7,10.7,1,1.67,1.67,1,stesso punto,9.0,residenziale,generica,NO,costruito
+37370,way/205838160,14.4,-91.3,-43.0,91,10.71,10.71,10.71,1,1.67,1.67,1,stesso punto,9.0,residenziale,generica,NO,costruito
+40623,way/182889237;rel11684853,18.7,135.9,-31.4,908,28.48,28.48,28.48,1,2.28,2.28,1,stesso punto,26.2,servizio pubblico,generica,NO,costruito
+40622,way/182889237;rel11684853,18.7,121.6,-42.2,207,28.48,28.48,28.48,1,2.28,2.28,1,stesso punto,26.2,servizio pubblico,generica,NO,costruito
+40607,way/205843306,18.9,125.6,23.6,480,25.76,25.76,25.76,1,1.66,1.66,1,stesso punto,24.1,residenziale,generica,NO,costruito
+37542,way/205844358,20.6,-61.8,59.7,360,29.31,29.31,29.31,1,2.57,2.57,1,stesso punto,26.7,residenziale,generica,NO,costruito
+37695,way/205836698,23.5,25.4,78.9,451,34.9,34.9,34.9,1,3.24,3.24,1,stesso punto,31.7,residenziale,generica,NO,costruito
+37465,way/205842494,25.2,-113.7,51.1,248,26.27,26.27,26.27,1,1.84,1.84,1,stesso punto,24.4,residenziale,generica,NO,costruito
+37529,way/205836493,25.6,-73.9,58.5,189,21.41,21.41,21.41,1,2.57,2.57,1,stesso punto,18.8,residenziale,generica,NO,costruito
+37621,way/205838135,31.8,4.6,68.3,43,34.91,34.91,34.91,1,3.24,3.24,1,stesso punto,31.7,residenziale,generica,NO,costruito
+37821,way/205838494;way/205840041,33.1,129.9,60.1,808,33.01,33.01,33.01,1,5.14,5.14,1,stesso punto,27.9,residenziale,generica,NO,costruito
+37662,way/205842851,33.8,13.3,77.0,227,43.03,43.03,43.03,1,3.24,3.24,1,stesso punto,39.8,residenziale,generica,NO,costruito
+37430,way/205837839,34.3,-127.7,47.3,131,14.34,14.34,14.34,1,1.84,1.84,1,stesso punto,12.5,residenziale,generica,NO,costruito
+40692,way/205837562,34.3,68.4,65.4,451,22.73,22.73,22.73,1,2.91,2.91,1,stesso punto,19.8,servizio pubblico - istruzione - sede di scuola,generica,NO,costruito
+37515,way/205841756,36.2,24.8,-66.8,137,13.94,13.94,13.94,1,1.37,1.37,1,stesso punto,12.6,residenziale,generica,NO,costruito
+37496,way/205839796,36.3,15.0,-63.7,40,5.28,5.28,5.28,1,1.37,1.37,1,stesso punto,3.9,residenziale,generica,NO,costruito
+37487,way/205841966,36.4,-1.4,-71.6,598,25.15,25.15,25.15,1,1.37,1.37,1,stesso punto,23.8,residenziale,generica,NO,costruito
+37445,way/205840096,36.7,-18.1,-63.7,43,5.27,5.27,5.27,1,1.37,1.37,1,stesso punto,3.9,residenziale,generica,NO,costruito
+37581,way/205838044;rel2765564,36.8,68.2,-77.6,1798,25.21,28.9,25.21,2,1.94,1.94,2,stesso punto,27.0,residenziale,generica,NO,costruito
+37568,way/205838044;rel2765564,36.8,67.6,-77.5,962,28.9,28.9,28.9,1,1.94,1.94,1,stesso punto,27.0,residenziale,generica,NO,costruito
+37433,way/205842263,36.8,-28.4,-66.8,135,13.96,13.96,13.96,1,1.37,1.37,1,stesso punto,12.6,residenziale,generica,NO,costruito
+37399,way/205839157,38.6,-71.6,-85.3,518,9.25,9.25,9.25,1,1.67,1.67,1,stesso punto,7.6,residenziale,generica,NO,costruito
+37392,way/205839157,38.6,-70.2,-75.0,1112,31.91,31.91,31.91,1,1.67,1.67,1,stesso punto,30.2,residenziale,generica,NO,costruito
+37316,way/205836629,39.6,-132.3,-68.2,677,25.1,25.1,25.1,1,1.4,1.4,1,stesso punto,23.7,residenziale,generica,NO,costruito
+37451,way/205836660,39.6,-136.5,58.6,473,6.08,6.08,6.08,1,1.84,1.84,1,stesso punto,4.2,residenziale,generica,NO,costruito
+40605,way/205836347,43.0,150.4,18.6,146,3.79,,,0,1.66,1.66,1,piede piu vicino a 2 m,2.1,residenziale,generica,NO,costruito
+37478,way/205836166,43.0,-119.6,68.4,362,23.25,23.25,23.25,1,1.84,1.84,1,stesso punto,21.4,residenziale,generica,NO,costruito
+37789,way/205835968,43.2,146.1,26.7,240,30.59,30.59,30.59,1,1.66,1.66,1,stesso punto,28.9,residenziale,generica,NO,costruito
+40628,way/733501174,48.2,142.7,-71.7,140,8.01,8.01,8.01,1,1.85,1.85,1,stesso punto,6.2,strutture ricettive - struttura alberghiera,generica,NO,costruito
+40627,way/733501174,48.2,142.7,-81.5,210,11.6,11.6,11.6,1,1.85,1.85,1,stesso punto,9.8,strutture ricettive - struttura alberghiera,generica,NO,costruito
+40626,way/733501174,48.2,142.7,-91.0,134,8.09,8.09,8.09,1,1.85,1.85,1,stesso punto,6.2,strutture ricettive - struttura alberghiera,generica,NO,costruito
+40625,way/733501174,48.2,126.8,-81.2,374,8.01,8.01,8.01,1,1.85,1.85,1,stesso punto,6.2,strutture ricettive - struttura alberghiera,generica,NO,costruito
+40624,way/733501174,48.2,116.3,-84.5,145,7.89,7.89,7.89,1,1.85,1.85,1,stesso punto,6.0,strutture ricettive - struttura alberghiera,generica,NO,costruito
+37609,way/205835748,49.2,-31.0,86.5,211,35.37,35.37,35.37,1,21.77,21.77,1,stesso punto,13.6,residenziale,generica,NO,costruito
+37412,way/205840312,51.5,-148.3,50.3,218,22.87,22.87,22.87,1,1.84,1.84,1,stesso punto,21.0,residenziale,generica,NO,costruito
+37296,way/205836852,52.9,-131.6,-86.5,864,27.25,27.25,27.25,1,1.4,1.4,1,stesso punto,25.9,residenziale,generica,NO,costruito
+37603,way/205839191,53.9,-22.9,85.8,36,40,40,40,1,21.77,21.77,1,stesso punto,18.2,residenziale,generica,NO,costruito
+37476,way/205836021,55.8,-136.0,76.2,389,9.55,9.55,9.55,1,3.09,3.09,1,stesso punto,6.5,residenziale,generica,NO,costruito
+37704,way/205838754,65.6,33.2,103.4,55,9.14,9.14,9.14,1,6.17,6.17,1,stesso punto,3.0,residenziale,generica,NO,costruito
+40468,way/205838763,65.6,-67.1,89.4,27,24.11,24.11,24.11,1,16.74,16.74,1,stesso punto,7.4,luogo di culto,chiesa,NO,costruito
+37517,way/205835598,67.0,-114.8,99.6,283,26.07,26.07,26.07,1,3.66,3.66,1,stesso punto,22.4,residenziale,generica,NO,costruito
+37671,way/205839553,67.1,1.7,104.1,68,20.12,20.12,20.12,1,15.02,15.02,1,stesso punto,5.1,residenziale,generica,NO,costruito
+37467,way/205839693,67.6,-139.9,82.4,103,7.04,7.04,7.04,1,3.09,3.09,1,stesso punto,4.0,residenziale,generica,NO,costruito
+37797,way/205839951,68.1,80.2,103.0,669,32.45,32.45,32.45,1,6,6,1,stesso punto,26.5,residenziale,generica,NO,costruito
+37404,,,-173.4,72.3,304,25.83,25.83,25.83,1,1.84,1.84,1,stesso punto,24.0,residenziale,generica,NO,costruito
+37640,,,-14.2,104.2,25,38.86,38.86,38.86,1,21.7,21.7,1,stesso punto,17.2,residenziale,generica,NO,costruito
+37877,,,130.0,104.1,818,38.29,38.29,38.29,1,8.66,8.66,1,stesso punto,29.6,residenziale,generica,NO,costruito
+37591,,,-54.6,106.6,206,49.27,49.27,49.27,1,30.96,30.96,1,stesso punto,18.3,residenziale,generica,NO,costruito
+37473,,,-143.2,97.8,390,20.69,20.69,20.69,1,3.09,3.09,1,stesso punto,17.6,residenziale,generica,NO,costruito
+37434,,,-173.7,99.3,179,23.64,23.64,23.64,1,2.93,2.93,1,stesso punto,20.7,residenziale,generica,NO,costruito
