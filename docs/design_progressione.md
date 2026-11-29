@@ -1390,6 +1390,8 @@ Prima: in UEFN **termina la sessione** (o premi "Aggiorna sessione" se è aperta
 
 ## Missioni e armeria (2026-11-29)
 
+Totale: 30 missioni, 44 articoli in armeria.
+
 ### File Verse (`verse/Progressione/`)
 - `quest_catalog.verse`: catalogo delle missioni (`QuestCatalog()`), una riga per missione con NPC, obiettivo, premio in PILA, arma sbloccata e missione richiesta.
 - `quest_manager.verse` (`quest_manager_device`): pannello di ogni NPC, accettazione/abbandono/sostituzione, avanzamento e completamento.
@@ -1398,13 +1400,13 @@ Prima: in UEFN **termina la sessione** (o premi "Aggiorna sessione" se è aperta
 - `gianni_shop.verse`: 7 schede, "BLOCCATA / COMPRA / MANCANO N"; un concessore (Item Granter) per articolo, cartelli in `Gioco/Negozio`.
 
 ### Dispositivi in editor (cartella `Gioco/Missioni`)
-- `Missioni_Manager` (4600, -11000, 15): `Progression`, `GiverNonnaPina`, `GiverNando`, `GiverBachecaVerdi`.
+- `Missioni_Manager` (4600, -11000, 15): `Progression`, `GiverNonnaPina`, `GiverBachecaVerdi`; `GiverNando` e opzionale (`?character_device`) e resta scollegato: Nando passa da `zone_informant`.
 - `Missioni_BachecaVerdi` + `Missioni_BachecaVerdi_Nome` (-50000, 131400, 30000): Personaggio "Solo invio evento", cartello "BACHECA DELLE MISSIONI".
 - 10 coppie `Missioni_Volume_<id>` + `Missioni_Punto_<id>` (volumi ~5,9 x 5,9 x 4 m, nessuna collisione):
   ponte (0, 8900), gazebo (4040, -9320), faro (67400, 32600), piccioni (59100, 5450), mirabello_pontile (400, 19050),
   garibaldi_monumento (27500, -146500), garibaldi_fontana (27500, -150000), verdi_varco (56300, -11670), verdi_archi (-45300, 130300), verdi_cavea (-52200, 130000).
 - `Quests` collegato in: `Boss_Faro_Manager`, `Boss_Garibaldi_Manager` (`BossId = boss_garibaldi`), `Boss_Verdi_Manager` (`BossId = boss_verdi`), `Noleggio_Gino_Manager` e in tutti i `Missioni_Punto_*`.
-- Il popup di Nonna Pina (`NPC_Info_NonnaPina_Dialogo`) resta nel livello ma non e piu collegato (tolto `OnInteractedWith -> Show`): il suo dialogo e il pannello missioni. Nando non aveva popup collegati.
+- Il popup di Nonna Pina (`NPC_Info_NonnaPina_Dialogo`) resta nel livello ma non e piu collegato (tolto `OnInteractedWith -> Show`): il suo dialogo e il pannello missioni. Nando passa da `zone_informant` (`NPC_Garibaldi_Nando_Manager`): il suo popup `DialogUnlocked` resta nel livello ma non viene piu mostrato, sostituito dal pannello missioni.
 
 ### Come aggiungere una missione
 1. In `quest_catalog.verse` aggiungere una riga (`MakeGuardQuest` o simile) con id nuovo, NPC, premio, arma sbloccata (id di `armory_catalog`) e missione richiesta.
@@ -1420,7 +1422,7 @@ Prima: in UEFN **termina la sessione** (o premi "Aggiorna sessione" se è aperta
 - "Apri casse" non e una missione: Verse non ha un evento di apertura delle casse Tiered_Chest, quindi non c'e modo di contarle.
 - `Pistol_AutoHeavy` non esiste come arma: sostituita da `Pistol_Auto` (WID `WID_Pistol_Auto_Athena_UC`, percorso esplicito), sbloccata da `np3`.
 - I punti dei volumi sono stati posati con trace del terreno; `garibaldi_monumento` e una stima (nel livello non c'e un attore col nome del monumento): spostare il volume se serve.
-- Nando e `NPC_Garibaldi_Nando_Manager` (custode della zona) restano com'erano: la sua interazione apre ora anche il pannello missioni.
+- Nando: per evitare due interfacce insieme, sull'istanza `NPC_Garibaldi_Nando_Manager` (`zone_informant`) sono impostati `Quests` = `Missioni_Manager` e `UseQuestPanel` = true; `GiverNando` di `Missioni_Manager` resta vuoto. A zona sbloccata si apre il pannello missioni (non `DialogUnlocked`); a zona bloccata si mostra ancora `DialogLocked`. Le altre istanze di `zone_informant` hanno `UseQuestPanel` falso e non cambiano.
 
 ### Da provare (utente)
 1. Nonna Pina apre il pannello; ACCETTA np1; la riga OBIETTIVO mostra "Primi passi: ... (0/5)".
