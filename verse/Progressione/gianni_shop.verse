@@ -55,6 +55,8 @@ gianni_item := class:
     # Nome mostrato nel menu ("Pistola") e titolo dell'avviso ("PISTOLA").
     ItemName:string
     ItemTitle:string
+    # Colonna del menu: 0 = ARMI, 1 = MUNIZIONI.
+    Column:int
 
 # ---------------------------------------------------------------------------
 # Menu di un giocatore (widget suoi, nessun conflitto fra giocatori)
@@ -63,8 +65,8 @@ gianni_menu := class:
     Owner:gianni_shop_device
     Player:player
     Balance:text_block
-    BuyButtons:[]button_regular
-    CloseButton:button_loud
+    BuyButtons:[]shop_button
+    CloseButton:shop_button
     Root:canvas
     var IsOpen:logic = false
     # Cambia a ogni apertura: il controllo di distanza/timeout di un'apertura vecchia si ferma da solo.
@@ -97,9 +99,9 @@ gianni_menu := class:
         Balance.SetText(GianniBalanceText(Have))
         for (Index -> Button : BuyButtons, Item := Owner.Items[Index]):
             if (Have >= Item.Price):
-                Button.SetText(GianniBuyText)
+                Button.Set("COMPRA", true)
             else:
-                Button.SetText(GianniMissingText(Item.Price - Have))
+                Button.Set("MANCANO {Item.Price - Have}", false)
 
     Buy(Index:int):void =
         if (not IsOpen?):
@@ -216,12 +218,12 @@ gianni_shop_device<public> := class(creative_device):
 
     OnBegin<override>()<suspends>:void =
         Candidates := array:
-            gianni_item{Granter := Granter1, Price := Price1, ItemName := Name1, ItemTitle := Title1}
-            gianni_item{Granter := Granter2, Price := Price2, ItemName := Name2, ItemTitle := Title2}
-            gianni_item{Granter := Granter3, Price := Price3, ItemName := Name3, ItemTitle := Title3}
-            gianni_item{Granter := Granter4, Price := Price4, ItemName := Name4, ItemTitle := Title4}
-            gianni_item{Granter := Granter5, Price := Price5, ItemName := Name5, ItemTitle := Title5}
-            gianni_item{Granter := Granter6, Price := Price6, ItemName := Name6, ItemTitle := Title6}
+            gianni_item{Granter := Granter1, Price := Price1, ItemName := Name1, ItemTitle := Title1, Column := 0}
+            gianni_item{Granter := Granter2, Price := Price2, ItemName := Name2, ItemTitle := Title2, Column := 0}
+            gianni_item{Granter := Granter3, Price := Price3, ItemName := Name3, ItemTitle := Title3, Column := 0}
+            gianni_item{Granter := Granter4, Price := Price4, ItemName := Name4, ItemTitle := Title4, Column := 1}
+            gianni_item{Granter := Granter5, Price := Price5, ItemName := Name5, ItemTitle := Title5, Column := 1}
+            gianni_item{Granter := Granter6, Price := Price6, ItemName := Name6, ItemTitle := Title6, Column := 1}
         set Items = for (Item : Candidates, Item.Price > 0, Item.ItemName.Length > 0):
             Item
         Shopkeeper.InteractedWithEvent.Subscribe(OnTalk)
@@ -254,76 +256,37 @@ gianni_shop_device<public> := class(creative_device):
         if (set Menus[Player] = Menu) {}
         Menu
 
-    # Costruisce i widget del menu di un giocatore: riquadro centrale 760 px, righe alte 54 px.
+    # Costruisce il menu di un giocatore (2026-11-29): due colonne ARMI | MUNIZIONI, righe da 46 px, pulsanti 120x32
+    # (shop_widgets.verse). Prima: una colonna sola con i pulsanti Fortnite grandi, che uscivano dalle righe.
     BuildMenu(Player:player):gianni_menu =
-        Title := GianniText(40.0, GianniGold)
-        Title.SetText(GianniTitleText(ShopTitle))
-        Subtitle := GianniText(24.0, GianniCream)
-        Subtitle.SetText(GianniSubtitleText(Greeting))
-        Balance := GianniText(28.0, GianniGold)
-        var Buttons:[]button_regular = array{}
-        var RowSlots:[]stack_box_slot = array{}
+        Balance := ShopText(20.0, ShopGold)
+        var Buttons:[]shop_button = array{}
+        var WeaponRows:[]widget = array{}
+        var AmmoRows:[]widget = array{}
         for (Item : Items):
-            NameText := GianniText(26.0, GianniCream)
+            NameText := ShopText(19.0, ShopCream)
             NameText.SetText(GianniItemText(Item.ItemName))
-            PriceText := GianniText(26.0, GianniGold)
+            PriceText := ShopText(18.0, ShopGold)
             PriceText.SetText(GianniPriceText(Item.Price))
-            Button := button_regular{DefaultText := GianniBuyText}
-            set Buttons += array{Button}
-            Row := overlay:
-                Slots := array:
-                    overlay_slot:
-                        Widget := color_block{DefaultColor := GianniRowColor, DefaultOpacity := 0.9, DefaultDesiredSize := vector2{X := 700.0, Y := 54.0}}
-                        HorizontalAlignment := horizontal_alignment.Fill
-                        VerticalAlignment := vertical_alignment.Fill
-                    overlay_slot:
-                        Widget := NameText
-                        HorizontalAlignment := horizontal_alignment.Left
-                        VerticalAlignment := vertical_alignment.Center
-                        Padding := margin{Left := 18.0}
-                    overlay_slot:
-                        Widget := PriceText
-                        HorizontalAlignment := horizontal_alignment.Center
-                        VerticalAlignment := vertical_alignment.Center
-                        Padding := margin{Left := 120.0}
-                    overlay_slot:
-                        Widget := Button
-                        HorizontalAlignment := horizontal_alignment.Right
-                        VerticalAlignment := vertical_alignment.Center
-                        Padding := margin{Right := 10.0}
-            set RowSlots += array{stack_box_slot{Widget := Row, HorizontalAlignment := horizontal_alignment.Fill, Padding := margin{Top := 6.0}}}
-        CloseButton := button_loud{DefaultText := GianniCloseText}
-        Content := stack_box:
-            Orientation := orientation.Vertical
-            Slots := array{
-                stack_box_slot{Widget := Title, HorizontalAlignment := horizontal_alignment.Center},
-                stack_box_slot{Widget := Subtitle, HorizontalAlignment := horizontal_alignment.Center, Padding := margin{Top := 4.0}},
-                stack_box_slot{Widget := Balance, HorizontalAlignment := horizontal_alignment.Center, Padding := margin{Top := 10.0, Bottom := 8.0}}} +
-                RowSlots + array{
-                stack_box_slot{Widget := CloseButton, HorizontalAlignment := horizontal_alignment.Center, Padding := margin{Top := 16.0}}}
-        Panel := overlay:
-            Slots := array:
-                overlay_slot:
-                    Widget := color_block{DefaultColor := GianniPanelColor, DefaultOpacity := 0.92, DefaultDesiredSize := vector2{X := 760.0, Y := 200.0}}
-                    HorizontalAlignment := horizontal_alignment.Fill
-                    VerticalAlignment := vertical_alignment.Fill
-                overlay_slot:
-                    Widget := Content
-                    HorizontalAlignment := horizontal_alignment.Fill
-                    VerticalAlignment := vertical_alignment.Center
-                    Padding := margin{Left := 30.0, Right := 30.0, Top := 22.0, Bottom := 22.0}
-        Root := canvas:
-            Slots := array:
-                canvas_slot:
-                    Anchors := anchors{Minimum := vector2{X := 0.5, Y := 0.5}, Maximum := vector2{X := 0.5, Y := 0.5}}
-                    Alignment := vector2{X := 0.5, Y := 0.5}
-                    SizeToContent := true
-                    Widget := Panel
-        Menu := gianni_menu{Owner := Self, Player := Player, Balance := Balance, BuyButtons := Buttons, CloseButton := CloseButton, Root := Root}
-        for (Index -> Button : Buttons):
+            Btn := MakeShopButton(120.0, "COMPRA")
+            set Buttons += array{Btn}
+            Row := MakeShopRow(NameText, PriceText, Btn, ShopRowHeight)
+            if (Item.Column = 0):
+                set WeaponRows += array{Row}
+            else:
+                set AmmoRows += array{Row}
+        var Columns:[]widget = array{}
+        if (WeaponRows.Length > 0):
+            set Columns += array{MakeShopColumn("ARMI", WeaponRows)}
+        if (AmmoRows.Length > 0):
+            set Columns += array{MakeShopColumn("MUNIZIONI", AmmoRows)}
+        CloseBtn := MakeShopButton(140.0, "CHIUDI")
+        CloseBtn.Set("CHIUDI", false)
+        Root := MakeShopPanel(ShopTitle, Greeting, Balance, Columns, false, CloseBtn)
+        Menu := gianni_menu{Owner := Self, Player := Player, Balance := Balance, BuyButtons := Buttons, CloseButton := CloseBtn, Root := Root}
+        for (Index -> Btn : Buttons):
             Handler := gianni_buy_handler{Menu := Menu, Index := Index}
-            Button.OnClick().Subscribe(Handler.OnClick)
+            Btn.Button.OnClick().Subscribe(Handler.OnClick)
         CloseHandler := gianni_close_handler{Menu := Menu}
-        CloseButton.OnClick().Subscribe(CloseHandler.OnClick)
+        CloseBtn.Button.OnClick().Subscribe(CloseHandler.OnClick)
         Menu
-

@@ -25,7 +25,7 @@ BossAnchorReward<public>:int = 500
 BossReputationReward<public>:int = 500
 
 # Secondi fra la sconfitta del boss e la sua ricomparsa (boss e scorta).
-BossRespawnSeconds<public>:float = 300.0
+BossRespawnSeconds<public>:float = 120.0
 
 # Statistiche del boss, applicate da Verse prima di ogni comparsa. Limiti del device: salute 1-10000,
 # scudo 0-1000 (opzioni) / 1-10000 (Verse). Valori scelti: "molto alti" ma battibili in 2-3 giocatori;
@@ -90,8 +90,10 @@ boss_faro_device<public> := class(creative_device):
     # Stato della "vita" corrente del boss.
     var BossLife:int = 0
     var BossAlive:logic = false
-    # Giocatori che hanno danneggiato il boss nella vita corrente (una voce per giocatore).
-    var Damagers:[player]logic = map{}
+    # Giocatori che hanno danneggiato il boss, con il numero della vita in cui l'hanno fatto (2026-11-29: prima era
+    # [player]logic e si azzerava solo alla comparsa; ora si premia solo chi ha la vita giusta e la lista si svuota
+    # anche alla sconfitta, così un danno di una vita vecchia non fa mai prendere il premio della successiva).
+    var Damagers:[player]int = map{}
     # Ultimo messaggio "STRADA CHIUSA" per giocatore (tempo di simulazione).
     var LastGateMessage:[player]float = map{}
 
@@ -123,6 +125,8 @@ boss_faro_device<public> := class(creative_device):
 
     # Generatori disabilitati all'avvio in editor: li abilita solo Verse, dopo aver impostato le statistiche.
     StartBoss():void =
+        # Lista vuota prima di ogni comparsa (oltre che alla comparsa e alla sconfitta).
+        set Damagers = map{}
         ApplyBossStats()
         EscortSpawner.Enable()
         # Il limite totale del boss è 1: Reset riapre la generazione dopo una sconfitta.
@@ -159,11 +163,15 @@ boss_faro_device<public> := class(creative_device):
     # Danni e sconfitta
     # -----------------------------------------------------------------------
 
+    # Riesce se il giocatore ha danneggiato il boss nella vita Life.
+    Fought(Player:player, Life:int)<transacts><decides>:void =
+        Damagers[Player] = Life
+
     OnBossDamaged(Result:device_ai_interaction_result):void =
         if (BossAlive?, Agent := Result.Source?, Player := player[Agent]):
-            if (Damagers[Player]):
+            if (Fought[Player, BossLife]):
                 return
-            if (set Damagers[Player] = true):
+            if (set Damagers[Player] = BossLife):
                 Print("[Boss] danno da {Progression.PlayerTag(Player)} (vita n. {BossLife}, {Damagers.Length} giocatori in lista)")
 
     OnBossEliminated(Result:device_ai_interaction_result):void =
@@ -173,16 +181,17 @@ boss_faro_device<public> := class(creative_device):
         set BossAlive = false
         Life := BossLife
         # Chi ha dato il colpo finale è sempre fra i premiati (anche se il suo danno non fosse arrivato prima).
-        if (Agent := Result.Source?, Killer := player[Agent], not Damagers[Killer]):
-            if (set Damagers[Killer] = true) {}
+        if (Agent := Result.Source?, Killer := player[Agent], not Fought[Killer, Life]):
+            if (set Damagers[Killer] = Life) {}
         var Rewarded:int = 0
-        for (Player -> Flag : Damagers, Player.IsActive[]):
+        for (Player -> DamageLife : Damagers, DamageLife = Life, Player.IsActive[]):
             RewardPlayer(Player)
             set Rewarded += 1
         Print("[Boss] sconfitto (vita n. {Life}): {Rewarded} giocatori premiati")
         # Avviso per chi non ha partecipato.
-        for (Player : GetPlayspace().GetPlayers(), not Damagers[Player]):
+        for (Player : GetPlayspace().GetPlayers(), not Fought[Player, Life]):
             Progression.ShowMessage(Player, BossDefeatedTitle, BossRespawnLine())
+        set Damagers = map{}
         # La scorta si ritira insieme al capo (Rimuovi le guardie alla disattivazione: SÌ).
         BossSpawner.Disable()
         EscortSpawner.Disable()

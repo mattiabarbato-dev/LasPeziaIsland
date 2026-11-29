@@ -7,6 +7,10 @@ using { /Fortnite.com/Devices }
 using { /Verse.org/Simulation }
 using { /UnrealEngine.com/Temporary/Diagnostics }
 
+# Obiettivo nel pannello (2026-11-29): guardie da eliminare prima del boss del faro, reputazione di "Spezzino Vero".
+ObjectiveGuardsNeeded<public>:int = 5
+ObjectiveFinalReputation<public>:int = 4000
+
 progression_manager<public> := class(creative_device):
 
     # Generatori di guardie che danno la ricompensa. Tre campi singoli invece di un array:
@@ -44,6 +48,8 @@ progression_manager<public> := class(creative_device):
     # Segnalato quando un giocatore sale di livello: (giocatore, nuovo indice di livello 1-3).
     # Servirà per i premi di livello (tappa 2: sconto noleggio, ecc.).
     LevelUpEvent<public>:event(tuple(player, int)) = event(tuple(player, int)){}
+    # Segnalato quando l'obiettivo di un giocatore va ricalcolato (ingresso o dati salvati cambiati): objective_beacons.verse.
+    ObjectiveChangedEvent<public>:event(player) = event(player){}
 
     var Huds:[player]progression_hud = map{}
     # Contatore di sessione delle eliminazioni ricevute (solo per il registro).
@@ -73,6 +79,7 @@ progression_manager<public> := class(creative_device):
         Data := GetProgressionData(Player)
         Hud.Show(HudAnchorX, HudAnchorY, Data.Reputation)
         Hud.Refresh(Data.Anchors, Data.Reputation)
+        UpdateObjective(Player)
 
     OnPlayerRemoved(Player:player):void =
         var Kept:[player]progression_hud = map{}
@@ -255,11 +262,49 @@ progression_manager<public> := class(creative_device):
             SameNumbers:logic = if (Saved.Anchors = NewData.Anchors, Saved.Reputation = NewData.Reputation, Saved.GuardsEliminated = NewData.GuardsEliminated, Saved.BossDefeats = NewData.BossDefeats) then true else false
             SameUnlock:logic = if (Saved.GaribaldiUnlocked = NewData.GaribaldiUnlocked, Saved.VerdiUnlocked = NewData.VerdiUnlocked) then true else false
             if (SameNumbers?, SameUnlock?):
+                UpdateObjective(Player)
                 return true
             Print("[Progressione] {PlayerTag(Player)}: ERRORE rilettura: salvato {Saved.Anchors}/{Saved.Reputation}, atteso {NewData.Anchors}/{NewData.Reputation}")
             return false
         Print("[Progressione] {PlayerTag(Player)}: ERRORE rilettura: nessun record dopo la scrittura")
         false
+
+    # -----------------------------------------------------------------------
+    # Obiettivo corrente (2026-11-29), ricavato solo dai dati salvati: nessun campo persistente nuovo.
+    # 0 = elimina le prime Ombre, 1 = boss del faro, 2 = Garibaldi, 3 = Verdi / Spezzino Vero, 4 = finito.
+    # -----------------------------------------------------------------------
+
+    GetObjectiveStep<public>(Player:player)<transacts>:int =
+        Data := GetProgressionData(Player)
+        if (Data.GuardsEliminated < ObjectiveGuardsNeeded):
+            0
+        else if (not Data.GaribaldiUnlocked?):
+            1
+        else if (not Data.VerdiUnlocked?):
+            2
+        else if (Data.Reputation < ObjectiveFinalReputation):
+            3
+        else:
+            4
+
+    ObjectiveLine(Player:player)<transacts>:string =
+        Data := GetProgressionData(Player)
+        Step := GetObjectiveStep(Player)
+        if (Step = 0):
+            "Elimina le Ombre sulla passeggiata ({Data.GuardsEliminated}/{ObjectiveGuardsNeeded})"
+        else if (Step = 1):
+            "Sconfiggi il Capo delle Ombre al faro del Molo Italia"
+        else if (Step = 2):
+            "Entra nelle strisce dietro lo spawn e sconfiggi il Signore delle Ombre in Piazza Garibaldi"
+        else if (Step = 3):
+            "Sconfiggi la Regina degli Specchi in Piazza Verdi e diventa Spezzino Vero ({Data.Reputation}/{ObjectiveFinalReputation} rep)"
+        else:
+            "Sei Spezzino Vero! I boss tornano ogni 2 minuti: sfidali con gli amici"
+
+    UpdateObjective<public>(Player:player):void =
+        if (Hud := Huds[Player]):
+            Hud.SetObjective(ObjectiveLine(Player))
+        ObjectiveChangedEvent.Signal(Player)
 
     # Etichetta breve per il registro: posizione del giocatore nell'elenco della sessione.
     PlayerTag<public>(Player:player):string =

@@ -44,6 +44,8 @@ GinoGreen:color = MakeColorFromSRGBValues(120, 220, 140)
 # Funzione e non costante: un inizializzatore di modulo non può leggere costanti di un altro file (errore 3502).
 GinoRowKinds()<transacts>:[]int = array{RentKindBoat, RentKindSurf, RentKindCross}
 GinoRowNames:[]string = array{"Motoscafo", "Tavola da surf", "Moto da cross"}
+# Colonna del menu (2026-11-29): 0 = IN MARE, 1 = SU STRADA.
+GinoRowColumns:[]int = array{0, 0, 1}
 
 GinoText(Size:float, TextColor:color)<transacts>:text_block =
     text_block:
@@ -60,7 +62,7 @@ gino_menu := class:
     Owner:gino_rental_device
     Player:player
     Balance:text_block
-    RentButtons:[]button_regular
+    RentButtons:[]shop_button
     StatusTexts:[]text_block
     Root:canvas
     var IsOpen:logic = false
@@ -95,16 +97,16 @@ gino_menu := class:
         for (Index -> Button : RentButtons, Kind := GinoRowKinds()[Index], Status := StatusTexts[Index]):
             Price := Owner.Rental.GetPrice(Kind)
             if (Owner.Rental.HasRental[Player, Kind]):
-                Button.SetText(GinoResumeText)
+                Button.Set("RIPRENDI", true)
                 Status.SetText(GinoLineText("È già tuo: torni alla guida gratis"))
             else if (not Owner.Rental.HasFreeSlot[Kind]):
-                Button.SetText(GinoBusyText)
+                Button.Set("TUTTI IN USO", false)
                 Status.SetText(GinoLineText("Tutti fuori: riprova tra poco"))
             else if (Have < Price):
-                Button.SetText(GinoMissingText(Price - Have))
+                Button.Set("MANCANO {Price - Have}", false)
                 Status.SetText(GinoLineText("Disponibile"))
             else:
-                Button.SetText(GinoRentText)
+                Button.Set("NOLEGGIA", true)
                 Status.SetText(GinoLineText("Disponibile"))
 
     Rent(Index:int):void =
@@ -201,87 +203,49 @@ gino_rental_device<public> := class(creative_device):
         if (set Menus[Player] = Menu) {}
         Menu
 
-    # Costruisce i widget del menu di un giocatore: riquadro centrale 760 px, righe alte 70 px.
+    # Costruisce il menu di un giocatore (2026-11-29): due colonne IN MARE | SU STRADA, righe da 56 px con nome e stato,
+    # pulsanti 130x32 (shop_widgets.verse). Prima: una colonna con i pulsanti Fortnite grandi.
     BuildMenu(Player:player):gino_menu =
-        Title := GinoText(40.0, GinoGold)
-        Title.SetText(GinoLineText(MenuTitle))
-        Subtitle := GinoText(24.0, GinoCream)
-        Subtitle.SetText(GinoLineText(Greeting))
-        Balance := GinoText(28.0, GinoGold)
-        var Buttons:[]button_regular = array{}
+        Balance := ShopText(20.0, ShopGold)
+        var Buttons:[]shop_button = array{}
         var Statuses:[]text_block = array{}
-        var RowSlots:[]stack_box_slot = array{}
+        var SeaRows:[]widget = array{}
+        var RoadRows:[]widget = array{}
         for (Index -> Kind : GinoRowKinds(), RowName := GinoRowNames[Index]):
-            NameText := GinoText(26.0, GinoCream)
+            NameText := ShopText(19.0, ShopCream)
             NameText.SetText(GinoLineText(RowName))
-            StatusText := GinoText(18.0, GinoGreen)
+            StatusText := ShopText(14.0, ShopGreen)
             set Statuses += array{StatusText}
-            PriceText := GinoText(26.0, GinoGold)
-            PriceText.SetText(GinoPriceText(Rental.GetPrice(Kind)))
-            Button := button_regular{DefaultText := GinoRentText}
-            set Buttons += array{Button}
             NameBox := stack_box:
                 Orientation := orientation.Vertical
                 Slots := array:
                     stack_box_slot{Widget := NameText, HorizontalAlignment := horizontal_alignment.Left}
                     stack_box_slot{Widget := StatusText, HorizontalAlignment := horizontal_alignment.Left}
-            Row := overlay:
-                Slots := array:
-                    overlay_slot:
-                        Widget := color_block{DefaultColor := GinoRowColor, DefaultOpacity := 0.9, DefaultDesiredSize := vector2{X := 700.0, Y := 70.0}}
-                        HorizontalAlignment := horizontal_alignment.Fill
-                        VerticalAlignment := vertical_alignment.Fill
-                    overlay_slot:
-                        Widget := NameBox
-                        HorizontalAlignment := horizontal_alignment.Left
-                        VerticalAlignment := vertical_alignment.Center
-                        Padding := margin{Left := 18.0}
-                    overlay_slot:
-                        Widget := PriceText
-                        HorizontalAlignment := horizontal_alignment.Center
-                        VerticalAlignment := vertical_alignment.Center
-                        Padding := margin{Left := 120.0}
-                    overlay_slot:
-                        Widget := Button
-                        HorizontalAlignment := horizontal_alignment.Right
-                        VerticalAlignment := vertical_alignment.Center
-                        Padding := margin{Right := 10.0}
-            set RowSlots += array{stack_box_slot{Widget := Row, HorizontalAlignment := horizontal_alignment.Fill, Padding := margin{Top := 6.0}}}
-        CloseButton := button_loud{DefaultText := GinoCloseText}
-        Footer := GinoText(18.0, GinoGrey)
+            PriceText := ShopText(18.0, ShopGold)
+            PriceText.SetText(GinoPriceText(Rental.GetPrice(Kind)))
+            Btn := MakeShopButton(130.0, "NOLEGGIA")
+            set Buttons += array{Btn}
+            Row := MakeShopRow(NameBox, PriceText, Btn, 56.0)
+            Column:int = if (C := GinoRowColumns[Index]) then C else 0
+            if (Column = 0):
+                set SeaRows += array{Row}
+            else:
+                set RoadRows += array{Row}
+        var Columns:[]widget = array{}
+        if (SeaRows.Length > 0):
+            set Columns += array{MakeShopColumn("IN MARE", SeaRows)}
+        if (RoadRows.Length > 0):
+            set Columns += array{MakeShopColumn("SU STRADA", RoadRows)}
+        Footer := ShopText(14.0, ShopGrey)
         AbandonSeconds:int = if (S := Floor[RentAbandonSeconds]) then S else 45
         Footer.SetText(GinoFooterText(AbandonSeconds))
-        Content := stack_box:
-            Orientation := orientation.Vertical
-            Slots := array{
-                stack_box_slot{Widget := Title, HorizontalAlignment := horizontal_alignment.Center},
-                stack_box_slot{Widget := Subtitle, HorizontalAlignment := horizontal_alignment.Center, Padding := margin{Top := 4.0}},
-                stack_box_slot{Widget := Balance, HorizontalAlignment := horizontal_alignment.Center, Padding := margin{Top := 10.0, Bottom := 8.0}}} +
-                RowSlots + array{
-                stack_box_slot{Widget := Footer, HorizontalAlignment := horizontal_alignment.Center, Padding := margin{Top := 10.0}},
-                stack_box_slot{Widget := CloseButton, HorizontalAlignment := horizontal_alignment.Center, Padding := margin{Top := 12.0}}}
-        Panel := overlay:
-            Slots := array:
-                overlay_slot:
-                    Widget := color_block{DefaultColor := GinoPanelColor, DefaultOpacity := 0.92, DefaultDesiredSize := vector2{X := 760.0, Y := 200.0}}
-                    HorizontalAlignment := horizontal_alignment.Fill
-                    VerticalAlignment := vertical_alignment.Fill
-                overlay_slot:
-                    Widget := Content
-                    HorizontalAlignment := horizontal_alignment.Fill
-                    VerticalAlignment := vertical_alignment.Center
-                    Padding := margin{Left := 30.0, Right := 30.0, Top := 22.0, Bottom := 22.0}
-        Root := canvas:
-            Slots := array:
-                canvas_slot:
-                    Anchors := anchors{Minimum := vector2{X := 0.5, Y := 0.5}, Maximum := vector2{X := 0.5, Y := 0.5}}
-                    Alignment := vector2{X := 0.5, Y := 0.5}
-                    SizeToContent := true
-                    Widget := Panel
+        CloseBtn := MakeShopButton(140.0, "CHIUDI")
+        CloseBtn.Set("CHIUDI", false)
+        Root := MakeShopPanel(MenuTitle, Greeting, Balance, Columns, option{Footer}, CloseBtn)
         Menu := gino_menu{Owner := Self, Player := Player, Balance := Balance, RentButtons := Buttons, StatusTexts := Statuses, Root := Root}
-        for (Index -> Button : Buttons):
+        for (Index -> Btn : Buttons):
             Handler := gino_rent_handler{Menu := Menu, Index := Index}
-            Button.OnClick().Subscribe(Handler.OnClick)
+            Btn.Button.OnClick().Subscribe(Handler.OnClick)
         CloseHandler := gino_close_handler{Menu := Menu}
-        CloseButton.OnClick().Subscribe(CloseHandler.OnClick)
+        CloseBtn.Button.OnClick().Subscribe(CloseHandler.OnClick)
         Menu

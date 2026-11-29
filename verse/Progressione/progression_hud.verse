@@ -36,6 +36,8 @@ NoticeLineText<localizes>(Line:string):message = "{Line}"
 NoticeTitleCountText<localizes>(Title:string, Count:int):message = "{Title} x{Count}"
 HudLevelUpText<localizes>(LevelName:string):message = "NUOVO LIVELLO: {LevelName}!"
 HudEmptyText<localizes>:message = ""
+HudObjectiveHeadText<localizes>:message = "OBIETTIVO"
+HudObjectiveText<localizes>(Line:string):message = "{Line}"
 
 # ---------------------------------------------------------------------------
 # Colori e misure (pixel a 1080p)
@@ -125,6 +127,21 @@ MakeHudText(Size:float, TextColor:color)<transacts>:text_block =
         DefaultShadowOpacity := 0.9
 
 # Testo centrato che va a capo oltre NoticeWrapWidth.
+# Riga dell'obiettivo nel pannello a sinistra (2026-11-29): allineata a sinistra, va a capo dopo ObjectiveWrapWidth px.
+ObjectiveWrapWidth:float = 300.0
+MakeObjectiveText(Size:float, TextColor:color)<transacts>:text_block =
+    Widget := text_block:
+        DefaultText := HudEmptyText
+        DefaultTextColor := TextColor
+        DefaultTextSize := Size
+        DefaultJustification := text_justification.Left
+        DefaultShadowOffset := option{vector2{X := 2.0, Y := 2.0}}
+        DefaultShadowColor := HudShadowColor
+        DefaultShadowOpacity := 0.9
+    set Widget.AutoWrap = true
+    set Widget.WrapWidth = ObjectiveWrapWidth
+    Widget
+
 MakeWrappedText(Size:float, TextColor:color)<transacts>:text_block =
     Widget := text_block:
         DefaultText := HudEmptyText
@@ -207,6 +224,8 @@ MakeProgressionHud(InPlayer:player)<transacts>:progression_hud =
         NoticeBackdrop := MakeBlock(HudBackdropColor, 0.0, vector2{X := 1.0, Y := 1.0})
         NoticeSpacer := MakeBlock(HudShadowColor, 0.0, vector2{X := 1.0, Y := 0.0})
         LevelUpBanner := MakeHudText(BannerSize, HudGoldColor)
+        ObjectiveHead := MakeHudText(15.0, HudGoldColor)
+        ObjectiveLine := MakeObjectiveText(17.0, HudInfoColor)
 
 progression_hud := class:
     Player<public>:player
@@ -221,6 +240,9 @@ progression_hud := class:
     NoticeBackdrop:color_block
     NoticeSpacer:color_block
     LevelUpBanner:text_block
+    # Obiettivo corrente (2026-11-29): titolino "OBIETTIVO" e una riga, sotto la barra della reputazione.
+    ObjectiveHead:text_block
+    ObjectiveLine:text_block
 
     var MaybeRoot:?canvas = false
 
@@ -255,6 +277,8 @@ progression_hud := class:
                 stack_box_slot{Widget := AnchorsLine, HorizontalAlignment := horizontal_alignment.Left}
                 stack_box_slot{Widget := LevelLine, HorizontalAlignment := horizontal_alignment.Left, Padding := margin{Top := 2.0}}
                 stack_box_slot{Widget := Bar, HorizontalAlignment := horizontal_alignment.Left, Padding := margin{Top := 5.0}}
+                stack_box_slot{Widget := ObjectiveHead, HorizontalAlignment := horizontal_alignment.Left, Padding := margin{Top := 14.0}}
+                stack_box_slot{Widget := ObjectiveLine, HorizontalAlignment := horizontal_alignment.Left, Padding := margin{Top := 1.0}}
         # Avviso centrale: testi su un fondo scuro (overlay: il fondo si adatta al contenuto), ancorato in basso al 40 %
         # dell'altezza (sopra il mirino). Lo spaziatore sotto il riquadro cresce durante l'uscita e lo spinge in alto.
         NoticeTexts := stack_box:
@@ -325,6 +349,11 @@ progression_hud := class:
         set BarToken += 1
         MyToken := BarToken
         spawn{ AnimateBar(MyToken, Reputation) }
+
+    # Testo dell'obiettivo (lo calcola progression_manager dai dati salvati).
+    SetObjective<public>(Line:string):void =
+        ObjectiveHead.SetText(HudObjectiveHeadText)
+        ObjectiveLine.SetText(HudObjectiveText(Line))
 
     SetBar(Width:float):void =
         BarFill.SetDesiredSize(vector2{X := Clamp(Width, 0.0, BarWidth), Y := BarHeight})
