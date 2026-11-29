@@ -62,7 +62,7 @@ QuestCatalog<public>()<transacts>:[]quest_def =
     array{
         MakeGuardQuest("np1", P, "Primi passi", "Elimina 5 Ombre sulla passeggiata", guard_zone.Passeggiata, 5, 30, 50, "Pistol_SemiAuto_Suppressed", "", N),
         MakePointQuest("np2", P, "Il ponte bianco", "Raggiungi il centro del Ponte Thaon di Revel", guard_zone.Passeggiata, "ponte", 30, 50, "Launcher_Snowball", "np1", N),
-        MakeGuardQuest("np3", P, "Pulizia a Mirabello", "Elimina 6 Ombre a Porto Mirabello", guard_zone.Mirabello, 6, 50, 80, "Pistol_AutoHeavy", "np2", N),
+        MakeGuardQuest("np3", P, "Pulizia a Mirabello", "Elimina 6 Ombre a Porto Mirabello", guard_zone.Mirabello, 6, 50, 80, "Pistol_Auto", "np2", N),
         MakePointQuest("np4", P, "Il gazebo", "Raggiungi il gazebo dei Giardini a Mare", guard_zone.Passeggiata, "gazebo", 30, 50, "Pistol_RapidFireSMG", "np3", N),
         MakeGuardQuest("np5", P, "Ronda serale", "Elimina 15 Ombre sulla passeggiata", guard_zone.Passeggiata, 15, 80, 120, "Sniper_BoltAction_Scope", "np4", N),
         MakeRentQuest("gi1", I, "Primo giro", "Noleggia il motoscafo", "Boat", 40, 60, "Pistol_SixShooter", ""),

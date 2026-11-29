@@ -222,7 +222,7 @@ gianni_shop_device<public> := class(creative_device):
     @editable
     Granter_Pistol_Scoped:item_granter_device = item_granter_device{}
     @editable
-    Granter_Pistol_AutoHeavy:item_granter_device = item_granter_device{}
+    Granter_Pistol_Auto:item_granter_device = item_granter_device{}
     @editable
     Granter_Pistol_RapidFireSMG:item_granter_device = item_granter_device{}
     @editable
@@ -326,7 +326,7 @@ gianni_shop_device<public> := class(creative_device):
             "DualPistol_SemiAuto" => Granter_DualPistol_SemiAuto,
             "Pistol_HandCannon" => Granter_Pistol_HandCannon,
             "Pistol_Scoped" => Granter_Pistol_Scoped,
-            "Pistol_AutoHeavy" => Granter_Pistol_AutoHeavy,
+            "Pistol_Auto" => Granter_Pistol_Auto,
             "Pistol_RapidFireSMG" => Granter_Pistol_RapidFireSMG,
             "Pistol_BurstFireSMG" => Granter_Pistol_BurstFireSMG,
             "Pistol_Scavenger" => Granter_Pistol_Scavenger,

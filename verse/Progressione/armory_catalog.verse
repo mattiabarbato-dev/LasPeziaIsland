@@ -55,7 +55,8 @@ ArmoryCatalog<public>()<transacts>:[]armory_item =
         MakeWeapon(0, "Pistol_HandCannon", "Cannone a mano", 3, 160, "bv4"),
         MakeWeapon(0, "Pistol_Scoped", "Pistola con mirino", 4, 220, "na7"),
         # MITRAGLIETTE
-        MakeWeapon(1, "Pistol_AutoHeavy", "Mitraglietta pesante", 1, 80, "np3"),
+        # Pistol_Auto: il WID esiste senza il suffisso _Ore_T03 (WID_Pistol_Auto_Athena_UC), quindi percorso esplicito.
+        armory_item{Id := "Pistol_Auto", Category := 1, Name := "Mitraglietta d'ordinanza", Rarity := 1, Price := 80, UnlockQuest := "np3", ItemPath := "/Game/Athena/Items/Weapons/WID_Pistol_Auto_Athena_UC.WID_Pistol_Auto_Athena_UC"},
         MakeWeapon(1, "Pistol_RapidFireSMG", "Mitraglietta rapida", 1, 90, "np4"),
         MakeWeapon(1, "Pistol_BurstFireSMG", "Mitraglietta a raffica", 2, 120, "gi3"),
         MakeWeapon(1, "Pistol_Scavenger", "Mitraglietta del recupero", 2, 130, "gi5"),
