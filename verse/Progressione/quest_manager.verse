@@ -35,14 +35,22 @@ QuestGiverName(Giver:quest_giver):string =
     case (Giver):
         quest_giver.NonnaPina => "NONNA PINA"
         quest_giver.Gino => "GINO"
-        quest_giver.Nando => "NANDO"
+        quest_giver.Nando => "BACHECA DI PIAZZA GARIBALDI"
         quest_giver.BachecaVerdi => "BACHECA DI PIAZZA VERDI"
+
+# Nome in minuscolo/maiuscolo misto, per i testi corti (es. blocco dell'armeria). Nando = la Bacheca di Garibaldi.
+QuestGiverShortName<public>(Giver:quest_giver)<transacts>:string =
+    case (Giver):
+        quest_giver.NonnaPina => "Nonna Pina"
+        quest_giver.Gino => "Gino"
+        quest_giver.Nando => "Bacheca di Piazza Garibaldi"
+        quest_giver.BachecaVerdi => "Bacheca di Piazza Verdi"
 
 QuestGiverGreeting(Giver:quest_giver):string =
     case (Giver):
         quest_giver.NonnaPina => "Fammi un favore, caro!"
         quest_giver.Gino => "Ho un lavoretto per te"
-        quest_giver.Nando => "Qui in piazza serve una mano"
+        quest_giver.Nando => "Incarichi di Piazza Garibaldi"
         quest_giver.BachecaVerdi => "Incarichi di Piazza Verdi"
 
 QuestZoneLockText(Zone:unlock_zone)<transacts>:string =
@@ -214,7 +222,7 @@ quest_manager_device<public> := class(creative_device):
     @editable
     GiverNonnaPina:character_device = character_device{}
     @editable
-    # Opzionale: Nando e gestito da zone_informant (UseQuestPanel), quindi qui resta scollegato.
+    # Opzionale: la Bacheca di Piazza Garibaldi (sempre presente). Nando conserva il popup originale di zone_informant.
     GiverNando:?character_device = false
     @editable
     GiverBachecaVerdi:character_device = character_device{}

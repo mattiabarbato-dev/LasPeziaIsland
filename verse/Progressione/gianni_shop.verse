@@ -46,7 +46,7 @@ GianniLockText(UnlockQuest:string)<transacts>:string =
     if (UnlockQuest = "notte"):
         return "Sblocca: Notte delle Ombre"
     if (Quest := FindQuest[UnlockQuest]):
-        return "Sblocca: {Quest.Title}"
+        return "Sblocca: {Quest.Title} ({QuestGiverShortName(Quest.Giver)})"
     "Sblocca: {UnlockQuest}"
 
 # Vero se l'articolo e disponibile per il giocatore.
