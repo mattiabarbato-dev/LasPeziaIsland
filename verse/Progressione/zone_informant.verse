@@ -43,6 +43,11 @@ zone_informant_device<public> := class(creative_device):
     # e si nasconde quando il boss viene sconfitto; ricompare col boss. HideWhenBossReturns non conta in questa modalità.
     @editable
     VisibleWhileBossAlive:logic = false
+    # Se vero, a chi ha sbloccato la zona si apre il pannello missioni di Nando (Quests) al posto di DialogUnlocked.
+    @editable
+    Quests:quest_manager_device = quest_manager_device{}
+    @editable
+    UseQuestPanel:logic = false
     @editable
     LogTag:string = "Informatore"
 
@@ -99,7 +104,11 @@ zone_informant_device<public> := class(creative_device):
         if (Player := player[Agent]):
             if (IsZoneUnlocked[Progression, Player, Zone]):
                 Print("[{LogTag}] {Progression.PlayerTag(Player)}: dialogo per chi ha sbloccato la zona")
-                DialogUnlocked.Show(Player)
+                if (UseQuestPanel?):
+                    # Nando: il pannello missioni sostituisce il popup (un solo UI per volta).
+                    Quests.OpenFor(Player, quest_giver.Nando)
+                else:
+                    DialogUnlocked.Show(Player)
             else:
                 Print("[{LogTag}] {Progression.PlayerTag(Player)}: dialogo per chi non l'ha sbloccata")
                 DialogLocked.Show(Player)

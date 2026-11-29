@@ -214,7 +214,8 @@ quest_manager_device<public> := class(creative_device):
     @editable
     GiverNonnaPina:character_device = character_device{}
     @editable
-    GiverNando:character_device = character_device{}
+    # Opzionale: Nando e gestito da zone_informant (UseQuestPanel), quindi qui resta scollegato.
+    GiverNando:?character_device = false
     @editable
     GiverBachecaVerdi:character_device = character_device{}
 
@@ -230,7 +231,8 @@ quest_manager_device<public> := class(creative_device):
 
     OnBegin<override>()<suspends>:void =
         GiverNonnaPina.InteractedWithEvent.Subscribe(OnTalkPina)
-        GiverNando.InteractedWithEvent.Subscribe(OnTalkNando)
+        if (Nando := GiverNando?):
+            Nando.InteractedWithEvent.Subscribe(OnTalkNando)
         GiverBachecaVerdi.InteractedWithEvent.Subscribe(OnTalkBacheca)
         Progression.GuardEliminatedEvent.Subscribe(OnGuardEliminated)
         Playspace := GetPlayspace()
