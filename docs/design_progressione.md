@@ -1387,3 +1387,46 @@ Prima: in UEFN **termina la sessione** (o premi "Aggiorna sessione" se è aperta
   - (b) tenere i passanti fuori dal raggio delle guardie (oltre 40-50 m). Oggi i 7 passanti di Garibaldi sono nell'arena della scorta,
     GiardiniB è a ~10 m da Passeggiata B e Mirabello a ~17 m dalle guardie di Mirabello.
 - I Personaggi (informatori) non sono stati toccati: non hanno IA né squadra.
+
+## Missioni e armeria (2026-11-29)
+
+### File Verse (`verse/Progressione/`)
+- `quest_catalog.verse`: catalogo delle missioni (`QuestCatalog()`), una riga per missione con NPC, obiettivo, premio in PILA, arma sbloccata e missione richiesta.
+- `quest_manager.verse` (`quest_manager_device`): pannello di ogni NPC, accettazione/abbandono/sostituzione, avanzamento e completamento.
+- `quest_points.verse` (`quest_point_device`): un punto = un volume; all'ingresso chiama `NotifyPointReached(Player, PointId)`.
+- `armory_catalog.verse`: i 44 articoli del negozio di Gianni (armi per categoria, munizioni, esplosivi); `UnlockQuest` lega l'arma alla missione che la sblocca.
+- `gianni_shop.verse`: 7 schede, "BLOCCATA / COMPRA / MANCANO N"; un concessore (Item Granter) per articolo, cartelli in `Gioco/Negozio`.
+
+### Dispositivi in editor (cartella `Gioco/Missioni`)
+- `Missioni_Manager` (4600, -11000, 15): `Progression`, `GiverNonnaPina`, `GiverNando`, `GiverBachecaVerdi`.
+- `Missioni_BachecaVerdi` + `Missioni_BachecaVerdi_Nome` (-50000, 131400, 30000): Personaggio "Solo invio evento", cartello "BACHECA DELLE MISSIONI".
+- 10 coppie `Missioni_Volume_<id>` + `Missioni_Punto_<id>` (volumi ~5,9 x 5,9 x 4 m, nessuna collisione):
+  ponte (0, 8900), gazebo (4040, -9320), faro (67400, 32600), piccioni (59100, 5450), mirabello_pontile (400, 19050),
+  garibaldi_monumento (27500, -146500), garibaldi_fontana (27500, -150000), verdi_varco (56300, -11670), verdi_archi (-45300, 130300), verdi_cavea (-52200, 130000).
+- `Quests` collegato in: `Boss_Faro_Manager`, `Boss_Garibaldi_Manager` (`BossId = boss_garibaldi`), `Boss_Verdi_Manager` (`BossId = boss_verdi`), `Noleggio_Gino_Manager` e in tutti i `Missioni_Punto_*`.
+- Il popup di Nonna Pina (`NPC_Info_NonnaPina_Dialogo`) resta nel livello ma non e piu collegato (tolto `OnInteractedWith -> Show`): il suo dialogo e il pannello missioni. Nando non aveva popup collegati.
+
+### Come aggiungere una missione
+1. In `quest_catalog.verse` aggiungere una riga (`MakeGuardQuest` o simile) con id nuovo, NPC, premio, arma sbloccata (id di `armory_catalog`) e missione richiesta.
+2. Missione "raggiungi un punto": usare un `PointId` esistente, oppure copiare una coppia `Missioni_Volume_*` / `Missioni_Punto_*`, cambiare `PointId`, posizione e collegare `Quests`.
+3. BuildAll, nessun altro collegamento: il pannello legge il catalogo.
+
+### Come aggiungere un'arma
+1. In `armory_catalog.verse` aggiungere l'articolo (`MakeWeapon` o `armory_item{...}`) con `UnlockQuest` ("" = sempre disponibile).
+2. In `gianni_shop.verse` aggiungere il campo `Granter_<Id>` e la riga `Register("<Id>", Granter_<Id>)`.
+3. In editor piazzare un Item Granter con l'arma, in `Gioco/Negozio`, e collegarlo al campo. Le quantita di munizioni sono impostate sul concessore, il catalogo ha solo il prezzo (leggere 15, medie 20, cartucce 15, pesanti 25, razzi 40 PILA).
+
+### Limiti e scelte
+- "Apri casse" non e una missione: Verse non ha un evento di apertura delle casse Tiered_Chest, quindi non c'e modo di contarle.
+- `Pistol_AutoHeavy` non esiste come arma: sostituita da `Pistol_Auto` (WID `WID_Pistol_Auto_Athena_UC`, percorso esplicito), sbloccata da `np3`.
+- I punti dei volumi sono stati posati con trace del terreno; `garibaldi_monumento` e una stima (nel livello non c'e un attore col nome del monumento): spostare il volume se serve.
+- Nando e `NPC_Garibaldi_Nando_Manager` (custode della zona) restano com'erano: la sua interazione apre ora anche il pannello missioni.
+
+### Da provare (utente)
+1. Nonna Pina apre il pannello; ACCETTA np1; la riga OBIETTIVO mostra "Primi passi: ... (0/5)".
+2. 5 Ombre sulla passeggiata: MISSIONE COMPLETATA, +30 PILA; da Gianni la pistola silenziata passa da BLOCCATA a COMPRA.
+3. Con 2 giocatori l'eliminazione conta solo per chi elimina.
+4. Da Gianni le 7 schede si scorrono; un'arma bloccata non si compra; con poca PILA compare "MANCANO N".
+5. Gino: MISSIONI DI GINO, gi1, noleggio del motoscafo: completata.
+6. Chiusura dei menu con il controller (CHIUDI e allontanandosi).
+7. Un giocatore con salvataggio vecchio entra senza errori; nel log compare `[Missioni]`.
