@@ -38,6 +38,13 @@ ShopText(Size:float, TextColor:color)<transacts>:text_block =
         DefaultShadowColor := MakeColorFromSRGBValues(0, 0, 0)
         DefaultShadowOpacity := 0.7
 
+# Testo che va a capo oltre Width px (nome e stato nelle righe delle missioni).
+ShopWrapText(Size:float, TextColor:color, Width:float)<transacts>:text_block =
+    Widget := ShopText(Size, TextColor)
+    set Widget.AutoWrap = true
+    set Widget.WrapWidth = Width
+    Widget
+
 # Pulsante piccolo: Button va iscritto a OnClick da chi lo usa.
 shop_button := class:
     Button<public>:button

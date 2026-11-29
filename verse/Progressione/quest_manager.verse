@@ -22,6 +22,9 @@ using { /Verse.org/Simulation }
 
 QuestLabelText<localizes>(Line:string):message = "{Line}"
 
+# Larghezza (px) di nome e stato in una riga: 380 meno pulsante 120, progresso e margini.
+QuestNameWrapWidth:float = 190.0
+
 # Stati di una riga.
 QuestStatusDone:int = 0
 QuestStatusActive:int = 1
@@ -283,14 +286,14 @@ quest_manager_device<public> := class(creative_device):
         ActiveId := Progression.GetActiveQuest(Player)
         IsStaleNow := IsStale(ActiveId)
         if (IsStaleNow?):
-            StaleTitle := ShopText(19.0, ShopCream)
+            StaleTitle := ShopWrapText(19.0, ShopCream, QuestNameWrapWidth)
             StaleTitle.SetText(QuestLabelText("Missione non piu disponibile"))
             StaleBtn := MakeShopButton(120.0, "ABBANDONA")
             set StaleButton = option{StaleBtn}
             set RowWidgets += array{MakeShopRow(StaleTitle, ShopText(18.0, ShopGold), StaleBtn, ShopRowHeight + 10.0)}
         for (Quest : QuestCatalog(), Quest.Giver = Giver):
-            TitleText := ShopText(19.0, ShopCream)
-            StateText := ShopText(14.0, ShopGrey)
+            TitleText := ShopWrapText(19.0, ShopCream, QuestNameWrapWidth)
+            StateText := ShopWrapText(14.0, ShopGrey, QuestNameWrapWidth)
             ProgressText := ShopText(18.0, ShopGold)
             Btn := MakeShopButton(120.0, "ACCETTA")
             NameBox := stack_box:
