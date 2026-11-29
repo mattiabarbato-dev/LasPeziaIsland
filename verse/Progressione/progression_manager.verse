@@ -11,6 +11,21 @@ using { /UnrealEngine.com/Temporary/Diagnostics }
 ObjectiveGuardsNeeded<public>:int = 5
 ObjectiveFinalReputation<public>:int = 4000
 
+# Zona del generatore che ha prodotto la guardia eliminata (per le missioni).
+guard_zone<public> := enum:
+    Passeggiata
+    Mirabello
+    Faro
+    Garibaldi
+    Verdi
+    Notte
+
+# Gestore per generatore: porta con se la zona (Verse non ha chiusure con parametri nelle iscrizioni).
+guard_zone_handler := class:
+    Owner:progression_manager
+    Zone:guard_zone
+    OnEliminated(Result:device_ai_interaction_result):void = Owner.HandleGuardEliminated(Result, Zone)
+
 progression_manager<public> := class(creative_device):
 
     # Generatori di guardie che danno la ricompensa. Tre campi singoli invece di un array:
@@ -50,22 +65,37 @@ progression_manager<public> := class(creative_device):
     LevelUpEvent<public>:event(tuple(player, int)) = event(tuple(player, int)){}
     # Segnalato quando l'obiettivo di un giocatore va ricalcolato (ingresso o dati salvati cambiati): objective_beacons.verse.
     ObjectiveChangedEvent<public>:event(player) = event(player){}
+    # Segnalato dopo la ricompensa di una guardia eliminata da un giocatore: (giocatore, zona del generatore).
+    GuardEliminatedEvent<public>:event(tuple(player, guard_zone)) = event(tuple(player, guard_zone)){}
 
     var Huds:[player]progression_hud = map{}
+    # Riga obiettivo della missione attiva per giocatore (solo in memoria, non salvata).
+    var QuestObjectives:[player]string = map{}
     # Contatore di sessione delle eliminazioni ricevute (solo per il registro).
     var EliminationCount:int = 0
 
     OnBegin<override>()<suspends>:void =
-        Spawners := array{GuardSpawnerPasseggiataA, GuardSpawnerPasseggiataB, GuardSpawnerMirabello, GuardSpawnerBossEscort, GuardSpawnerGaribaldiEscort, GuardSpawnerVerdiEscortO, GuardSpawnerVerdiEscortE} + ExtraGuardSpawners
-        for (Spawner : Spawners):
-            Spawner.EliminatedEvent.Subscribe(OnGuardEliminated)
+        Singles:[]tuple(guard_spawner_device, guard_zone) = array{
+            (GuardSpawnerPasseggiataA, guard_zone.Passeggiata),
+            (GuardSpawnerPasseggiataB, guard_zone.Passeggiata),
+            (GuardSpawnerMirabello, guard_zone.Mirabello),
+            (GuardSpawnerBossEscort, guard_zone.Faro),
+            (GuardSpawnerGaribaldiEscort, guard_zone.Garibaldi),
+            (GuardSpawnerVerdiEscortO, guard_zone.Verdi),
+            (GuardSpawnerVerdiEscortE, guard_zone.Verdi)}
+        for (Entry : Singles):
+            Handler := guard_zone_handler{Owner := Self, Zone := Entry(1)}
+            Entry(0).EliminatedEvent.Subscribe(Handler.OnEliminated)
+        for (Spawner : ExtraGuardSpawners):
+            Handler := guard_zone_handler{Owner := Self, Zone := guard_zone.Notte}
+            Spawner.EliminatedEvent.Subscribe(Handler.OnEliminated)
         Playspace := GetPlayspace()
         Playspace.PlayerAddedEvent().Subscribe(OnPlayerAdded)
         Playspace.PlayerRemovedEvent().Subscribe(OnPlayerRemoved)
         # Giocatori già presenti all'avvio del device.
         for (Player : Playspace.GetPlayers()):
             OnPlayerAdded(Player)
-        Print("[Progressione] avviata: {Spawners.Length} generatori di guardie in ascolto")
+        Print("[Progressione] avviata: {Singles.Length + ExtraGuardSpawners.Length} generatori di guardie in ascolto")
 
     # -----------------------------------------------------------------------
     # Ingresso e uscita dei giocatori
@@ -86,18 +116,23 @@ progression_manager<public> := class(creative_device):
         for (Key -> Hud : Huds, Key <> Player):
             if (set Kept[Key] = Hud) {}
         set Huds = Kept
+        var KeptObjectives:[player]string = map{}
+        for (Key -> Line : QuestObjectives, Key <> Player):
+            if (set KeptObjectives[Key] = Line) {}
+        set QuestObjectives = KeptObjectives
 
     # -----------------------------------------------------------------------
     # Guardie
     # -----------------------------------------------------------------------
 
-    OnGuardEliminated(Result:device_ai_interaction_result):void =
+    HandleGuardEliminated(Result:device_ai_interaction_result, Zone:guard_zone):void =
         # Source è chi ha eliminato la guardia; manca se è morta per l'ambiente.
         # Subscribe è permanente: questo gestore viene chiamato a ogni eliminazione, finché il device esiste.
         set EliminationCount += 1
         if (Agent := Result.Source?, Player := player[Agent]):
             Print("[Progressione] guardia eliminata n. {EliminationCount} da {PlayerTag(Player)}")
             ApplyChange(Player, GuardAnchorReward, GuardReputationReward, true, TitleGuardEliminated)
+            GuardEliminatedEvent.Signal((Player, Zone))
         else:
             Print("[Progressione] guardia eliminata n. {EliminationCount} senza giocatore (nessuna ricompensa)")
 
@@ -162,7 +197,7 @@ progression_manager<public> := class(creative_device):
         Old := GetProgressionData(Player)
         if (Old.GaribaldiUnlocked?):
             return false
-        NewData := BuildProgressionData(Old.Anchors, Old.Reputation, true, Old.CompletedQuests, Old.GuardsEliminated, Old.BossDefeats, Old.VerdiUnlocked)
+        NewData := BuildProgressionData(Old.Anchors, Old.Reputation, true, Old.CompletedQuests, Old.GuardsEliminated, Old.BossDefeats, Old.VerdiUnlocked, Old.ActiveQuest, Old.ActiveQuestProgress)
         Ok := WriteAndVerify(Player, NewData)
         if (Ok?):
             Print("[Progressione] {PlayerTag(Player)}: Piazza Garibaldi sbloccata")
@@ -172,7 +207,7 @@ progression_manager<public> := class(creative_device):
     RecordBossDefeat<public>(Player:player):int =
         Old := GetProgressionData(Player)
         NewDefeats := ClampInt(Old.BossDefeats + 1, 0, MaxBossDefeats)
-        NewData := BuildProgressionData(Old.Anchors, Old.Reputation, Old.GaribaldiUnlocked, Old.CompletedQuests, Old.GuardsEliminated, NewDefeats, Old.VerdiUnlocked)
+        NewData := BuildProgressionData(Old.Anchors, Old.Reputation, Old.GaribaldiUnlocked, Old.CompletedQuests, Old.GuardsEliminated, NewDefeats, Old.VerdiUnlocked, Old.ActiveQuest, Old.ActiveQuestProgress)
         Ok := WriteAndVerify(Player, NewData)
         Saved := GetProgressionData(Player)
         Print("[Progressione] {PlayerTag(Player)}: boss sconfitti {Old.BossDefeats} -> {Saved.BossDefeats}, scrittura {if (Ok?) then "OK" else "FALLITA"}")
@@ -189,7 +224,7 @@ progression_manager<public> := class(creative_device):
         Old := GetProgressionData(Player)
         if (Old.VerdiUnlocked?):
             return false
-        NewData := BuildProgressionData(Old.Anchors, Old.Reputation, Old.GaribaldiUnlocked, Old.CompletedQuests, Old.GuardsEliminated, Old.BossDefeats, true)
+        NewData := BuildProgressionData(Old.Anchors, Old.Reputation, Old.GaribaldiUnlocked, Old.CompletedQuests, Old.GuardsEliminated, Old.BossDefeats, true, Old.ActiveQuest, Old.ActiveQuestProgress)
         Ok := WriteAndVerify(Player, NewData)
         if (Ok?):
             Print("[Progressione] {PlayerTag(Player)}: Piazza Verdi sbloccata")
@@ -211,8 +246,46 @@ progression_manager<public> := class(creative_device):
         Old := GetProgressionData(Player)
         if (QuestId.Length = 0 or QuestId.Length > MaxQuestIdLength or Old.CompletedQuests.Length >= MaxCompletedQuests):
             return false
-        NewData := BuildProgressionData(Old.Anchors, Old.Reputation, Old.GaribaldiUnlocked, Old.CompletedQuests + array{QuestId}, Old.GuardsEliminated, Old.BossDefeats, Old.VerdiUnlocked)
+        NewData := BuildProgressionData(Old.Anchors, Old.Reputation, Old.GaribaldiUnlocked, Old.CompletedQuests + array{QuestId}, Old.GuardsEliminated, Old.BossDefeats, Old.VerdiUnlocked, Old.ActiveQuest, Old.ActiveQuestProgress)
         WriteAndVerify(Player, NewData)
+
+    # -----------------------------------------------------------------------
+    # Missione attiva (persistente) e riga obiettivo (solo in memoria)
+    # -----------------------------------------------------------------------
+
+    GetActiveQuest<public>(Player:player)<transacts>:string = GetProgressionData(Player).ActiveQuest
+
+    GetActiveQuestProgress<public>(Player:player)<transacts>:int = GetProgressionData(Player).ActiveQuestProgress
+
+    # Imposta la missione attiva e azzera il progresso. false se l'identificatore non e valido o la scrittura fallisce.
+    SetActiveQuest<public>(Player:player, QuestId:string):logic =
+        if (QuestId.Length = 0 or QuestId.Length > MaxQuestIdLength):
+            return false
+        Old := GetProgressionData(Player)
+        NewData := BuildProgressionData(Old.Anchors, Old.Reputation, Old.GaribaldiUnlocked, Old.CompletedQuests, Old.GuardsEliminated, Old.BossDefeats, Old.VerdiUnlocked, QuestId, 0)
+        WriteAndVerify(Player, NewData)
+
+    SetActiveQuestProgress<public>(Player:player, Progress:int):logic =
+        Old := GetProgressionData(Player)
+        NewData := BuildProgressionData(Old.Anchors, Old.Reputation, Old.GaribaldiUnlocked, Old.CompletedQuests, Old.GuardsEliminated, Old.BossDefeats, Old.VerdiUnlocked, Old.ActiveQuest, ClampInt(Progress, 0, MaxAnchors))
+        WriteAndVerify(Player, NewData)
+
+    ClearActiveQuest<public>(Player:player):logic =
+        Old := GetProgressionData(Player)
+        NewData := BuildProgressionData(Old.Anchors, Old.Reputation, Old.GaribaldiUnlocked, Old.CompletedQuests, Old.GuardsEliminated, Old.BossDefeats, Old.VerdiUnlocked, "", 0)
+        WriteAndVerify(Player, NewData)
+
+    # Con una riga impostata il pannello mostra quella al posto del passo della storia.
+    SetQuestObjective<public>(Player:player, Line:string):void =
+        if (set QuestObjectives[Player] = Line) {}
+        UpdateObjective(Player)
+
+    ClearQuestObjective<public>(Player:player):void =
+        var Kept:[player]string = map{}
+        for (Key -> Line : QuestObjectives, Key <> Player):
+            if (set Kept[Key] = Line) {}
+        set QuestObjectives = Kept
+        UpdateObjective(Player)
 
     # -----------------------------------------------------------------------
     # Nucleo: un'unica funzione scrive Pila e reputazione
@@ -224,7 +297,7 @@ progression_manager<public> := class(creative_device):
         NewAnchors := ClampInt(Old.Anchors + DeltaAnchors, 0, MaxAnchors)
         NewReputation := ClampInt(Old.Reputation + DeltaReputation, 0, MaxReputation)
         NewGuards := if (IsGuardKill?) then Old.GuardsEliminated + 1 else Old.GuardsEliminated
-        NewData := BuildProgressionData(NewAnchors, NewReputation, Old.GaribaldiUnlocked, Old.CompletedQuests, NewGuards, Old.BossDefeats, Old.VerdiUnlocked)
+        NewData := BuildProgressionData(NewAnchors, NewReputation, Old.GaribaldiUnlocked, Old.CompletedQuests, NewGuards, Old.BossDefeats, Old.VerdiUnlocked, Old.ActiveQuest, Old.ActiveQuestProgress)
         Ok := WriteAndVerify(Player, NewData)
         # Il pannello mostra SEMPRE il valore riletto dalla weak_map, non quello calcolato:
         # se la scrittura non ha effetto lo si vede subito a schermo e nel registro.
@@ -260,7 +333,7 @@ progression_manager<public> := class(creative_device):
             return false
         if (Saved := SavedProgression[Player]):
             SameNumbers:logic = if (Saved.Anchors = NewData.Anchors, Saved.Reputation = NewData.Reputation, Saved.GuardsEliminated = NewData.GuardsEliminated, Saved.BossDefeats = NewData.BossDefeats) then true else false
-            SameUnlock:logic = if (Saved.GaribaldiUnlocked = NewData.GaribaldiUnlocked, Saved.VerdiUnlocked = NewData.VerdiUnlocked) then true else false
+            SameUnlock:logic = if (Saved.GaribaldiUnlocked = NewData.GaribaldiUnlocked, Saved.VerdiUnlocked = NewData.VerdiUnlocked, Saved.ActiveQuest = NewData.ActiveQuest, Saved.ActiveQuestProgress = NewData.ActiveQuestProgress) then true else false
             if (SameNumbers?, SameUnlock?):
                 UpdateObjective(Player)
                 return true
@@ -303,7 +376,10 @@ progression_manager<public> := class(creative_device):
 
     UpdateObjective<public>(Player:player):void =
         if (Hud := Huds[Player]):
-            Hud.SetObjective(ObjectiveLine(Player))
+            if (Line := QuestObjectives[Player]):
+                Hud.SetObjective(Line)
+            else:
+                Hud.SetObjective(ObjectiveLine(Player))
         ObjectiveChangedEvent.Signal(Player)
 
     # Etichetta breve per il registro: posizione del giocatore nell'elenco della sessione.

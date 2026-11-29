@@ -20,7 +20,7 @@ ReputationLevelNames<public>:[]string = array{"Turista", "Foresto", "Spezzino", 
 # Tetti di sicurezza: tengono il record piccolo e lontano dai limiti dei dati persistenti.
 MaxAnchors<public>:int = 999999
 MaxReputation<public>:int = 9999999
-MaxCompletedQuests<public>:int = 64
+MaxCompletedQuests<public>:int = 96
 MaxQuestIdLength<public>:int = 32
 MaxBossDefeats<public>:int = 999999
 
@@ -57,6 +57,10 @@ progression_data<public> := class<final><persistable>:
     # 2026-11-28: Piazza Verdi sbloccata (sconfiggendo il Signore delle Ombre in Piazza Garibaldi).
     # Campo aggiunto in fondo con valore predefinito: i salvataggi precedenti restano leggibili (valgono false).
     VerdiUnlocked<public>:logic = false
+    # 2026-11-29 (missioni): identificatore della missione attiva ("" = nessuna) e suo progresso.
+    # Campi aggiunti in fondo con valore predefinito: i salvataggi precedenti restano leggibili.
+    ActiveQuest<public>:string = ""
+    ActiveQuestProgress<public>:int = 0
 
 # Costruisce un record con TUTTI i campi espliciti.
 # NON usare un costruttore di copia <constructor> con campi "sovrascritti" nell'archetipo:
@@ -70,7 +74,9 @@ BuildProgressionData<public>(
     InCompletedQuests:[]string,
     InGuardsEliminated:int,
     InBossDefeats:int,
-    InVerdiUnlocked:logic
+    InVerdiUnlocked:logic,
+    InActiveQuest:string,
+    InActiveQuestProgress:int
 )<transacts>:progression_data =
     progression_data:
         Version := ProgressionDataVersion
@@ -81,6 +87,8 @@ BuildProgressionData<public>(
         GuardsEliminated := InGuardsEliminated
         BossDefeats := InBossDefeats
         VerdiUnlocked := InVerdiUnlocked
+        ActiveQuest := InActiveQuest
+        ActiveQuestProgress := InActiveQuestProgress
 
 # La mappa persistente: una voce per giocatore, salvata automaticamente da Fortnite.
 var SavedProgression:weak_map(player, progression_data) = map{}
