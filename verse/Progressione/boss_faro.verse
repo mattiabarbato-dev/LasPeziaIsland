@@ -65,6 +65,9 @@ boss_faro_device<public> := class(creative_device):
 
     @editable
     Progression:progression_manager = progression_manager{}
+    # Missioni: riceve "boss_faro" sconfitto (registra l'arma del boss e fa avanzare la missione). Collegato in editor.
+    @editable
+    Quests:quest_manager_device = quest_manager_device{}
 
     # Generatore del boss: 1 guardia, NON collegato al progression_manager (niente premio da guardia in doppio).
     @editable
@@ -201,6 +204,7 @@ boss_faro_device<public> := class(creative_device):
         Total := Progression.RecordBossDefeat(Player)
         Progression.AddRewardWithTitle(Player, BossAnchorReward, BossReputationReward, TitleBossDefeated)
         RewardGranter.GrantItem(Player)
+        Quests.NotifyBossDefeated(Player, "boss_faro")
         FirstUnlock := Progression.UnlockGaribaldi(Player)
         Print("[Boss] premiato {Progression.PlayerTag(Player)}: +{BossAnchorReward} PILA, +{BossReputationReward} rep, arma, boss sconfitti {Total}, sblocco Garibaldi {if (FirstUnlock?) then "NUOVO" else "già fatto"}")
         spawn{ FollowUpMessages(Player, FirstUnlock) }

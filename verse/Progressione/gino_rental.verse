@@ -118,9 +118,17 @@ gino_menu := class:
             Got := Owner.Rental.RentFor(Player, Kind)
             if (Got?):
                 Print("[Gino] {RentKindName(Kind)}: noleggio a {Owner.Progression.PlayerTag(Player)}")
+                Owner.Quests.NotifyRental(Player, Kind)
                 Close()
                 return
         Refresh()
+
+    # Pulsante "MISSIONI DI GINO": chiude il menu e apre quello delle missioni.
+    OpenQuests():void =
+        if (not IsOpen?):
+            return
+        Close()
+        Owner.Quests.OpenFor(Player, quest_giver.Gino)
 
     # Chiude il menu se il giocatore si allontana da Gino, esce, o resta inattivo troppo a lungo.
     WatchClose(MyToken:int)<suspends>:void =
@@ -143,6 +151,10 @@ gino_rent_handler := class:
     Index:int
     OnClick(Message:widget_message):void = Menu.Rent(Index)
 
+gino_quests_handler := class:
+    Menu:gino_menu
+    OnClick(Message:widget_message):void = Menu.OpenQuests()
+
 gino_close_handler := class:
     Menu:gino_menu
     OnClick(Message:widget_message):void = Menu.Close()
@@ -159,6 +171,9 @@ gino_rental_device<public> := class(creative_device):
     # Gino (Personaggio, Tipo di interazione INVIA SOLO EVENTO, testo "Parla con Gino").
     @editable
     Renter:character_device = character_device{}
+    # Missioni: Gino le offre (OpenFor) e riceve i noleggi (NotifyRental). Collegato in editor.
+    @editable
+    Quests:quest_manager_device = quest_manager_device{}
 
     @editable
     MenuTitle:string = "ER NOLEGGIO DE GINO"
@@ -231,6 +246,11 @@ gino_rental_device<public> := class(creative_device):
                 set SeaRows += array{Row}
             else:
                 set RoadRows += array{Row}
+        # Riga delle missioni in fondo alla colonna SU STRADA: nome a sinistra e pulsante a destra.
+        QuestsName := ShopText(19.0, ShopCream)
+        QuestsName.SetText(GinoLineText("Lavoretti per Gino"))
+        QuestsBtn := MakeShopButton(180.0, "MISSIONI DI GINO")
+        set RoadRows += array{MakeShopRow(QuestsName, ShopText(1.0, ShopGold), QuestsBtn, 56.0)}
         var Columns:[]widget = array{}
         if (SeaRows.Length > 0):
             set Columns += array{MakeShopColumn("IN MARE", SeaRows)}
@@ -246,6 +266,8 @@ gino_rental_device<public> := class(creative_device):
         for (Index -> Btn : Buttons):
             Handler := gino_rent_handler{Menu := Menu, Index := Index}
             Btn.Button.OnClick().Subscribe(Handler.OnClick)
+        QuestsHandler := gino_quests_handler{Menu := Menu}
+        QuestsBtn.Button.OnClick().Subscribe(QuestsHandler.OnClick)
         CloseHandler := gino_close_handler{Menu := Menu}
         CloseBtn.Button.OnClick().Subscribe(CloseHandler.OnClick)
         Menu

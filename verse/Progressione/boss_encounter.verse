@@ -23,6 +23,12 @@ boss_encounter_device<public> := class(creative_device):
 
     @editable
     Progression:progression_manager = progression_manager{}
+    # Missioni: ricevono la sconfitta del boss (id in BossId). Collegato in editor.
+    @editable
+    Quests:quest_manager_device = quest_manager_device{}
+    # Id del boss per le missioni ("boss_garibaldi", "boss_verdi"); vuoto = nessuna notifica.
+    @editable
+    BossId:string = ""
 
     # Generatore del boss: 1 guardia, NON collegato al progression_manager (niente premio da guardia in doppio).
     @editable
@@ -231,6 +237,8 @@ boss_encounter_device<public> := class(creative_device):
     RewardPlayer(Player:player):void =
         Progression.AddRewardWithTitle(Player, AnchorReward, ReputationReward, TitleBossDefeated)
         RewardGranter.GrantItem(Player)
+        if (BossId.Length > 0):
+            Quests.NotifyBossDefeated(Player, BossId)
         FirstUnlock:logic = if (UnlocksVerdi?) then Progression.UnlockVerdi(Player) else false
         Print("[{LogTag}] premiato {Progression.PlayerTag(Player)}: +{AnchorReward} PILA, +{ReputationReward} rep, arma, sblocco Verdi {if (FirstUnlock?) then "NUOVO" else "no o già fatto"}")
         spawn{ FollowUpMessage(Player, FirstUnlock) }
