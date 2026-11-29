@@ -210,93 +210,93 @@ gianni_shop_device<public> := class(creative_device):
     # Concessori dell'armeria: un campo per articolo del catalogo (lo strumento MCP non scrive array di device).
     # Il nome e Granter_<Id>; GranterFor(Id) li cerca per id.
     @editable
-    Granter_Pistol_SemiAuto:item_granter_device = item_granter_device{}
+    Granter_Pistol_SemiAuto:?item_granter_device = false
     @editable
-    Granter_Pistol_SemiAuto_Suppressed:item_granter_device = item_granter_device{}
+    Granter_Pistol_SemiAuto_Suppressed:?item_granter_device = false
     @editable
-    Granter_Pistol_SixShooter:item_granter_device = item_granter_device{}
+    Granter_Pistol_SixShooter:?item_granter_device = false
     @editable
-    Granter_DualPistol_SemiAuto:item_granter_device = item_granter_device{}
+    Granter_DualPistol_SemiAuto:?item_granter_device = false
     @editable
-    Granter_Pistol_HandCannon:item_granter_device = item_granter_device{}
+    Granter_Pistol_HandCannon:?item_granter_device = false
     @editable
-    Granter_Pistol_Scoped:item_granter_device = item_granter_device{}
+    Granter_Pistol_Scoped:?item_granter_device = false
     @editable
-    Granter_Pistol_Auto:item_granter_device = item_granter_device{}
+    Granter_Pistol_Auto:?item_granter_device = false
     @editable
-    Granter_Pistol_RapidFireSMG:item_granter_device = item_granter_device{}
+    Granter_Pistol_RapidFireSMG:?item_granter_device = false
     @editable
-    Granter_Pistol_BurstFireSMG:item_granter_device = item_granter_device{}
+    Granter_Pistol_BurstFireSMG:?item_granter_device = false
     @editable
-    Granter_Pistol_Scavenger:item_granter_device = item_granter_device{}
+    Granter_Pistol_Scavenger:?item_granter_device = false
     @editable
-    Granter_Pistol_AutoHeavyPDW:item_granter_device = item_granter_device{}
+    Granter_Pistol_AutoHeavyPDW:?item_granter_device = false
     @editable
-    Granter_Pistol_AutoHeavySuppressed:item_granter_device = item_granter_device{}
+    Granter_Pistol_AutoHeavySuppressed:?item_granter_device = false
     @editable
-    Granter_Shotgun_Standard:item_granter_device = item_granter_device{}
+    Granter_Shotgun_Standard:?item_granter_device = false
     @editable
-    Granter_Shotgun_Combat:item_granter_device = item_granter_device{}
+    Granter_Shotgun_Combat:?item_granter_device = false
     @editable
-    Granter_Shotgun_Charge:item_granter_device = item_granter_device{}
+    Granter_Shotgun_Charge:?item_granter_device = false
     @editable
-    Granter_Shotgun_BreakBarrel:item_granter_device = item_granter_device{}
+    Granter_Shotgun_BreakBarrel:?item_granter_device = false
     @editable
-    Granter_Shotgun_AutoDrum:item_granter_device = item_granter_device{}
+    Granter_Shotgun_AutoDrum:?item_granter_device = false
     @editable
-    Granter_Shotgun_HighSemiAuto:item_granter_device = item_granter_device{}
+    Granter_Shotgun_HighSemiAuto:?item_granter_device = false
     @editable
-    Granter_Assault_Auto:item_granter_device = item_granter_device{}
+    Granter_Assault_Auto:?item_granter_device = false
     @editable
-    Granter_Assault_PistolCaliber_AR:item_granter_device = item_granter_device{}
+    Granter_Assault_PistolCaliber_AR:?item_granter_device = false
     @editable
-    Granter_Assault_Heavy:item_granter_device = item_granter_device{}
+    Granter_Assault_Heavy:?item_granter_device = false
     @editable
-    Granter_Assault_Suppressed:item_granter_device = item_granter_device{}
+    Granter_Assault_Suppressed:?item_granter_device = false
     @editable
-    Granter_Assault_Surgical:item_granter_device = item_granter_device{}
+    Granter_Assault_Surgical:?item_granter_device = false
     @editable
-    Granter_Assault_LMG:item_granter_device = item_granter_device{}
+    Granter_Assault_LMG:?item_granter_device = false
     @editable
-    Granter_Sniper_BoltAction_Scope:item_granter_device = item_granter_device{}
+    Granter_Sniper_BoltAction_Scope:?item_granter_device = false
     @editable
-    Granter_Sniper_NoScope:item_granter_device = item_granter_device{}
+    Granter_Sniper_NoScope:?item_granter_device = false
     @editable
-    Granter_Sniper_Crossbow:item_granter_device = item_granter_device{}
+    Granter_Sniper_Crossbow:?item_granter_device = false
     @editable
-    Granter_Sniper_Suppressed_Scope:item_granter_device = item_granter_device{}
+    Granter_Sniper_Suppressed_Scope:?item_granter_device = false
     @editable
-    Granter_Assault_Surgical_Thermal:item_granter_device = item_granter_device{}
+    Granter_Assault_Surgical_Thermal:?item_granter_device = false
     @editable
-    Granter_Sniper_Heavy:item_granter_device = item_granter_device{}
+    Granter_Sniper_Heavy:?item_granter_device = false
     @editable
-    Granter_Launcher_Snowball:item_granter_device = item_granter_device{}
+    Granter_Launcher_Snowball:?item_granter_device = false
     @editable
-    Granter_Launcher_Egg:item_granter_device = item_granter_device{}
+    Granter_Launcher_Egg:?item_granter_device = false
     @editable
-    Granter_Launcher_Pumpkin:item_granter_device = item_granter_device{}
+    Granter_Launcher_Pumpkin:?item_granter_device = false
     @editable
-    Granter_Launcher_Grenade:item_granter_device = item_granter_device{}
+    Granter_Launcher_Grenade:?item_granter_device = false
     @editable
-    Granter_Launcher_Rocket:item_granter_device = item_granter_device{}
+    Granter_Launcher_Rocket:?item_granter_device = false
     @editable
-    Granter_Launcher_Military:item_granter_device = item_granter_device{}
+    Granter_Launcher_Military:?item_granter_device = false
     @editable
-    Granter_Assault_Auto_VR:item_granter_device = item_granter_device{}
+    Granter_Assault_Auto_VR:?item_granter_device = false
     @editable
-    Granter_Assault_Auto_SR:item_granter_device = item_granter_device{}
+    Granter_Assault_Auto_SR:?item_granter_device = false
     @editable
-    Granter_Assault_Heavy_SR:item_granter_device = item_granter_device{}
+    Granter_Assault_Heavy_SR:?item_granter_device = false
     @editable
-    Granter_ammo_leggere:item_granter_device = item_granter_device{}
+    Granter_ammo_leggere:?item_granter_device = false
     @editable
-    Granter_ammo_medie:item_granter_device = item_granter_device{}
+    Granter_ammo_medie:?item_granter_device = false
     @editable
-    Granter_ammo_cartucce:item_granter_device = item_granter_device{}
+    Granter_ammo_cartucce:?item_granter_device = false
     @editable
-    Granter_ammo_pesanti:item_granter_device = item_granter_device{}
+    Granter_ammo_pesanti:?item_granter_device = false
     @editable
-    Granter_ammo_razzi:item_granter_device = item_granter_device{}
+    Granter_ammo_razzi:?item_granter_device = false
 
     # Campi VECCHI (negozio a 6 articoli): non piu usati dal codice, restano per compatibilita con le impostazioni salvate.
     @editable
@@ -318,57 +318,62 @@ gianni_shop_device<public> := class(creative_device):
 
     GranterFor<public>(Id:string)<transacts><decides>:item_granter_device = Granters[Id]
 
+    # Registra il concessore di un articolo solo se il campo e collegato in editor: gli articoli senza concessore
+    # non entrano in Items e quindi non compaiono nel menu (mai PILA spesa senza oggetto).
+    Register(Id:string, Candidate:?item_granter_device):void =
+        if (Granter := Candidate?):
+            if (set Granters[Id] = Granter) {}
+
     OnBegin<override>()<suspends>:void =
-        set Granters = map{
-            "Pistol_SemiAuto" => Granter_Pistol_SemiAuto,
-            "Pistol_SemiAuto_Suppressed" => Granter_Pistol_SemiAuto_Suppressed,
-            "Pistol_SixShooter" => Granter_Pistol_SixShooter,
-            "DualPistol_SemiAuto" => Granter_DualPistol_SemiAuto,
-            "Pistol_HandCannon" => Granter_Pistol_HandCannon,
-            "Pistol_Scoped" => Granter_Pistol_Scoped,
-            "Pistol_Auto" => Granter_Pistol_Auto,
-            "Pistol_RapidFireSMG" => Granter_Pistol_RapidFireSMG,
-            "Pistol_BurstFireSMG" => Granter_Pistol_BurstFireSMG,
-            "Pistol_Scavenger" => Granter_Pistol_Scavenger,
-            "Pistol_AutoHeavyPDW" => Granter_Pistol_AutoHeavyPDW,
-            "Pistol_AutoHeavySuppressed" => Granter_Pistol_AutoHeavySuppressed,
-            "Shotgun_Standard" => Granter_Shotgun_Standard,
-            "Shotgun_Combat" => Granter_Shotgun_Combat,
-            "Shotgun_Charge" => Granter_Shotgun_Charge,
-            "Shotgun_BreakBarrel" => Granter_Shotgun_BreakBarrel,
-            "Shotgun_AutoDrum" => Granter_Shotgun_AutoDrum,
-            "Shotgun_HighSemiAuto" => Granter_Shotgun_HighSemiAuto,
-            "Assault_Auto" => Granter_Assault_Auto,
-            "Assault_PistolCaliber_AR" => Granter_Assault_PistolCaliber_AR,
-            "Assault_Heavy" => Granter_Assault_Heavy,
-            "Assault_Suppressed" => Granter_Assault_Suppressed,
-            "Assault_Surgical" => Granter_Assault_Surgical,
-            "Assault_LMG" => Granter_Assault_LMG,
-            "Sniper_BoltAction_Scope" => Granter_Sniper_BoltAction_Scope,
-            "Sniper_NoScope" => Granter_Sniper_NoScope,
-            "Sniper_Crossbow" => Granter_Sniper_Crossbow,
-            "Sniper_Suppressed_Scope" => Granter_Sniper_Suppressed_Scope,
-            "Assault_Surgical_Thermal" => Granter_Assault_Surgical_Thermal,
-            "Sniper_Heavy" => Granter_Sniper_Heavy,
-            "Launcher_Snowball" => Granter_Launcher_Snowball,
-            "Launcher_Egg" => Granter_Launcher_Egg,
-            "Launcher_Pumpkin" => Granter_Launcher_Pumpkin,
-            "Launcher_Grenade" => Granter_Launcher_Grenade,
-            "Launcher_Rocket" => Granter_Launcher_Rocket,
-            "Launcher_Military" => Granter_Launcher_Military,
-            "Assault_Auto_VR" => Granter_Assault_Auto_VR,
-            "Assault_Auto_SR" => Granter_Assault_Auto_SR,
-            "Assault_Heavy_SR" => Granter_Assault_Heavy_SR,
-            "ammo_leggere" => Granter_ammo_leggere,
-            "ammo_medie" => Granter_ammo_medie,
-            "ammo_cartucce" => Granter_ammo_cartucce,
-            "ammo_pesanti" => Granter_ammo_pesanti,
-            "ammo_razzi" => Granter_ammo_razzi}
+        Register("Pistol_SemiAuto", Granter_Pistol_SemiAuto)
+        Register("Pistol_SemiAuto_Suppressed", Granter_Pistol_SemiAuto_Suppressed)
+        Register("Pistol_SixShooter", Granter_Pistol_SixShooter)
+        Register("DualPistol_SemiAuto", Granter_DualPistol_SemiAuto)
+        Register("Pistol_HandCannon", Granter_Pistol_HandCannon)
+        Register("Pistol_Scoped", Granter_Pistol_Scoped)
+        Register("Pistol_Auto", Granter_Pistol_Auto)
+        Register("Pistol_RapidFireSMG", Granter_Pistol_RapidFireSMG)
+        Register("Pistol_BurstFireSMG", Granter_Pistol_BurstFireSMG)
+        Register("Pistol_Scavenger", Granter_Pistol_Scavenger)
+        Register("Pistol_AutoHeavyPDW", Granter_Pistol_AutoHeavyPDW)
+        Register("Pistol_AutoHeavySuppressed", Granter_Pistol_AutoHeavySuppressed)
+        Register("Shotgun_Standard", Granter_Shotgun_Standard)
+        Register("Shotgun_Combat", Granter_Shotgun_Combat)
+        Register("Shotgun_Charge", Granter_Shotgun_Charge)
+        Register("Shotgun_BreakBarrel", Granter_Shotgun_BreakBarrel)
+        Register("Shotgun_AutoDrum", Granter_Shotgun_AutoDrum)
+        Register("Shotgun_HighSemiAuto", Granter_Shotgun_HighSemiAuto)
+        Register("Assault_Auto", Granter_Assault_Auto)
+        Register("Assault_PistolCaliber_AR", Granter_Assault_PistolCaliber_AR)
+        Register("Assault_Heavy", Granter_Assault_Heavy)
+        Register("Assault_Suppressed", Granter_Assault_Suppressed)
+        Register("Assault_Surgical", Granter_Assault_Surgical)
+        Register("Assault_LMG", Granter_Assault_LMG)
+        Register("Sniper_BoltAction_Scope", Granter_Sniper_BoltAction_Scope)
+        Register("Sniper_NoScope", Granter_Sniper_NoScope)
+        Register("Sniper_Crossbow", Granter_Sniper_Crossbow)
+        Register("Sniper_Suppressed_Scope", Granter_Sniper_Suppressed_Scope)
+        Register("Assault_Surgical_Thermal", Granter_Assault_Surgical_Thermal)
+        Register("Sniper_Heavy", Granter_Sniper_Heavy)
+        Register("Launcher_Snowball", Granter_Launcher_Snowball)
+        Register("Launcher_Egg", Granter_Launcher_Egg)
+        Register("Launcher_Pumpkin", Granter_Launcher_Pumpkin)
+        Register("Launcher_Grenade", Granter_Launcher_Grenade)
+        Register("Launcher_Rocket", Granter_Launcher_Rocket)
+        Register("Launcher_Military", Granter_Launcher_Military)
+        Register("Assault_Auto_VR", Granter_Assault_Auto_VR)
+        Register("Assault_Auto_SR", Granter_Assault_Auto_SR)
+        Register("Assault_Heavy_SR", Granter_Assault_Heavy_SR)
+        Register("ammo_leggere", Granter_ammo_leggere)
+        Register("ammo_medie", Granter_ammo_medie)
+        Register("ammo_cartucce", Granter_ammo_cartucce)
+        Register("ammo_pesanti", Granter_ammo_pesanti)
+        Register("ammo_razzi", Granter_ammo_razzi)
         set Items = for (Def : ArmoryCatalog(), Granter := GranterFor[Def.Id]):
             gianni_item{Def := Def, Granter := Granter}
         Shopkeeper.InteractedWithEvent.Subscribe(OnTalk)
         GetPlayspace().PlayerRemovedEvent().Subscribe(OnPlayerRemoved)
-        Print("[Gianni] avviato: {Items.Length} articoli su {ArmoryCatalog().Length}")
+        Print("[Gianni] avviato: {Items.Length} articoli su {ArmoryCatalog().Length} (i mancanti non hanno il concessore collegato)")
 
     OnTalk(Agent:agent):void =
         if (Player := player[Agent]):

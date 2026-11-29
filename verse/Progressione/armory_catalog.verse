@@ -35,6 +35,12 @@ MakeWeapon(Category:int, WidName:string, Name:string, Rarity:int, Price:int, Unl
     armory_item{Id := WidName, Category := Category, Name := Name, Rarity := Rarity, Price := Price,
         UnlockQuest := UnlockQuest, ItemPath := WidPath(WidName, Rarity)}
 
+# Arma stagionale: il WID sta in /Weapons/Seasonal/.
+MakeSeasonalWeapon(Category:int, WidName:string, Name:string, Rarity:int, Price:int, UnlockQuest:string)<transacts>:armory_item =
+    Full := "WID_{WidName}_Athena_{RarityCode(Rarity)}_Ore_T03"
+    armory_item{Id := WidName, Category := Category, Name := Name, Rarity := Rarity, Price := Price,
+        UnlockQuest := UnlockQuest, ItemPath := "/Game/Athena/Items/Weapons/Seasonal/{Full}.{Full}"}
+
 # Arma di un boss: id proprio (stesso WID di un'arma normale ma rarita diversa).
 MakeBossWeapon(Id:string, WidName:string, Name:string, Rarity:int, Price:int, UnlockQuest:string)<transacts>:armory_item =
     armory_item{Id := Id, Category := 3, Name := Name, Rarity := Rarity, Price := Price,
@@ -84,9 +90,9 @@ ArmoryCatalog<public>()<transacts>:[]armory_item =
         MakeWeapon(4, "Assault_Surgical_Thermal", "Fucile termico", 4, 360, "na8"),
         MakeWeapon(4, "Sniper_Heavy", "Cecchino pesante", 4, 420, "notte"),
         # ESPLOSIVI
-        MakeWeapon(5, "Launcher_Snowball", "Lancia palle di neve", 1, 120, "np2"),
-        MakeWeapon(5, "Launcher_Egg", "Lancia uova", 2, 160, "gi2"),
-        MakeWeapon(5, "Launcher_Pumpkin", "Lancia zucche", 2, 200, "na2"),
+        MakeSeasonalWeapon(5, "Launcher_Snowball", "Lancia palle di neve", 1, 120, "np2"),
+        MakeSeasonalWeapon(5, "Launcher_Egg", "Lancia uova", 2, 160, "gi2"),
+        MakeSeasonalWeapon(5, "Launcher_Pumpkin", "Lancia zucche", 2, 200, "na2"),
         MakeWeapon(5, "Launcher_Grenade", "Lanciagranate", 2, 260, "na6"),
         MakeWeapon(5, "Launcher_Rocket", "Lanciarazzi", 3, 350, "gi6"),
         MakeWeapon(5, "Launcher_Military", "Lanciarazzi militare", 4, 480, "notte"),
