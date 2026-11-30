@@ -1,35 +1,38 @@
-# Missioni degli NPC (passo 2, 2026-11-29): pannello per ogni NPC e avanzamento della missione attiva.
+# Missioni degli NPC (passo 2, 2026-11-29; convertito al popup nativo il 2026-11-30): pannello per ogni NPC e avanzamento.
 # - Dati: QuestCatalog() (quest_catalog.verse). La missione attiva e il progresso sono persistenti (progression_manager).
-# - Pannello (solo per il giocatore che parla): una riga per missione dell'NPC con titolo, stato e pulsante:
-#   DISPONIBILE -> ACCETTA | ATTIVA -> ABBANDONA (con "3/5") | COMPLETATA -> FATTA grigio | BLOCCATA -> "Prima: ..." grigio.
-#   Accettare con un'altra missione attiva la sostituisce, ma serve un secondo clic (CONFERMA, con "Sostituisce: ...").
+# - Pannello = pagine del popup nativo (popup_menu.verse, funziona col controller su console), solo per il giocatore che parla:
+#   * ELENCO: titolo = nome dell'NPC, descrizione = saluto + "Missione attiva: ...", un pulsante per missione con il segno
+#     di stato in testa ("OK " fatta, "> " in corso, "X " bloccata, nessun segno se disponibile; solo ASCII), poi
+#     "ABBANDONA VECCHIA" (se la missione attiva non esiste piu), "ALTRI" (se servono piu pagine) e "CHIUDI" (ultimo = Indietro).
+#   * MISSIONE: descrizione = riga della missione, premio, stato (o motivo del blocco), avanzamento "x/y"; pulsanti:
+#     ACCETTA (disponibile e nessuna attiva) | SOSTITUISCI (disponibile con un'altra attiva, un solo clic) | ABBANDONA (in corso),
+#     poi INDIETRO (all'elenco) e CHIUDI. Dopo ACCETTA/SOSTITUISCI/ABBANDONA si ripresenta la pagina aggiornata.
 # - Avanzamento: guardie eliminate (GuardEliminatedEvent), punti raggiunti (NotifyPointReached dai beacon), noleggi
 #   (NotifyRental da Gino), boss (NotifyBossDefeated dai boss; completa anche "boss_*" che sblocca l'arma del boss).
 # - Completamento: premio con titolo, CompleteQuest, messaggio dell'arma sbloccata, riga OBIETTIVO ripulita.
-# - Il pannello si chiude con CHIUDI, allontanandosi dal punto in cui e stato aperto o restando fermi.
+# - Il popup si chiude con CHIUDI / Indietro del controller o da solo dopo 60 s (opzione del popup).
 #
-# Da collegare in editor (task 6): Progression, GiverNonnaPina, GiverNando, GiverBachecaVerdi (Personaggi con
-# "Solo invio evento"). Gino chiama OpenFor(Player, quest_giver.Gino) dal suo menu.
+# Da collegare in editor: Progression, GiverNonnaPina, GiverNando (opzionale), GiverBachecaVerdi (Personaggi con
+# "Solo invio evento"), Menu (Menu_Popup_Manager). Gino chiama OpenFor(Player, quest_giver.Gino) dal suo menu.
 
 using { /Fortnite.com/Devices }
-using { /Fortnite.com/UI }
-using { /Fortnite.com/Characters }
-using { /UnrealEngine.com/Temporary/UI }
-using { /UnrealEngine.com/Temporary/SpatialMath }
 using { /UnrealEngine.com/Temporary/Diagnostics }
-using { /Verse.org/Colors }
 using { /Verse.org/Simulation }
 
-QuestLabelText<localizes>(Line:string):message = "{Line}"
-
-# Larghezza (px) di nome e stato in una riga: 380 meno pulsante 120, progresso e margini.
-QuestNameWrapWidth:float = 190.0
-
-# Stati di una riga.
+# Stati di una missione.
 QuestStatusDone:int = 0
 QuestStatusActive:int = 1
 QuestStatusBlocked:int = 2
 QuestStatusAvailable:int = 3
+
+# Azioni dei pulsanti della pagina di una missione.
+QuestActAccept:int = 0
+QuestActAbandon:int = 1
+QuestActBack:int = 2
+QuestActClose:int = 3
+
+# Segno nell'elenco al posto dell'elemento "missione non piu disponibile".
+QuestStaleItemId:string = "#vecchia"
 
 QuestGiverName(Giver:quest_giver):string =
     case (Giver):
@@ -58,159 +61,45 @@ QuestZoneLockText(Zone:unlock_zone)<transacts>:string =
         unlock_zone.Garibaldi => "Sblocca Piazza Garibaldi"
         unlock_zone.Verdi => "Sblocca Piazza Verdi"
 
-# Una riga del pannello.
-quest_row := class:
-    Quest:quest_def
-    TitleText:text_block
-    StateText:text_block
-    ProgressText:text_block
-    Button:shop_button
 
-# ---------------------------------------------------------------------------
-# Pannello di un giocatore
-# ---------------------------------------------------------------------------
-quest_menu := class:
-    Owner:quest_manager_device
-    Player:player
+# Segno di stato in testa al pulsante (ASCII: il font del popup potrebbe non avere simboli).
+QuestStatusMark(Status:int):string =
+    if (Status = QuestStatusDone):
+        "OK "
+    else if (Status = QuestStatusActive):
+        "> "
+    else if (Status = QuestStatusBlocked):
+        "X "
+    else:
+        ""
+
+# Cio che il giocatore sta guardando: stato per giocatore del pannello.
+quest_view := class:
     Giver:quest_giver
-    Rows:[]quest_row
-    Footer:text_block
-    CloseButton:shop_button
-    # Riga della missione non piu in catalogo (ABBANDONA); presente solo se serve.
-    StaleButton:?shop_button
-    Root:canvas
-    var IsOpen<public>:logic = false
-    var OpenToken:int = 0
-    var LastActivity:float = 0.0
-    var OpenPosition:vector3 = vector3{}
-    # Missione per cui e stata chiesta la conferma di sostituzione ("" = nessuna).
-    var Pending:string = ""
+    # Vero se e aperta la pagina di una missione (QuestId), falso se e aperto l'elenco.
+    var InQuest:logic = false
+    var QuestId:string = ""
+    # Pagina dell'elenco (cresce con ALTRI).
+    var ListPageIndex:int = 0
+    # Vero finche il pannello e davanti al giocatore (azzerato quando il popup si chiude).
+    var Open:logic = false
+    # Disposizione dell'ultima pagina mostrata, per capire cosa fa ogni pulsante.
+    var ItemIds:[]string = array{}
+    var FirstItem:int = 0
+    var ItemCount:int = 0
+    var MoreIndex:int = -1
+    var Actions:[]int = array{}
 
-    Open():void =
-        if (IsOpen?):
-            return
-        if (PlayerUI := GetPlayerUI[Player]):
-            PlayerUI.AddWidget(Root, player_ui_slot{ZOrder := 5, InputMode := ui_input_mode.All})
-            set IsOpen = true
-            set OpenToken += 1
-            set LastActivity = GetSimulationElapsedTime()
-            if (Character := Player.GetFortCharacter[]):
-                set OpenPosition = Character.GetTransform().Translation
-            set Pending = ""
-            Refresh()
-            MyToken := OpenToken
-            spawn{ WatchClose(MyToken) }
+# Gestore dei popup delle missioni: uno solo per il device (lo stato sta in quest_view).
+quest_popup_handler := class(popup_menu_handler):
+    Owner:quest_manager_device
 
-    Close():void =
-        if (not IsOpen?):
-            return
-        if (PlayerUI := GetPlayerUI[Player]):
-            PlayerUI.RemoveWidget(Root)
-        set IsOpen = false
-        set OpenToken += 1
+    OnPopupButton<override>(Player:player, Index:int):void =
+        Owner.HandleButton(Player, Index)
 
-    StatusOf(Quest:quest_def)<transacts>:int =
-        if (Owner.Progression.IsQuestCompleted[Player, Quest.Id]):
-            QuestStatusDone
-        else if (Owner.Progression.GetActiveQuest(Player) = Quest.Id):
-            QuestStatusActive
-        else if (Owner.BlockReason(Player, Quest).Length > 0):
-            QuestStatusBlocked
-        else:
-            QuestStatusAvailable
-
-    # Testi e pulsanti secondo lo stato attuale.
-    Refresh():void =
-        ActiveId := Owner.Progression.GetActiveQuest(Player)
-        ActiveTitle:string = if (Active := FindQuest[ActiveId]) then Active.Title else ""
-        for (Row : Rows):
-            Quest := Row.Quest
-            Row.TitleText.SetText(QuestLabelText(Quest.Title))
-            Row.ProgressText.SetText(QuestLabelText(""))
-            Status := StatusOf(Quest)
-            if (Status = QuestStatusDone):
-                Row.StateText.SetText(QuestLabelText("Completata"))
-                Row.Button.Set("FATTA", false)
-            else if (Status = QuestStatusActive):
-                Progress := Owner.Progression.GetActiveQuestProgress(Player)
-                Row.StateText.SetText(QuestLabelText("In corso"))
-                Row.ProgressText.SetText(QuestLabelText("{Progress}/{Quest.Target}"))
-                Row.Button.Set("ABBANDONA", true)
-            else if (Status = QuestStatusBlocked):
-                Row.StateText.SetText(QuestLabelText(Owner.BlockReason(Player, Quest)))
-                Row.Button.Set("BLOCCATA", false)
-            else:
-                if (Pending = Quest.Id and ActiveId.Length > 0):
-                    Row.StateText.SetText(QuestLabelText("Sostituisce: {ActiveTitle}"))
-                    Row.Button.Set("CONFERMA", true)
-                else:
-                    Row.StateText.SetText(QuestLabelText("+{Quest.RewardAnchors} PILA, +{Quest.RewardReputation} rep"))
-                    Row.Button.Set("ACCETTA", true)
-        if (Stale := StaleButton?):
-            IsStaleNow := Owner.IsStale(ActiveId)
-            Stale.Set(if (IsStaleNow?) then "ABBANDONA" else "FATTO", IsStaleNow)
-        if (Active := FindQuest[ActiveId]):
-            Footer.SetText(QuestLabelText("Missione attiva: {Active.Title}"))
-        else if (ActiveId.Length > 0):
-            Footer.SetText(QuestLabelText("Missione non piu disponibile"))
-        else:
-            Footer.SetText(QuestLabelText("Nessuna missione attiva"))
-
-    Click(Index:int):void =
-        if (not IsOpen?):
-            return
-        set LastActivity = GetSimulationElapsedTime()
-        if (Row := Rows[Index]):
-            Quest := Row.Quest
-            Status := StatusOf(Quest)
-            if (Status = QuestStatusActive):
-                Owner.Abandon(Player)
-                set Pending = ""
-            else if (Status = QuestStatusAvailable):
-                ActiveId := Owner.Progression.GetActiveQuest(Player)
-                if (ActiveId.Length > 0 and Pending <> Quest.Id):
-                    # Prima pressione: chiede conferma della sostituzione.
-                    set Pending = Quest.Id
-                else:
-                    set Pending = ""
-                    Owner.Accept(Player, Quest)
-        Refresh()
-
-    ClickStale():void =
-        if (not IsOpen?):
-            return
-        set LastActivity = GetSimulationElapsedTime()
-        if (Owner.IsStale(Owner.Progression.GetActiveQuest(Player))?):
-            Owner.Abandon(Player)
-        Refresh()
-
-    WatchClose(MyToken:int)<suspends>:void =
-        loop:
-            Sleep(0.5)
-            if (OpenToken <> MyToken or not IsOpen?):
-                break
-            if (not Player.IsActive[]):
-                set IsOpen = false
-                break
-            TooFar:logic = if (Character := Player.GetFortCharacter[]) then (if (Distance(Character.GetTransform().Translation, OpenPosition) > Owner.CloseDistance) then true else false) else true
-            Idle:logic = if (GetSimulationElapsedTime() - LastActivity > Owner.AutoCloseSeconds) then true else false
-            if (TooFar? or Idle?):
-                Close()
-                break
-
-# Gestori dei pulsanti (un oggetto per pulsante).
-quest_click_handler := class:
-    Menu:quest_menu
-    Index:int
-    OnClick(Message:widget_message):void = Menu.Click(Index)
-
-quest_stale_handler := class:
-    Menu:quest_menu
-    OnClick(Message:widget_message):void = Menu.ClickStale()
-
-quest_close_handler := class:
-    Menu:quest_menu
-    OnClick(Message:widget_message):void = Menu.Close()
+    # Chiusura senza clic (Indietro, timeout, altro menu, uscita): il pannello non e piu aperto.
+    OnPopupClosed<override>(Player:player):void =
+        Owner.HandleClosed(Player)
 
 # ---------------------------------------------------------------------------
 # Device
@@ -226,18 +115,17 @@ quest_manager_device<public> := class(creative_device):
     GiverNando:?character_device = false
     @editable
     GiverBachecaVerdi:character_device = character_device{}
-
-    # Il pannello si chiude se il giocatore si allontana piu di CloseDistance cm dal punto di apertura o resta fermo.
+    # Gestore dei popup (attore Menu_Popup_Manager).
     @editable
-    CloseDistance:float = 600.0
-    @editable
-    AutoCloseSeconds:float = 60.0
+    Menu:popup_menu_device = popup_menu_device{}
     @editable
     LogTag:string = "Missioni"
 
-    var Menus:[player]quest_menu = map{}
+    var Views:[player]quest_view = map{}
+    var Handler:?quest_popup_handler = false
 
     OnBegin<override>()<suspends>:void =
+        set Handler = option{quest_popup_handler{Owner := Self}}
         GiverNonnaPina.InteractedWithEvent.Subscribe(OnTalkPina)
         if (Nando := GiverNando?):
             Nando.InteractedWithEvent.Subscribe(OnTalkNando)
@@ -248,7 +136,7 @@ quest_manager_device<public> := class(creative_device):
         Playspace.PlayerRemovedEvent().Subscribe(OnPlayerRemoved)
         for (Player : Playspace.GetPlayers()):
             OnPlayerAdded(Player)
-        Print("[{LogTag}] avviato: {QuestCatalog().Length} missioni")
+        Print("[{LogTag}] avviato: {QuestCatalog().Length} missioni (popup)")
 
     OnTalkPina(Agent:agent):void =
         if (Player := player[Agent]):
@@ -267,66 +155,142 @@ quest_manager_device<public> := class(creative_device):
         RefreshObjective(Player)
 
     OnPlayerRemoved(Player:player):void =
-        if (Existing := Menus[Player]):
-            Existing.Close()
-        var Kept:[player]quest_menu = map{}
-        for (Key -> Menu : Menus, Key <> Player):
-            if (set Kept[Key] = Menu) {}
-        set Menus = Kept
+        var Kept:[player]quest_view = map{}
+        for (Key -> View : Views, Key <> Player):
+            if (set Kept[Key] = View) {}
+        set Views = Kept
 
     # -----------------------------------------------------------------------
     # Pannello
     # -----------------------------------------------------------------------
 
-    # Apre il pannello delle missioni di un NPC (chiamata anche dal menu di Gino).
+    # Apre il pannello delle missioni di un NPC (chiamata anche dal menu di Gino): pagina elenco.
     OpenFor<public>(Player:player, Giver:quest_giver):void =
-        if (Old := Menus[Player]):
-            Old.Close()
-        Menu := BuildMenu(Player, Giver)
-        if (set Menus[Player] = Menu) {}
-        Menu.Open()
+        View := quest_view{Giver := Giver}
+        if (set Views[Player] = View) {}
+        ShowView(Player, View)
 
-    BuildMenu(Player:player, Giver:quest_giver):quest_menu =
-        Balance := ShopText(20.0, ShopGold)
-        Balance.SetText(QuestLabelText(""))
-        Footer := ShopText(16.0, ShopCream)
-        var Rows:[]quest_row = array{}
-        var RowWidgets:[]widget = array{}
-        var StaleButton:?shop_button = false
+    # Mostra la pagina corrente della vista (elenco o missione).
+    ShowView(Player:player, View:quest_view):void =
+        if (H := Handler?):
+            Page :=
+                if (View.InQuest?, Quest := FindQuest[View.QuestId]):
+                    BuildQuestPage(Player, View, Quest)
+                else:
+                    BuildListPage(Player, View)
+            Shown := Menu.ShowPage(Player, Page, H)
+            set View.Open = Shown
+            if (not Shown?):
+                Print("[{LogTag}] pannello non mostrato")
+
+    StatusOf(Player:player, Quest:quest_def)<transacts>:int =
+        if (Progression.IsQuestCompleted[Player, Quest.Id]):
+            QuestStatusDone
+        else if (Progression.GetActiveQuest(Player) = Quest.Id):
+            QuestStatusActive
+        else if (BlockReason(Player, Quest).Length > 0):
+            QuestStatusBlocked
+        else:
+            QuestStatusAvailable
+
+    # Pagina elenco: una missione per pulsante (ALTRI se non stanno tutte).
+    BuildListPage(Player:player, View:quest_view):popup_page =
         ActiveId := Progression.GetActiveQuest(Player)
-        IsStaleNow := IsStale(ActiveId)
-        if (IsStaleNow?):
-            StaleTitle := ShopWrapText(19.0, ShopCream, QuestNameWrapWidth)
-            StaleTitle.SetText(QuestLabelText("Missione non piu disponibile"))
-            StaleBtn := MakeShopButton(120.0, "ABBANDONA")
-            set StaleButton = option{StaleBtn}
-            set RowWidgets += array{MakeShopRow(StaleTitle, ShopText(18.0, ShopGold), StaleBtn, ShopRowHeight + 10.0)}
-        for (Quest : QuestCatalog(), Quest.Giver = Giver):
-            TitleText := ShopWrapText(19.0, ShopCream, QuestNameWrapWidth)
-            StateText := ShopWrapText(14.0, ShopGrey, QuestNameWrapWidth)
-            ProgressText := ShopText(18.0, ShopGold)
-            Btn := MakeShopButton(120.0, "ACCETTA")
-            NameBox := stack_box:
-                Orientation := orientation.Vertical
-                Slots := array:
-                    stack_box_slot{Widget := TitleText, HorizontalAlignment := horizontal_alignment.Left}
-                    stack_box_slot{Widget := StateText, HorizontalAlignment := horizontal_alignment.Left}
-            set Rows += array{quest_row{Quest := Quest, TitleText := TitleText, StateText := StateText, ProgressText := ProgressText, Button := Btn}}
-            set RowWidgets += array{MakeShopRow(NameBox, ProgressText, Btn, ShopRowHeight + 10.0)}
-        CloseBtn := MakeShopButton(140.0, "CHIUDI")
-        CloseBtn.Set("CHIUDI", false)
-        Columns:[]widget = array{MakeShopColumn("MISSIONI", RowWidgets)}
-        Root := MakeShopPanel(QuestGiverName(Giver), QuestGiverGreeting(Giver), Balance, Columns, option{Footer}, CloseBtn)
-        Menu := quest_menu{Owner := Self, Player := Player, Giver := Giver, Rows := Rows, Footer := Footer, CloseButton := CloseBtn, StaleButton := StaleButton, Root := Root}
-        for (Index -> Row : Rows):
-            Handler := quest_click_handler{Menu := Menu, Index := Index}
-            Row.Button.Button.OnClick().Subscribe(Handler.OnClick)
-        if (Stale := StaleButton?):
-            StaleHandler := quest_stale_handler{Menu := Menu}
-            Stale.Button.OnClick().Subscribe(StaleHandler.OnClick)
-        CloseHandler := quest_close_handler{Menu := Menu}
-        CloseBtn.Button.OnClick().Subscribe(CloseHandler.OnClick)
-        Menu
+        var Labels:[]string = array{}
+        var Ids:[]string = array{}
+        if (IsStale(ActiveId)?):
+            set Labels += array{"ABBANDONA VECCHIA"}
+            set Ids += array{QuestStaleItemId}
+        for (Quest : QuestCatalog(), Quest.Giver = View.Giver):
+            Mark := QuestStatusMark(StatusOf(Player, Quest))
+            set Labels += array{"{Mark}{PopupTruncate(Quest.Title, PopupMaxButtonChars - Mark.Length)}"}
+            set Ids += array{Quest.Id}
+        ActiveLine:string =
+            if (Active := FindQuest[ActiveId]):
+                "Missione attiva: {Active.Title}"
+            else if (ActiveId.Length > 0):
+                "Missione attiva non piu disponibile"
+            else:
+                "Nessuna missione attiva"
+        List := PopupListPage(QuestGiverName(View.Giver), "{QuestGiverGreeting(View.Giver)}\n{ActiveLine}", Labels, View.ListPageIndex, false)
+        set View.ItemIds = Ids
+        set View.FirstItem = List.FirstItem
+        set View.ItemCount = List.ItemCount
+        set View.MoreIndex = List.MoreIndex
+        List.Page
+
+    # Pagina di una missione: dettagli e pulsanti secondo lo stato.
+    BuildQuestPage(Player:player, View:quest_view, Quest:quest_def):popup_page =
+        Status := StatusOf(Player, Quest)
+        ActiveId := Progression.GetActiveQuest(Player)
+        var Description:string = "{Quest.Line}\nPremio: +{Quest.RewardAnchors} PILA, +{Quest.RewardReputation} rep"
+        var Buttons:[]string = array{}
+        var Actions:[]int = array{}
+        if (Status = QuestStatusDone):
+            set Description += "\nGia completata"
+        else if (Status = QuestStatusActive):
+            Progress := Progression.GetActiveQuestProgress(Player)
+            set Description += "\nIn corso: {Progress}/{Quest.Target}"
+            set Buttons += array{"ABBANDONA"}
+            set Actions += array{QuestActAbandon}
+        else if (Status = QuestStatusBlocked):
+            set Description += "\nBloccata: {BlockReason(Player, Quest)}"
+        else:
+            if (ActiveId.Length > 0):
+                ActiveTitle:string = if (Active := FindQuest[ActiveId]) then Active.Title else "missione non piu disponibile"
+                set Description += "\nSostituisce: {ActiveTitle}"
+                set Buttons += array{"SOSTITUISCI"}
+            else:
+                set Buttons += array{"ACCETTA"}
+            set Actions += array{QuestActAccept}
+        set Buttons += array{PopupBackLabel, PopupCloseLabel}
+        set Actions += array{QuestActBack, QuestActClose}
+        set View.Actions = Actions
+        popup_page{Title := Quest.Title, Description := Description, Buttons := Buttons}
+
+    # Clic su un pulsante (il popup si e gia chiuso da solo): si decide la pagina successiva.
+    HandleButton(Player:player, Index:int):void =
+        if (View := Views[Player]):
+            set View.Open = false
+            if (View.InQuest?):
+                HandleQuestButton(Player, View, Index)
+            else:
+                HandleListButton(Player, View, Index)
+
+    HandleListButton(Player:player, View:quest_view, Index:int):void =
+        if (Index < View.ItemCount, ItemId := View.ItemIds[View.FirstItem + Index]):
+            if (ItemId = QuestStaleItemId):
+                if (IsStale(Progression.GetActiveQuest(Player))?):
+                    Abandon(Player)
+                ShowView(Player, View)
+            else:
+                set View.InQuest = true
+                set View.QuestId = ItemId
+                ShowView(Player, View)
+        else if (Index = View.MoreIndex):
+            set View.ListPageIndex += 1
+            ShowView(Player, View)
+        # Altrimenti e CHIUDI: il popup e gia chiuso, nulla da fare.
+
+    HandleQuestButton(Player:player, View:quest_view, Index:int):void =
+        if (Action := View.Actions[Index]):
+            if (Action = QuestActAccept):
+                # Rivaluta lo stato: nel frattempo la missione potrebbe non essere piu accettabile.
+                if (Quest := FindQuest[View.QuestId], StatusOf(Player, Quest) = QuestStatusAvailable):
+                    Accept(Player, Quest)
+                ShowView(Player, View)
+            else if (Action = QuestActAbandon):
+                if (Quest := FindQuest[View.QuestId], StatusOf(Player, Quest) = QuestStatusActive):
+                    Abandon(Player)
+                ShowView(Player, View)
+            else if (Action = QuestActBack):
+                set View.InQuest = false
+                ShowView(Player, View)
+            # Altrimenti e CHIUDI: il popup e gia chiuso.
+
+    HandleClosed(Player:player):void =
+        if (View := Views[Player]):
+            set View.Open = false
 
     # Vero se il giocatore ha una missione salvata che non e piu nel catalogo.
     IsStale<public>(ActiveId:string)<transacts>:logic =
@@ -409,9 +373,10 @@ quest_manager_device<public> := class(creative_device):
         for (Item : ArmoryCatalog(), Item.Id = Quest.UnlocksItem):
             Progression.ShowMessage(Player, "ARMA SBLOCCATA", "Sbloccata da Gianni: {Item.Name}")
 
+    # Se il giocatore ha davanti il pannello delle missioni lo ridisegna (IsShowing vale anche per il popup di un altro menu: serve anche il flag Open).
     RefreshOpenMenu(Player:player):void =
-        if (Menu := Menus[Player], Menu.IsOpen?):
-            Menu.Refresh()
+        if (View := Views[Player], View.Open?, Menu.IsShowing[Player]):
+            ShowView(Player, View)
 
     # La missione attiva del giocatore, solo se esiste nel catalogo.
     ActiveQuestOf(Player:player)<transacts><decides>:quest_def =

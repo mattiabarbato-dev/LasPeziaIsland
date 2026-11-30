@@ -1433,11 +1433,11 @@ Totale: 30 missioni, 44 articoli in armeria.
 3. Con 2 giocatori l'eliminazione conta solo per chi elimina.
 4. Da Gianni le 7 schede si scorrono; un'arma bloccata non si compra; con poca PILA compare "MANCANO N".
 5. Gino: MISSIONI DI GINO, gi1, noleggio del motoscafo: completata.
-6. Chiusura dei menu con il controller (CHIUDI e allontanandosi).
+6. I pannelli delle missioni sono popup nativi: col controller si chiudono con CHIUDI o il tasto Indietro (vedi "Menu col popup").
 7. Un giocatore con salvataggio vecchio entra senza errori; nel log compare `[Missioni]`.
 8. A Piazza Garibaldi la Bacheca apre il pannello delle missioni di Garibaldi.
 
-Nota: con un menu aperto (`ui_input_mode.All`) potresti non riuscire a camminare via: chiudi con CHIUDI.
+Nota: dal 2026-11-30 i pannelli delle missioni non usano piu widget (`ui_input_mode.All`): sono popup nativi (vedi "Menu col popup").
 
 ## Modalita prova (2026-11-29)
 
@@ -1541,5 +1541,23 @@ Nuovo campo `@editable Menu:popup_menu_device` di `Noleggio_Gino_Manager`, colle
 - **Pulsanti (5):** "<Nome> <prezzo> PILA" (es. "Motoscafo 50 PILA") oppure "RIPRENDI <Nome>" se il mezzo è già suo; poi "MISSIONI DI GINO" e "CHIUDI" (ultimo: tasto Indietro).
 - **Clic su un mezzo:** `Rental.RentFor` (pagamento, avvisi, spawn, "già tuo": logica invariata). Se riesce: `Quests.NotifyRental` e il popup resta
   chiuso (si guida senza cursore). Se non riesce (PILA insufficiente o mezzi tutti in uso): RentFor avvisa e la pagina si riapre aggiornata.
-- **MISSIONI DI GINO:** `ClosePage` poi `Quests.OpenFor(Player, quest_giver.Gino)` (finché il Task 4 non converte le missioni, apre ancora il vecchio pannello).
+- **MISSIONI DI GINO:** `ClosePage` poi `Quests.OpenFor(Player, quest_giver.Gino)` (pagina elenco delle missioni di Gino, popup).
 - **CHIUDI / Indietro / timeout:** nessuna azione (`OnPopupClosed` vuoto: lo stato non è per giocatore).
+
+### Missioni (Task 4, `quest_manager.verse`)
+Tolti `quest_menu`, i widget, `WatchClose`, i testi `<localizes>`/colori e i campi `CloseDistance`/`AutoCloseSeconds`. Un solo gestore
+`quest_popup_handler` per il device; lo stato per giocatore e `quest_view` (NPC, elenco o missione, pagina dell'elenco, flag `Open`
+azzerato in `OnPopupClosed`, disposizione dell'ultima pagina per interpretare i clic). Nuovo `@editable Menu:popup_menu_device`
+di `Missioni_Manager`, collegato a `Menu_Popup_Manager` e riletto. `OpenFor(Player, Giver)` invariato nella firma (Gino e `zone_informant`).
+Logica (Accept/Abandon/Advance/Complete, `BlockReason`, `IsStale`, premi, notifiche) invariata. Nando: `NPC_Garibaldi_Nando_Manager` usa
+ancora il popup di `zone_informant`; `GiverNando` (Bacheca di Garibaldi) resta opzionale.
+- **Pagina elenco:** titolo = NONNA PINA / GINO / BACHECA DI PIAZZA GARIBALDI / BACHECA DI PIAZZA VERDI; descrizione = saluto
+  + a capo + "Missione attiva: <titolo>" | "Missione attiva non piu disponibile" | "Nessuna missione attiva". Pulsanti: [ABBANDONA VECCHIA se la
+  missione attiva non e piu nel catalogo], una per missione con segno ASCII ("OK " fatta, "> " in corso, "X " bloccata, nessuno se disponibile;
+  titolo troncato in modo che il totale stia in 24), [ALTRI se non stanno in una pagina], CHIUDI (ultimo).
+- **Pagina missione:** titolo = titolo della missione; descrizione = riga della missione + "Premio: +N PILA, +N rep" + stato: "Gia completata" |
+  "In corso: x/y" | "Bloccata: <motivo>" | "Sostituisce: <attiva>". Pulsanti: ACCETTA (disponibile, nessuna attiva) | SOSTITUISCI (disponibile,
+  un'altra attiva; un solo clic) | ABBANDONA (in corso) | nessuno (fatta, bloccata); poi INDIETRO, CHIUDI.
+- Dopo ACCETTA/SOSTITUISCI/ABBANDONA si ripresenta la pagina della missione aggiornata. `RefreshOpenMenu` ridisegna la pagina corrente quando
+  la missione avanza o si completa, solo se `View.Open` e `Menu.IsShowing[Player]`.
+- Build Verse: 0 errori (8 avvisi preesistenti di `passante_behavior.verse`). Da verificare in gioco dall'utente (anche col controller).
