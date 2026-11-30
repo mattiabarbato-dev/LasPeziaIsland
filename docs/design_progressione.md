@@ -1528,3 +1528,18 @@ creato con `unreal.new_object(classe, oggetto_verse, '__verse_0x8B14B81F_Popups_
 - **Clic e DismissedEvent:** il digest non dice se un clic (o un `Hide` del codice) genera anche `DismissedEvent`. Il modulo valuta un
   `DismissedEvent` dopo 0,25 s e lo conta come chiusura solo se la pagina e ancora la stessa, non ha ricevuto un clic e il codice non ha
   nascosto il popup negli ultimi 0,5 s. `TimeOutEvent` chiude subito. Da confermare in gioco (verifica dell'utente).
+
+### Gino (Task 3, `gino_rental.verse`)
+Il menu del noleggio di Gino non usa piu widget (`gino_menu`, `WatchClose`, `IsTooFar`, testi `<localizes>` e colori tolti, restano in
+`shop_widgets.verse` solo per gli altri menu): e **una pagina del popup**. Parlando con Gino (`Renter.InteractedWithEvent`) si mostra,
+solo a quel giocatore, la pagina costruita da `BuildPage` con il gestore unico `gino_popup_handler` (implementa `popup_menu_handler`).
+Nuovo campo `@editable Menu:popup_menu_device` di `Noleggio_Gino_Manager`, collegato a `Menu_Popup_Manager` e riletto. Tolti i campi
+`Greeting`, `CloseDistance`, `AutoCloseSeconds` (il popup si chiude da solo dopo 60 s); resta `MenuTitle`.
+- **Titolo:** "ER NOLEGGIO DE GINO".
+- **Descrizione:** "La tua PILA: N", poi una riga per mezzo "<Nome> <prezzo> PILA: <stato>" (a capo con `\n`). Nomi: Motoscafo, Tavola da
+  surf, Moto da cross. Stato: "Disponibile" · "È già tuo" (ha già il mezzo) · "Tutti fuori" (nessun mezzo libero) · "Ti mancano N" (PILA insufficiente).
+- **Pulsanti (5):** "<Nome> <prezzo> PILA" (es. "Motoscafo 50 PILA") oppure "RIPRENDI <Nome>" se il mezzo è già suo; poi "MISSIONI DI GINO" e "CHIUDI" (ultimo: tasto Indietro).
+- **Clic su un mezzo:** `Rental.RentFor` (pagamento, avvisi, spawn, "già tuo": logica invariata). Se riesce: `Quests.NotifyRental` e il popup resta
+  chiuso (si guida senza cursore). Se non riesce (PILA insufficiente o mezzi tutti in uso): RentFor avvisa e la pagina si riapre aggiornata.
+- **MISSIONI DI GINO:** `ClosePage` poi `Quests.OpenFor(Player, quest_giver.Gino)` (finché il Task 4 non converte le missioni, apre ancora il vecchio pannello).
+- **CHIUDI / Indietro / timeout:** nessuna azione (`OnPopupClosed` vuoto: lo stato non è per giocatore).
