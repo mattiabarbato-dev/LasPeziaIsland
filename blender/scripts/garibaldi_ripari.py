@@ -2,7 +2,7 @@
 
 Asset: SM_Garibaldi_Gazebo_Mercato (3x3 m) e SM_Garibaldi_Gazebo_Mercato_Lungo (3x5 m), LOD0/1/2 + UCX.
 Origine al centro della base, Z=0 a terra, lato lungo del tetto lungo X. Banconi bassi (1,1 m) sul lato -Y e sul lato -X.
-Materiali (1-2 per asset, a colore piatto: nessuna texture nuova): M_Garibaldi_Tela (tela bianca e pali), M_Garibaldi_GazeboLegno.
+Materiali (2 slot, texture GIA nel progetto, nessuna nuova): M_Molo_TendaRighe (tela bianca, meta inferiore di T_Molo_TendaRighe 1024; anche pali), M_Morin_Imbarco_Legno (T_Morin_Imbarco_Legno 2048, ~1 rip/m).
 Uso (Blender in background):  blender -b blender/piazza_garibaldi.blend --python blender/scripts/garibaldi_ripari.py
 """
 import math
@@ -18,15 +18,37 @@ EXPDIR = PROJ + "/exports/piazza_garibaldi"
 COLL = "GARIBALDI_Ripari"
 
 
-def mat(name, col, rough):
+TEX = PROJ + "/blender/textures"
+
+
+def mat(name, tex_dir, tex_base):
+    """Materiale con D/N/ORM da texture GIA presenti nel progetto (stessi nomi delle MI di UEFN)."""
     m = bpy.data.materials.get(name)
     if m is None:
         m = bpy.data.materials.new(name)
         m.use_nodes = True
-    b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-    b.inputs["Base Color"].default_value = col
-    b.inputs["Roughness"].default_value = rough
-    m.diffuse_color = col
+    nt = m.node_tree
+    b = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    if any(n.type == "TEX_IMAGE" for n in nt.nodes):
+        return m
+
+    def img(suffix, cs):
+        im = bpy.data.images.load(f"{TEX}/{tex_dir}/{tex_base}_{suffix}.png", check_existing=True)
+        im.colorspace_settings.name = cs
+        n = nt.nodes.new("ShaderNodeTexImage")
+        n.image = im
+        return n
+    d = img("D", "sRGB")
+    nrm = img("N", "Non-Color")
+    orm = img("ORM", "Non-Color")
+    nt.links.new(d.outputs["Color"], b.inputs["Base Color"])
+    nm = nt.nodes.new("ShaderNodeNormalMap")
+    nt.links.new(nrm.outputs["Color"], nm.inputs["Color"])
+    nt.links.new(nm.outputs["Normal"], b.inputs["Normal"])
+    sp = nt.nodes.new("ShaderNodeSeparateColor")
+    nt.links.new(orm.outputs["Color"], sp.inputs["Color"])
+    nt.links.new(sp.outputs["Green"], b.inputs["Roughness"])
+    nt.links.new(sp.outputs["Blue"], b.inputs["Metallic"])
     return m
 
 
@@ -75,7 +97,13 @@ def assign_uv(bm):
         ax = max(range(3), key=lambda i: abs(n[i]))
         for l in f.loops:
             p = l.vert.co
-            l[uv].uv = {0: (p.y, p.z), 1: (p.x, p.z), 2: (p.x, p.y)}[ax]
+            if f.material_index == 1:
+                # legno: 1 ripetizione/m, doghe lungo l'orizzontale (u = quota o y, v = coordinata orizzontale)
+                l[uv].uv = {0: (p.z, p.y), 1: (p.z, p.x), 2: (p.y, p.x)}[ax]
+            else:
+                # tela: meta inferiore (bianca) della texture, V ~0,14..0,37 (dentro la meta bianca); 0,2 U/m, 0,04 V/m
+                a, b = {0: (p.y, p.z), 1: (p.x, p.z), 2: (p.x, p.y)}[ax]
+                l[uv].uv = (0.2 * a, 0.25 + 0.04 * b)
 
 
 def produce(bm, x0, x1, y, z0, mi, rich):
@@ -146,7 +174,7 @@ def build(name, L, W=3.0, rich=True, collisions=True):
     bm.to_mesh(me)
     bm.free()
     ob = bpy.data.objects.new(name, me)
-    for m in (bpy.data.materials["M_Garibaldi_Tela"], bpy.data.materials["M_Garibaldi_GazeboLegno"]):
+    for m in (bpy.data.materials["M_Molo_TendaRighe"], bpy.data.materials["M_Morin_Imbarco_Legno"]):
         me.materials.append(m)
     for p in me.polygons:
         p.use_smooth = False
@@ -214,8 +242,8 @@ def build_all():
     c = bpy.data.collections.get(COLL) or bpy.data.collections.new(COLL)
     if c.name not in bpy.context.scene.collection.children:
         bpy.context.scene.collection.children.link(c)
-    mat("M_Garibaldi_Tela", (0.86, 0.86, 0.83, 1), 0.85)
-    mat("M_Garibaldi_GazeboLegno", (0.36, 0.22, 0.11, 1), 0.7)
+    mat("M_Molo_TendaRighe", "molo", "T_Molo_TendaRighe")
+    mat("M_Morin_Imbarco_Legno", "imbarco", "T_Morin_Imbarco_Legno")
     res = {}
     for name, L in (("SM_Garibaldi_Gazebo_Mercato", 3.0), ("SM_Garibaldi_Gazebo_Mercato_Lungo", 5.0)):
         for lod in (0, 1, 2):
@@ -254,7 +282,7 @@ def export_all():
     for name in ("SM_Garibaldi_Gazebo_Mercato", "SM_Garibaldi_Gazebo_Mercato_Lungo"):
         for lod in (0, 1, 2):
             on = name if lod == 0 else f"{name}_LOD{lod}"
-            if lod:
+            if True:  # niente texture incorporate: in UEFN si agganciano le MI esistenti
                 morin_export.FBX_PRESET["embed_textures"] = False
                 morin_export.FBX_PRESET["path_mode"] = "STRIP"
             else:
