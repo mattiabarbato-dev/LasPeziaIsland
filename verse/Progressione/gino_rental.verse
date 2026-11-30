@@ -30,7 +30,7 @@ GinoResumeText<localizes>:message = "RIPRENDI"
 GinoBusyText<localizes>:message = "TUTTI IN USO"
 GinoMissingText<localizes>(Missing:int):message = "Ti mancano {Missing}"
 GinoCloseText<localizes>:message = "CHIUDI"
-GinoFooterText<localizes>(Seconds:int):message = "Il mezzo torna da Gino se lo lasci per {Seconds} secondi"
+GinoFooterText<localizes>(Duration:string):message = "Il mezzo resta tuo finche lo usi: torna da Gino se lo lasci per {Duration}"
 
 # Colori: gli stessi del menu di Gianni, accento verde come il tendone del casotto.
 GinoPanelColor:color = MakeColorFromSRGBValues(14, 20, 32)
@@ -257,8 +257,10 @@ gino_rental_device<public> := class(creative_device):
         if (RoadRows.Length > 0):
             set Columns += array{MakeShopColumn("SU STRADA", RoadRows)}
         Footer := ShopText(14.0, ShopGrey)
-        AbandonSeconds:int = if (S := Floor[RentAbandonSeconds]) then S else 45
-        Footer.SetText(GinoFooterText(AbandonSeconds))
+        AbandonSeconds:int = if (S := Floor[RentAbandonSeconds]) then S else 240
+        Minutes := Quotient[AbandonSeconds, 60] or 0
+        Duration:string = if (Mod[AbandonSeconds, 60] = 0, Minutes > 0) then (if (Minutes = 1) then "1 minuto" else "{Minutes} minuti") else "{AbandonSeconds} secondi"
+        Footer.SetText(GinoFooterText(Duration))
         CloseBtn := MakeShopButton(140.0, "CHIUDI")
         CloseBtn.Set("CHIUDI", false)
         Root := MakeShopPanel(MenuTitle, Greeting, Balance, Columns, option{Footer}, CloseBtn)

@@ -73,6 +73,8 @@ progression_manager<public> := class(creative_device):
     var QuestObjectives:[player]string = map{}
     # Contatore di sessione delle eliminazioni ricevute (solo per il registro).
     var EliminationCount:int = 0
+    # Modalita prova (test_mode.verse): giocatori con i progressi in pausa. Solo in memoria, si azzera uscendo.
+    var FrozenPlayers:[player]logic = map{}
 
     OnBegin<override>()<suspends>:void =
         Singles:[]tuple(guard_spawner_device, guard_zone) = array{
@@ -120,6 +122,10 @@ progression_manager<public> := class(creative_device):
         for (Key -> Line : QuestObjectives, Key <> Player):
             if (set KeptObjectives[Key] = Line) {}
         set QuestObjectives = KeptObjectives
+        var KeptFrozen:[player]logic = map{}
+        for (Key -> Flag : FrozenPlayers, Key <> Player):
+            if (set KeptFrozen[Key] = Flag) {}
+        set FrozenPlayers = KeptFrozen
 
     # -----------------------------------------------------------------------
     # Guardie
@@ -131,6 +137,8 @@ progression_manager<public> := class(creative_device):
         set EliminationCount += 1
         if (Agent := Result.Source?, Player := player[Agent]):
             Print("[Progressione] guardia eliminata n. {EliminationCount} da {PlayerTag(Player)}")
+            if (IsProgressFrozen[Player]):
+                return
             ApplyChange(Player, GuardAnchorReward, GuardReputationReward, true, TitleGuardEliminated)
             GuardEliminatedEvent.Signal((Player, Zone))
         else:
@@ -146,6 +154,14 @@ progression_manager<public> := class(creative_device):
 
     # Indice del livello: 0 Turista, 1 Foresto, 2 Spezzino, 3 Spezzino Vero.
     GetLevel<public>(Player:player)<transacts>:int = GetReputationLevel(GetProgressionData(Player).Reputation)
+
+    # Modalita prova: con i progressi in pausa non si guadagnano PILA, reputazione, sblocchi, boss e missioni
+    # (spendere resta possibile). Lo stato vive solo in memoria per la partita in corso.
+    SetProgressFrozen<public>(Player:player, Frozen:logic):void =
+        if (set FrozenPlayers[Player] = Frozen) {}
+
+    IsProgressFrozen<public>(Player:player)<transacts><decides>:void =
+        FrozenPlayers[Player]?
 
     # Riesce se il giocatore ha almeno Amount di Pila (non la toglie).
     HasAnchors<public>(Player:player, Amount:int)<transacts><decides>:void =
@@ -194,6 +210,8 @@ progression_manager<public> := class(creative_device):
     # Restituisce true solo se lo sblocco è avvenuto adesso (prima volta); false se la piazza era già
     # sbloccata o se la scrittura non è riuscita.
     UnlockGaribaldi<public>(Player:player):logic =
+        if (IsProgressFrozen[Player]):
+            return false
         Old := GetProgressionData(Player)
         if (Old.GaribaldiUnlocked?):
             return false
@@ -205,6 +223,8 @@ progression_manager<public> := class(creative_device):
 
     # Tappa 4: +1 al contatore persistente delle sconfitte del boss. Restituisce il totale salvato.
     RecordBossDefeat<public>(Player:player):int =
+        if (IsProgressFrozen[Player]):
+            return GetProgressionData(Player).BossDefeats
         Old := GetProgressionData(Player)
         NewDefeats := ClampInt(Old.BossDefeats + 1, 0, MaxBossDefeats)
         NewData := BuildProgressionData(Old.Anchors, Old.Reputation, Old.GaribaldiUnlocked, Old.CompletedQuests, Old.GuardsEliminated, NewDefeats, Old.VerdiUnlocked, Old.ActiveQuest, Old.ActiveQuestProgress)
@@ -221,6 +241,8 @@ progression_manager<public> := class(creative_device):
     # Sblocco di Piazza Verdi (sconfiggendo il Signore delle Ombre in Piazza Garibaldi). Stesso schema di UnlockGaribaldi:
     # true solo se lo sblocco è avvenuto adesso (prima volta).
     UnlockVerdi<public>(Player:player):logic =
+        if (IsProgressFrozen[Player]):
+            return false
         Old := GetProgressionData(Player)
         if (Old.VerdiUnlocked?):
             return false
@@ -241,6 +263,8 @@ progression_manager<public> := class(creative_device):
     # Segna una quest come completata. Restituisce false se era già completata,
     # se l'identificatore è troppo lungo o se l'elenco è pieno.
     CompleteQuest<public>(Player:player, QuestId:string):logic =
+        if (IsProgressFrozen[Player]):
+            return false
         if (IsQuestCompleted[Player, QuestId]):
             return false
         Old := GetProgressionData(Player)
@@ -266,6 +290,8 @@ progression_manager<public> := class(creative_device):
         WriteAndVerify(Player, NewData)
 
     SetActiveQuestProgress<public>(Player:player, Progress:int):logic =
+        if (IsProgressFrozen[Player]):
+            return false
         Old := GetProgressionData(Player)
         NewData := BuildProgressionData(Old.Anchors, Old.Reputation, Old.GaribaldiUnlocked, Old.CompletedQuests, Old.GuardsEliminated, Old.BossDefeats, Old.VerdiUnlocked, Old.ActiveQuest, ClampInt(Progress, 0, MaxAnchors))
         WriteAndVerify(Player, NewData)
@@ -292,6 +318,8 @@ progression_manager<public> := class(creative_device):
     # -----------------------------------------------------------------------
 
     ApplyChange(Player:player, DeltaAnchors:int, DeltaReputation:int, IsGuardKill:logic, Title:string):logic =
+        if (IsProgressFrozen[Player], DeltaAnchors > 0 or DeltaReputation > 0 or IsGuardKill?):
+            return false
         Old := GetProgressionData(Player)
         OldLevel := GetReputationLevel(Old.Reputation)
         NewAnchors := ClampInt(Old.Anchors + DeltaAnchors, 0, MaxAnchors)

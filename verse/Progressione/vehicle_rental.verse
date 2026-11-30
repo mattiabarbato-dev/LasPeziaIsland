@@ -25,8 +25,9 @@ RentPriceBoat<public>:int = 80
 RentPriceSurf<public>:int = 20
 RentPriceCross<public>:int = 40
 
-# Secondi senza il noleggiatore a bordo prima che il mezzo torni al noleggio.
-RentAbandonSeconds<public>:float = 45.0
+# Secondi senza il noleggiatore a bordo prima che il mezzo torni al noleggio (4 minuti dal 2026-11-29, richiesta dell'utente;
+# prima 45 s). Finche il noleggiatore e a bordo il noleggio non scade.
+RentAbandonSeconds<public>:float = 240.0
 
 # Tipi di mezzo (indici delle tabelle qui sotto).
 RentKindBoat:int = 0
