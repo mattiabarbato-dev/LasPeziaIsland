@@ -2058,6 +2058,11 @@ Decisioni e piano in `docs/design_progressione.md`. Una tappa alla volta, ognuna
   - [ ] (blender-artist) Correzione definitiva in `SM_Fondale_Colline_NE_v3`: vertici X 330-600 m · Y Blender 100-170 m a Z ≤ −0,40 m (o facce sotto il
         terreno del Blocco 2 eliminate), tutti i LOD; poi attore di nuovo a Z 0 e pitch 0. §64.E.
   - [ ] (utente) Provare Viale Italia del Blocco 2, colline verso il Molo Garibaldi, acqua vicino al Molo Italia: §64.F.
+  - [x] (verse-dev, 2026-11-30) **Menu col popup, modulo comune** (correzioni console, Task 2): `popup_menu.verse` (`popup_menu_device`,
+        `popup_page`, `popup_menu_handler`, `PopupListPage`), riserva di 32 popup `Menu_Popup_01..32` + `Menu_Popup_Manager` in `Gioco/Menu`
+        (Visibile in gioco no, `Popups` e `Progression` collegati). Build 0 errori; attori 1012 → 1045. Dettagli in `docs/design_progressione.md`
+        "Menu col popup" → "Modulo comune". Gino, missioni, negozio e modalità prova passano al popup nei Task 3-6.
+  - [ ] (utente) Dopo i Task 3-6: col controller, Indietro chiude il menu; timeout 60 s; due giocatori aprono menu insieme senza scambiarsi i popup.
 ---
 
 ## Log decisioni

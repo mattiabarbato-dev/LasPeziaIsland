@@ -1484,3 +1484,47 @@ Attore di prova: `TMP_Popup_Prova` (classe `Device_PopUpDialog_V2_C`, asset `/CR
 | `Garibaldi_Suolo`, facciate e fondali | `FortStaticMeshActor` (bounds ampi che si sovrappongono al box) | scenografia voluta |
 
 **Attore "scrivania": `Missioni_Punto_garibaldi_fontana`** (`VerseDevice_C`, bounds ~254 x 117 x 158 uu a (27500, -150000, 30260..30418), cioe sopra la fontana; stessa classe di cui al §58 di `docs/uefn_arte.md`, il modello grigio simile a una scrivania). Per il Task 1: `VisibleInGame` -> DISABILITATO con `SetClassicDeviceOption` (non modificato qui). Cattura dall'alto (ortografica, Lit, 2400 uu): `docs/qa/uefn_fontana_garibaldi_scrivania.png`.
+
+### Modulo comune (Task 2, `popup_menu.verse`)
+
+**Attori** (Outliner `Gioco/Menu`, Z 15, nessuno spostato dopo la posa, salvati: 0 pacchetti sporchi; attori nel livello 1012 -> **1045**):
+
+| Attore | Classe | Posizione | Note |
+|---|---|---|---|
+| `Menu_Popup_01..16` | `Device_PopUpDialog_V2_C` | X 2500..3400 (passo 60), Y -11090 | riserva, un popup per giocatore |
+| `Menu_Popup_17..32` | `Device_PopUpDialog_V2_C` | X 2500..3400 (passo 60), Y -11210 | |
+| `Menu_Popup_Manager` | `VerseDevice_C` (`popup_menu_device`) | (2950, -11150) | Visibile in gioco **DISABILITATO**; `Popups` = i 32 popup in ordine, `Progression` = `Progressione_Manager` |
+
+Le icone dei popup (cubi di 76 uu) si sovrappongono un po' fra loro e al manager: e solo grafica di editor, in gioco non si vedono.
+Il popup di prova `TMP_Popup_Prova` (`_Temp`) non e usato.
+
+**Opzioni di ogni popup** (impostate con `DeviceToolset.SetClassicDeviceOption` e rilette su tutti i 32): `BackActionBoundButton` = LastButton
+(il tasto Indietro del controller preme l'ultimo pulsante), `UseDialogTimeout` = True, `TimeoutDuration` = 60, `DoNotCloseOnButtonPress` = False.
+Default lasciati: `AutoDisplay` None, `EnabledDuringPhase` Always, `ActivatingTeam` qualsiasi, `AllowedClass` qualsiasi (non esiste un'opzione
+"visibile in gioco"; chi lo vede lo decide `Show(Player)`). Titolo, descrizione, numero e testo dei pulsanti li scrive Verse.
+
+**Collegamento dell'array `Popups`:** `SetDeviceProperty` e `ObjectToolset.SetProperties` rifiutano un array di device classici (come gia
+annotato per i generatori). Funziona da Python: per ogni popup un oggetto `popup_dialog_device` (`/CRD_ModalDialog/_Verse.popup_dialog_device`)
+creato con `unreal.new_object(classe, oggetto_verse, '__verse_0x8B14B81F_Popups_<i>')`, `SavedActor` = l'attore, poi
+`set_editor_property('__verse_0x8B14B81F_Popups', lista)` sull'oggetto Verse `...Progressione-popup_menu_device_0`, dentro una transazione con
+`modify()`. E lo stesso formato che l'editor usa per un campo singolo (`__verse_..._GuardSpawnerPasseggiataA` con `savedActor`). Riletto con
+`GetDeviceProperties` (32 elementi) e sul file OFPA salvato (32 percorsi `Device_PopUpDialog_V2_C_UAID_...`).
+
+**Come si usa (Task 3-6):**
+- Il gestore implementa `popup_menu_handler` (`OnPopupButton(Player, Index)`, `OnPopupClosed(Player)`) e ha un campo
+  `@editable Menu:popup_menu_device` collegato a `Menu_Popup_Manager`.
+- `Menu.ShowPage(Player, popup_page{Title := ..., Description := ..., Buttons := array{..., "CHIUDI"}}, Self)`: false se la riserva e
+  esaurita (al giocatore arriva "Riprova tra poco"). Titolo tagliato a 32 byte, descrizione a 350, pulsanti a 24 e al massimo 12, senza
+  spezzare le lettere accentate. **L'ultimo pulsante deve essere CHIUDI.** Se il giocatore aveva un menu di un altro gestore, quello riceve
+  prima `OnPopupClosed`.
+- Dopo un clic il popup si chiude da solo e arriva **solo** `OnPopupButton`: il gestore mostra la pagina successiva (`ShowPage`) o chiama
+  `ClosePage(Player)` (nasconde, chiama `OnPopupClosed`, libera il gestore; il popup resta del giocatore).
+- `OnPopupClosed` arriva anche per timeout (60 s), chiusura del popup senza clic e uscita del giocatore.
+- `IsShowing[Player]` riesce se il giocatore ha una pagina visibile (non nell'istante fra un clic e la pagina successiva).
+- Elenchi lunghi: `L := PopupListPage(Titolo, Descrizione, Etichette, NumeroPagina, HasBack)`, poi `ShowPage(Player, L.Page, Self)`.
+  Pulsante `I < L.ItemCount` -> elemento `Etichette[L.FirstItem + I]`; `L.MoreIndex` -> stessa chiamata con `NumeroPagina + 1` (dall'ultima
+  pagina si torna alla prima); `L.BackIndex` -> pagina precedente del gestore; `L.CloseIndex` -> `ClosePage`. Indici assenti = -1.
+  Coda fissa: [ALTRI se servono altre pagine] [INDIETRO se HasBack] [CHIUDI]; per pagina 11 elementi (10 con INDIETRO), 10/9 se c'e ALTRI.
+- **Clic e DismissedEvent:** il digest non dice se un clic (o un `Hide` del codice) genera anche `DismissedEvent`. Il modulo valuta un
+  `DismissedEvent` dopo 0,25 s e lo conta come chiusura solo se la pagina e ancora la stessa, non ha ricevuto un clic e il codice non ha
+  nascosto il popup negli ultimi 0,5 s. `TimeOutEvent` chiude subito. Da confermare in gioco (verifica dell'utente).
