@@ -359,7 +359,7 @@ può salire su un mezzo noleggiato: riceve l'avviso "MEZZO A NOLEGGIO - Questo m
   ("Hai già un motoscafo a noleggio: eccolo!"). Si possono avere insieme un motoscafo, un surf e una moto.
 - **Fine noleggio** (il mezzo torna disponibile; avviso "NOLEGGIO TERMINATO / Il motoscafo è tornato al noleggio"):
   - mezzo distrutto (`DestroyedEvent`);
-  - noleggiatore fuori dal mezzo per **45 s** di fila (`RentAbandonSeconds`; risalendo il conteggio riparte);
+  - noleggiatore fuori dal mezzo per **4 minuti** (240 s dal 2026-11-29, prima 45 s) di fila (`RentAbandonSeconds`; risalendo il conteggio riparte);
   - noleggiatore uscito dalla partita.
   Alla fine: `DestroyVehicle()` + `Disable()`. Il posto si libera **prima** di distruggere il mezzo, così il `DestroyedEvent` che ne segue non chiude
   due volte. Nessun rimborso (il noleggio è "a ogni uso", come deciso).
@@ -367,7 +367,7 @@ può salire su un mezzo noleggiato: riceve l'avviso "MEZZO A NOLEGGIO - Questo m
 - Log: `[Noleggio] avviato: 8 mezzi, tutti al noleggio`, `[Noleggio] Motoscafo_01: noleggio iniziato`, `... noleggio finito (mezzo lasciato)`.
 
 ### Costanti (in cima a `vehicle_rental.verse`)
-`RentPriceSurf` 20 · `RentPriceCross` 40 · `RentPriceBoat` 80 · `RentAbandonSeconds` 45,0.
+`RentPriceSurf` 20 · `RentPriceCross` 40 · `RentPriceBoat` 80 · `RentAbandonSeconds` 240,0.
 Nuove funzioni pubbliche in `progression_manager`: `SpendAnchorsWithTitle(Player, Amount, Title):logic`, `ShowMessage(Player, Title, Line)`;
 nel pannello `ShowSpend(Anchors, Title)` e `ShowInfo(Title, Line)` (avviso centrale senza importi).
 
@@ -397,7 +397,7 @@ nel pannello `ShowSpend(Anchors, Title)` e `ShowInfo(Title, Line)` (avviso centr
 2. Pulsante motoscafo con meno di 80 PILA: "PILA INSUFFICIENTE / Ti servono 80 PILA (ne hai N)", la PILA non cambia.
 3. Con abbastanza PILA: "NOLEGGIO MOTOSCAFO / -80 PILA", il motoscafo compare e ci si ritrova alla guida. Pannello: PILA scalata.
 4. Ripremere il pulsante con il motoscafo già noleggiato: si torna alla guida, **nessuna** spesa.
-5. Scendere e allontanarsi per 45 s: il motoscafo sparisce, "NOLEGGIO TERMINATO". Poi si può noleggiare di nuovo (pagando).
+5. Scendere e allontanarsi per 4 minuti: il motoscafo sparisce, "NOLEGGIO TERMINATO". Poi si può noleggiare di nuovo (pagando).
 6. Stesso giro per surf (20) e moto (40); con due giocatori, noleggiare tutti e 3 i motoscafi e controllare "NOLEGGIO PIENO" per il quarto.
 7. Distruggere un mezzo noleggiato: torna disponibile, niente ricomparsa automatica.
 8. Controllare dove compaiono i cartelloni e se si leggono (in caso, regolare quota e "Distanza visuale").
@@ -405,7 +405,7 @@ nel pannello `ShowSpend(Anchors, Title)` e `ShowInfo(Title, Line)` (avviso centr
 ### Limiti noti
 - Un altro giocatore può salire sul mezzo noleggiato (nessuna API per impedirlo): riceve solo l'avviso.
 - `AssignDriver` su surf e moto non è documentato in dettaglio: se il giocatore non finisce alla guida, il mezzo compare comunque al suo posto e
-  il noleggio dura finché ci si sale (i 45 s partono subito: se non ci si sale in tempo il mezzo torna al noleggio).
+  il noleggio dura finché ci si sale (i 4 minuti partono subito: se non ci si sale in tempo il mezzo torna al noleggio).
 - Nessun rimborso se il mezzo viene distrutto subito.
 - Il pulsante è condiviso: la pausa fra due attivazioni (`ResetDelay`) vale per tutti, quindi è lasciata a 0.
 - Il premio di livello "sconto sul noleggio" non è ancora attivo (si può aggiungere usando `GetLevel` in `GetPrice`).
@@ -498,7 +498,7 @@ Attori **864 → 865** (+1: `Noleggio_Gino_Manager`).
   DISABILITATO). Collegamenti: `Progression` → `Progressione_Manager`, `Rental` → `Noleggio_Manager`, `Renter` → `NPC_Info_Gino`. Editabili:
   `MenuTitle` "ER NOLEGGIO DE GINO", `Greeting` "Vuoi fare un giro? Si paga in PILA, a ogni noleggio.", `CloseDistance` 600 cm, `AutoCloseSeconds` 60.
 - Menu per giocatore, stile e struttura del menu di Gianni (prende i comandi, compare il cursore): titolo oro, saluto, "La tua PILA: N", 3 righe 700 × 70 px
-  (nome del mezzo + stato in verde, prezzo, pulsante), riga "Il mezzo torna da Gino se lo lasci per 45 secondi" (da `RentAbandonSeconds`), CHIUDI.
+  (nome del mezzo + stato in verde, prezzo, pulsante), riga "Il mezzo resta tuo finche lo usi: torna da Gino se lo lasci per 4 minuti" (da `RentAbandonSeconds`), CHIUDI.
   Pulsante: **NOLEGGIA**; "Ti mancano N" se la PILA non basta; **TUTTI IN USO** se i mezzi di quel tipo sono tutti fuori; **RIPRENDI** se il giocatore
   ha già quel mezzo (torna alla guida gratis, come prima col pulsante). Si chiude da solo quando il noleggio parte (si guida senza cursore), con CHIUDI,
   oltre 6 m da Gino o dopo 60 s senza clic. Se non parte (PILA insufficiente, tutto in uso) resta aperto e si aggiorna, con l'avviso del noleggio.
@@ -1403,9 +1403,9 @@ Totale: 30 missioni, 44 articoli in armeria.
 - `Missioni_Manager` (4600, -11000, 15): `Progression`, `GiverNonnaPina`, `GiverBachecaVerdi`; `GiverNando` (opzionale, `?character_device`) collegato a `Missioni_BachecaGaribaldi`.
 - `Missioni_BachecaVerdi` + `Missioni_BachecaVerdi_Nome` (-50000, 131400, 30000): Personaggio "Solo invio evento", cartello "BACHECA DELLE MISSIONI".
 - `Missioni_BachecaGaribaldi` + `Missioni_BachecaGaribaldi_Nome` (26900, -146900, 30000): copia della Bacheca di Verdi, sempre presente, a 4 m dall'arrivo del teletrasporto (non sopra); apre il pannello "BACHECA DI PIAZZA GARIBALDI" (giver `quest_giver.Nando`, nome mostrato aggiornato).
-- 10 coppie `Missioni_Volume_<id>` + `Missioni_Punto_<id>` (volumi ~5,9 x 5,9 x 4 m, nessuna collisione):
+- 10 coppie `Missioni_Volume_<id>` + `Missioni_Punto_<id>` (volumi ~5,9 x 5,9 x 4 m, fontana 20,5 x 20,5 m, totem 10,2 x 10,2 m; dispositivi Verse nascosti in gioco e senza collisione):
   ponte (0, 8900), gazebo (4040, -9320), faro (67400, 32600), piccioni (59100, 5450), mirabello_pontile (400, 19050),
-  garibaldi_monumento (27500, -146500), garibaldi_fontana (27500, -150000), verdi_varco (56300, -11670), verdi_archi (-45300, 130300), verdi_cavea (-52200, 130000).
+  garibaldi_totem (29360, -151340), garibaldi_fontana (27500, -150000), verdi_varco (56300, -11670), verdi_archi (-45300, 130300), verdi_cavea (-52200, 130000).
 - `Quests` collegato in: `Boss_Faro_Manager`, `Boss_Garibaldi_Manager` (`BossId = boss_garibaldi`), `Boss_Verdi_Manager` (`BossId = boss_verdi`), `Noleggio_Gino_Manager` e in tutti i `Missioni_Punto_*`.
 - Il popup di Nonna Pina (`NPC_Info_NonnaPina_Dialogo`) resta nel livello ma non e piu collegato (tolto `OnInteractedWith -> Show`): il suo dialogo e il pannello missioni. Nando torna al popup originale (`NPC_Garibaldi_Nando_Manager` con `UseQuestPanel` falso): le missioni di Garibaldi si prendono alla Bacheca di Piazza Garibaldi.
 
@@ -1422,7 +1422,7 @@ Totale: 30 missioni, 44 articoli in armeria.
 ### Limiti e scelte
 - "Apri casse" non e una missione: Verse non ha un evento di apertura delle casse Tiered_Chest, quindi non c'e modo di contarle.
 - `Pistol_AutoHeavy` non esiste come arma: sostituita da `Pistol_Auto` (WID `WID_Pistol_Auto_Athena_UC`, percorso esplicito), sbloccata da `np3`.
-- I punti dei volumi sono stati posati con trace del terreno; `garibaldi_monumento` e una stima (nel livello non c'e un attore col nome del monumento): spostare il volume se serve.
+- I punti dei volumi sono stati posati con trace del terreno. In piazza Garibaldi non c'e un monumento: `na1` porta alla fontana (volume allargato attorno alla vasca, prima era tutto dentro l'acqua) e `na3` al totem informativo (`garibaldi_totem`, ex `garibaldi_monumento`). Correzione del 2026-11-29 dopo la prova dell'utente.
 - Nando e nascosto finche non si batte il Signore delle Ombre (e la sua zona e Verdi), quindi il suo pannello era quasi irraggiungibile. Ora `NPC_Garibaldi_Nando_Manager` ha `UseQuestPanel` falso (popup originale; `Quests` resta collegato) e le missioni di Garibaldi stanno nella Bacheca di Piazza Garibaldi, sempre presente.
 - Blocco in armeria: il testo e "Sblocca: <titolo missione> (<chi la da>)", con chi = Nonna Pina, Gino, Bacheca di Piazza Garibaldi, Bacheca di Piazza Verdi (`QuestGiverShortName`).
 - L'undicesimo punto di riserva e stato omesso di proposito: i punti sono 10.
@@ -1438,3 +1438,49 @@ Totale: 30 missioni, 44 articoli in armeria.
 8. A Piazza Garibaldi la Bacheca apre il pannello delle missioni di Garibaldi.
 
 Nota: con un menu aperto (`ui_input_mode.All`) potresti non riuscire a camminare via: chiudi con CHIUDI.
+
+## Modalita prova (2026-11-29)
+
+Invulnerabilita e munizioni di riserva ricaricate di continuo, attivabili in partita normale solo con un codice di 6 cifre.
+
+- **Codice:** si imposta SOLO in editor, campo `SecretCode` di `ModalitaProva_Manager` (cartella `Gioco/ModalitaProva`). Non e nel codice sorgente ne nel repository. Vuoto o diverso da 6 cifre = modalita spenta.
+- **Accesso:** `ModalitaProva_Pulsante`, invisibile, dentro la statua della sirena vicino allo spawn ("Osserva la sirena", tenere premuto 5 s). Apre un tastierino; 3 codici sbagliati bloccano il tastierino di quel giocatore per 5 minuti.
+- **Effetti (solo per chi ha inserito il codice, solo per la partita in corso):** `SetVulnerability(false)` e ricarica delle munizioni ogni 3 s con 5 concessori dedicati `ModalitaProva_Munizioni_*` (copie di quelli di Gianni, con "Rilascia oggetti alla posizione del giocatore" = Mai e audio spento: a inventario pieno non cade niente a terra).
+- **Progressi in pausa** (decisione dell'utente): `progression_manager.SetProgressFrozen` blocca guadagni di PILA e reputazione, guardie contate, sblocchi di zone, boss e missioni. Spendere resta possibile. Riaprendo il tastierino da attivi: DISATTIVA.
+- **Jetpack scartato:** `AGID_JetPack_VR` e rifiutato dalla politica degli asset di UEFN e `STID_JetPack` non e un oggetto concedibile. `ModalitaProva_Concessore_Jetpack` cancellato il 2026-11-29 con l'OK dell'utente.
+- **Volo tolto** (prova dell'utente 2026-11-29: `SetLinearVelocity` non muoveva il personaggio; UEFN non ha un dispositivo per il volo in partita normale). `ModalitaProva_Volo_Salto` cancellato il 2026-11-29 con l'OK dell'utente.
+- **Da provare (utente):** munizioni senza oggetti a terra a inventario pieno, nessun guadagno mentre e attiva, DISATTIVA.
+
+## Fasci obiettivo: fascio e segnalino separati (2026-11-29)
+
+- In partita il fascio di luce del segnalatore parte ~2 m sopra il dispositivo (in editor non si vede): i 4 `Obiettivo_Faro_*` sono interrati di 3 m e mostrano solo la particella ("Segnalatore da visualizzare" = PARTICELLA).
+- Il distintivo con la distanza si disegna nel punto del dispositivo: 4 copie `Obiettivo_Distintivo_*` a 1,5 m da terra mostrano solo il DISTINTIVO, collegate ai campi facoltativi `Badge*` di `Obiettivo_Manager` (objective_beacons.verse le accende e spegne insieme ai fasci).
+- Il fascio di Garibaldi sta a (1525, -11400), 5 m prima della scritta "PIAZZA GARIBALDI" (prima era a -11900, a ridosso delle strisce).
+
+## Menu col popup (2026-11-30)
+
+### Ricognizione (Task 0, editor UEFN, nessuna sessione di gioco)
+
+| Valore | Risultato |
+|---|---|
+| **PopupMaxButtons** | **12** (non 6). Opzione `TemplateResponseType`: valori `1 Button` ... `12 Buttons`; testi `Button1Text`..`Button12Text` (max 64 caratteri ciascuno). Il massimo e quello dell'editor: il limite lato Verse va confermato alla compilazione. |
+| **IslandMaxPlayers** | **32** (`IslandSettings_0`, classe `Device_ExperienceSettings_V2_UEFN_C`, opzione `MaxPlayers` = 32; 28 valori ammessi). |
+| Dismiss col tasto Indietro | Si: `BackActionBoundButton` (default `Button2`; valori `None`, `LastButton`, `Button1`..`Button12`). Esiste anche `DoNotCloseOnButtonPress` (default False: il dialogo si chiude a ogni pulsante, eccetto quello legato a Indietro). |
+| Timeout | `UseDialogTimeout` (default False), `TimeoutDuration` (default 2.0, min 2, max 60, attiva solo con `UseDialogTimeout`=True), `TimerOptions` (`None` / `Countdown`). |
+| Altre opzioni utili | `Title` (max 32 caratteri), `Description` (max 350 caratteri, `<cr>` = a capo, `{playername}`), `ContentAlignment` (16 valori), `AutoDisplay` (default None), `MaskBackground`, `TextBoxOpacity` 50..100, `EnabledDuringPhase`. |
+
+Attore di prova: `TMP_Popup_Prova` (classe `Device_PopUpDialog_V2_C`, asset `/CRD_ModalDialog/SetupAssets/PID_Device_PopupDialog`), cartella Outliner `_Temp`, posizione (2000, -11600, 15). Lasciato nel livello (non cancellato). Attori nel livello: 1011 -> **1012**.
+
+### Fontana di Garibaldi: attori nel box X 26800..28200, Y -150700..-149300, Z 30000..31500
+
+| Attore | Classe | Visibile in gioco |
+|---|---|---|
+| `Missioni_Punto_garibaldi_fontana` | `VerseDevice_C` | **SI** (`VisibleInGame` = True, "Abilitato all'avvio" = True) |
+| `Missioni_Volume_garibaldi_fontana` | `Device_Volume_C` | NO (`VisibleInGame` = False) |
+| `Garibaldi_Fontana` | `FortStaticMeshActor` | si (mesh della fontana, voluta) |
+| `Garibaldi_Fontana_Acqua` | `FortStaticMeshActor` | si (acqua della fontana, voluta) |
+| `NPC_Percorso_Garibaldi_00..07` (8) | `AIPatrolPath_Device_C` | non hanno l'opzione; i percorsi si vedono solo in debug ("Mostra percorso in modalita Gioco" = NO) |
+| `Garibaldi_Arredi_*`, `Garibaldi_Ritorno_StrisceMagiche` | `Actor` (gruppi di istanze, bounds ampi che si sovrappongono al box) | arredi voluti |
+| `Garibaldi_Suolo`, facciate e fondali | `FortStaticMeshActor` (bounds ampi che si sovrappongono al box) | scenografia voluta |
+
+**Attore "scrivania": `Missioni_Punto_garibaldi_fontana`** (`VerseDevice_C`, bounds ~254 x 117 x 158 uu a (27500, -150000, 30260..30418), cioe sopra la fontana; stessa classe di cui al §58 di `docs/uefn_arte.md`, il modello grigio simile a una scrivania). Per il Task 1: `VisibleInGame` -> DISABILITATO con `SetClassicDeviceOption` (non modificato qui). Cattura dall'alto (ortografica, Lit, 2400 uu): `docs/qa/uefn_fontana_garibaldi_scrivania.png`.
