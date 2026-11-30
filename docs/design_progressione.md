@@ -1397,7 +1397,7 @@ Totale: 30 missioni, 44 articoli in armeria.
 - `quest_manager.verse` (`quest_manager_device`): pannello di ogni NPC, accettazione/abbandono/sostituzione, avanzamento e completamento.
 - `quest_points.verse` (`quest_point_device`): un punto = un volume; all'ingresso chiama `NotifyPointReached(Player, PointId)`.
 - `armory_catalog.verse`: i 44 articoli del negozio di Gianni (armi per categoria, munizioni, esplosivi); `UnlockQuest` lega l'arma alla missione che la sblocca.
-- `gianni_shop.verse`: 7 schede, "BLOCCATA / COMPRA / MANCANO N"; un concessore (Item Granter) per articolo, cartelli in `Gioco/Negozio`.
+- `gianni_shop.verse`: popup nativo a tre livelli (7 schede, elenco degli articoli con "X " se bloccati, pagina articolo con COMPRA solo se sbloccata e con PILA sufficiente); un concessore (Item Granter) per articolo, cartelli in `Gioco/Negozio`.
 
 ### Dispositivi in editor (cartella `Gioco/Missioni`)
 - `Missioni_Manager` (4600, -11000, 15): `Progression`, `GiverNonnaPina`, `GiverBachecaVerdi`; `GiverNando` (opzionale, `?character_device`) collegato a `Missioni_BachecaGaribaldi`.
@@ -1431,7 +1431,7 @@ Totale: 30 missioni, 44 articoli in armeria.
 1. Nonna Pina apre il pannello; ACCETTA np1; la riga OBIETTIVO mostra "Primi passi: ... (0/5)".
 2. 5 Ombre sulla passeggiata: MISSIONE COMPLETATA, +30 PILA; da Gianni la pistola silenziata passa da BLOCCATA a COMPRA.
 3. Con 2 giocatori l'eliminazione conta solo per chi elimina.
-4. Da Gianni le 7 schede si scorrono; un'arma bloccata non si compra; con poca PILA compare "MANCANO N".
+4. Da Gianni le 7 schede si scorrono; un'arma bloccata (pulsante con "X ") non si compra; con poca PILA la pagina dell'articolo dice "Ti mancano N PILA" e non mostra COMPRA.
 5. Gino: MISSIONI DI GINO, gi1, noleggio del motoscafo: completata.
 6. I pannelli delle missioni sono popup nativi: col controller si chiudono con CHIUDI o il tasto Indietro (vedi "Menu col popup").
 7. Un giocatore con salvataggio vecchio entra senza errori; nel log compare `[Missioni]`.
@@ -1560,4 +1560,20 @@ ancora il popup di `zone_informant`; `GiverNando` (Bacheca di Garibaldi) resta o
   un'altra attiva; un solo clic) | ABBANDONA (in corso) | nessuno (fatta, bloccata); poi INDIETRO, CHIUDI.
 - Dopo ACCETTA/SOSTITUISCI/ABBANDONA si ripresenta la pagina della missione aggiornata. `RefreshOpenMenu` ridisegna la pagina corrente quando
   la missione avanza o si completa, solo se `View.Open` e `Menu.IsShowing[Player]`.
+- Build Verse: 0 errori (8 avvisi preesistenti di `passante_behavior.verse`). Da verificare in gioco dall'utente (anche col controller).
+
+### Gianni (Task 5, `gianni_shop.verse`)
+Il negozio di Gianni non usa piu widget (`gianni_menu`, righe/schede/pulsanti, `WatchClose`, `IsTooFar`, testi `<localizes>`, colori e campi
+`Greeting`/`CloseDistance`/`AutoCloseSeconds` tolti). Parlando con Gianni (`Shopkeeper.InteractedWithEvent`) si parte sempre dalla pagina delle schede.
+Un solo gestore `gianni_popup_handler`; lo stato per giocatore e `gianni_view` (livello schede/scheda/articolo, scheda, pagina dell'elenco, articolo,
+disposizione dell'ultima pagina, flag `CanBuy`). Nuovo `@editable Menu:popup_menu_device` di `Negozio_Gianni_Manager`, collegato a
+`Menu_Popup_Manager` e riletto (Progression, Shopkeeper e i 44 `Granter_*` intatti). Logica di vendita e registrazione dei concessori invariate.
+- **Pagina schede:** titolo "ER BARACCHIN DE GIANNI" (`ShopTitle`), descrizione "La tua PILA: N"; pulsanti: le 7 schede (PISTOLE, MITRAGLIETTE, A POMPA,
+  D'ASSALTO, PRECISIONE, ESPLOSIVI, MUNIZIONI), CHIUDI.
+- **Pagina scheda:** descrizione "<scheda>\nLa tua PILA: N"; un pulsante per articolo "<nome corto> <prezzo>" (prefisso "X " se bloccato; sempre <= 24
+  caratteri), poi [ALTRI] INDIETRO CHIUDI (9 articoli per pagina: D'ASSALTO ne ha 9 e sta in una pagina). Nuovo campo `ShortName` di `armory_item`
+  (nome per i pulsanti, max 18 caratteri) e `ArmoryShortName(Item)`.
+- **Pagina articolo:** descrizione = nome completo, "<rarita>, <prezzo> PILA", "La tua PILA: N", stato ("Sbloccata" | come sbloccarla | "Ti mancano N PILA");
+  pulsanti: COMPRA (solo se sbloccata e PILA sufficiente), INDIETRO, CHIUDI. COMPRA ricontrolla sblocco e saldo al clic, paga con
+  `SpendAnchorsWithTitle`, consegna con `GrantItem`, poi ripresenta la pagina dell'articolo col saldo nuovo (COMPRA sparisce se la PILA non basta piu).
 - Build Verse: 0 errori (8 avvisi preesistenti di `passante_behavior.verse`). Da verificare in gioco dall'utente (anche col controller).

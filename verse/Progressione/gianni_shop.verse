@@ -1,39 +1,32 @@
-# "Er Baracchin de Gianni" (2026-11-28, armeria 2026-11-29): negozio a PILA con un NPC bottegaio e un menu a schede.
+# "Er Baracchin de Gianni" (2026-11-28, armeria 2026-11-29; convertito al popup nativo il 2026-11-30): negozio a PILA con
+# un NPC bottegaio e un menu a schede.
 # Sostituisce i cartelloni con i pulsanti di pila_shop.verse (che resta nel progetto, con gli attori nascosti e spenti).
 # - Il bottegaio e un Personaggio (character_device, Tipo di interazione SOLO INVIO EVENTO, testo "Parla con Gianni").
-# - Parlandogli si apre, solo per quel giocatore, il MENU DEL NEGOZIO: titolo, saldo PILA, barra di 7 schede (le categorie
-#   di armory_catalog.verse), righe su due colonne (articolo, rarita o testo di sblocco, prezzo, pulsante), pulsante "CHIUDI".
+# - Parlandogli si apre, solo per quel giocatore, il MENU DEL NEGOZIO: pagine del popup nativo (popup_menu.verse, funziona
+#   col controller su console), tre livelli:
+#   * SCHEDE: titolo = ShopTitle, descrizione "La tua PILA: N", un pulsante per scheda (le 7 categorie di armory_catalog.verse),
+#     poi "CHIUDI" (ultimo = tasto Indietro del controller).
+#   * SCHEDA: un pulsante per articolo, "<nome corto> <prezzo>" (prefisso "X " se bloccato), poi [ALTRI] INDIETRO CHIUDI.
+#   * ARTICOLO: descrizione = nome, rarita e prezzo, saldo e stato (sbloccata / come sbloccarla / "Ti mancano N PILA");
+#     pulsanti: COMPRA (solo se sbloccata e PILA sufficiente), INDIETRO, CHIUDI.
 # - Gli articoli vengono da ArmoryCatalog(): 44 articoli, ognuno con il suo concessore (campo Granter_<Id>, collegato per id).
-# - Stato di una riga: sbloccata e PILA sufficiente = COMPRA (oro); sbloccata e PILA scarsa = "MANCANO N" (grigio);
-#   bloccata = "BLOCCATA" (grigio) con sotto "Sblocca: <missione>" / "Batti ..." / "Notte delle Ombre". Una riga bloccata
-#   non paga e non da niente.
 # - Lo sblocco: UnlockQuest = "" (iniziale), oppure IsQuestCompleted[Player, UnlockQuest]; "notte" resta bloccata
 #   (segnaposto del capitolo notturno).
-# - Acquisto: SpendAnchorsWithTitle (avviso "-N PILA") e, se riesce, GrantItem del concessore dell'articolo.
-# - Il menu prende i comandi (ui_input_mode.All, il cursore compare) e si chiude con CHIUDI o allontanandosi
-#   (CloseDistance) o dopo AutoCloseSeconds senza acquisti.
+# - Acquisto: al clic su COMPRA si ricontrollano sblocco e saldo (la pagina puo essere vecchia), poi SpendAnchorsWithTitle
+#   (avviso "-N PILA") e, se riesce, GrantItem del concessore dell'articolo; quindi si ripresenta la pagina dell'articolo
+#   col saldo nuovo. Una riga bloccata non paga e non da niente.
+# - Il popup si chiude con CHIUDI / Indietro del controller o da solo dopo 60 s (opzione del popup).
 #
-# API verificate nel digest: character_device.InteractedWithEvent(agent); player_ui (GetPlayerUI, AddWidget con
-# player_ui_slot{InputMode := ui_input_mode.All}, RemoveWidget); widget.SetVisibility(widget_visibility); button OnClick;
-# text_block; stack_box; item_granter_device.GrantItem(Agent); fort_character.GetTransform.
+# Da collegare in editor: Progression, Shopkeeper, Menu (Menu_Popup_Manager) e i Granter_<Id>.
 
 using { /Fortnite.com/Devices }
-using { /Fortnite.com/UI }
-using { /Fortnite.com/Characters }
-using { /UnrealEngine.com/Temporary/UI }
-using { /UnrealEngine.com/Temporary/SpatialMath }
 using { /UnrealEngine.com/Temporary/Diagnostics }
-using { /Verse.org/Colors }
 using { /Verse.org/Simulation }
 
-# Testi del menu (localizzabili).
-GianniBalanceText<localizes>(Amount:int):message = "La tua PILA: {Amount}"
-GianniItemText<localizes>(Name:string):message = "{Name}"
-GianniPriceText<localizes>(Price:int):message = "{Price} PILA"
-
-GianniRowHeight:float = 72.0
-GianniNameWidth:float = 140.0
-GianniTabWidth:float = 118.0
+# Livelli del menu.
+GianniLevelTabs:int = 0
+GianniLevelCategory:int = 1
+GianniLevelItem:int = 2
 
 # Testo che dice come sbloccare un articolo.
 GianniLockText(UnlockQuest:string)<transacts>:string =
@@ -59,133 +52,39 @@ GianniUnlocked(Progression:progression_manager, Player:player, Def:armory_item)<
         return true
     false
 
-# ---------------------------------------------------------------------------
-# Un articolo e una riga del menu
-# ---------------------------------------------------------------------------
+
+# Un articolo in vendita con il suo concessore.
 gianni_item := class:
     Def:armory_item
     Granter:item_granter_device
 
-gianni_row := class:
-    Button:shop_button
-    # Seconda riga di testo: rarita se sbloccato, come sbloccare se bloccato.
-    Sub:text_block
+# Cio che il giocatore sta guardando: stato per giocatore del menu.
+gianni_view := class:
+    var Level:int = 0
+    # Scheda aperta (indice in ArmoryCategoryNames) e pagina dell'elenco (cresce con ALTRI).
+    var Category:int = 0
+    var ListPageIndex:int = 0
+    # Articolo aperto (indice in Items).
+    var ItemIndex:int = 0
+    # Disposizione dell'ultima pagina mostrata, per capire cosa fa ogni pulsante.
+    var ItemIndices:[]int = array{}
+    var FirstItem:int = 0
+    var ItemCount:int = 0
+    var MoreIndex:int = -1
+    var BackIndex:int = -1
+    # Vero se la pagina dell'articolo mostra COMPRA come primo pulsante.
+    var CanBuy:logic = false
 
-# ---------------------------------------------------------------------------
-# Menu di un giocatore (widget suoi, nessun conflitto fra giocatori)
-# ---------------------------------------------------------------------------
-gianni_menu := class:
+# Gestore dei popup del negozio: uno solo per il device (lo stato sta in gianni_view).
+gianni_popup_handler := class(popup_menu_handler):
     Owner:gianni_shop_device
-    Player:player
-    Balance:text_block
-    Rows:[]gianni_row
-    Tabs:[]shop_button
-    Contents:[]widget
-    CloseButton:shop_button
-    Root:canvas
-    var IsOpen:logic = false
-    # Cambia a ogni apertura: il controllo di distanza/timeout di un'apertura vecchia si ferma da solo.
-    var OpenToken:int = 0
-    var LastActivity:float = 0.0
 
-    Open():void =
-        if (IsOpen?):
-            return
-        if (PlayerUI := GetPlayerUI[Player]):
-            PlayerUI.AddWidget(Root, player_ui_slot{ZOrder := 5, InputMode := ui_input_mode.All})
-            set IsOpen = true
-            set OpenToken += 1
-            set LastActivity = GetSimulationElapsedTime()
-            Refresh()
-            MyToken := OpenToken
-            spawn{ WatchClose(MyToken) }
+    OnPopupButton<override>(Player:player, Index:int):void =
+        Owner.HandleButton(Player, Index)
 
-    Close():void =
-        if (not IsOpen?):
-            return
-        if (PlayerUI := GetPlayerUI[Player]):
-            PlayerUI.RemoveWidget(Root)
-        set IsOpen = false
-        set OpenToken += 1
-
-    # Mostra solo la scheda scelta e colora la sua linguetta.
-    SelectTab(Selected:int):void =
-        for (Index -> Content : Contents):
-            Content.SetVisibility(if (Index = Selected) then widget_visibility.Visible else widget_visibility.Collapsed)
-        for (Index -> Tab : Tabs):
-            Name := if (N := ArmoryCategoryNames[Index]) then N else ""
-            Active:logic = if (Index = Selected) then true else false
-            Tab.Set(Name, Active)
-        set LastActivity = GetSimulationElapsedTime()
-
-    # Saldo e stato di ogni riga secondo la PILA e gli sblocchi attuali.
-    Refresh():void =
-        Have := Owner.Progression.GetAnchors(Player)
-        Balance.SetText(GianniBalanceText(Have))
-        for (Index -> Row : Rows, Item := Owner.Items[Index]):
-            Def := Item.Def
-            Unlocked := GianniUnlocked(Owner.Progression, Player, Def)
-            if (Unlocked?):
-                Rarity := if (R := RarityNames[Def.Rarity]) then R else ""
-                Row.Sub.SetText(GianniItemText(Rarity))
-                if (Have >= Def.Price):
-                    Row.Button.Set("COMPRA", true)
-                else:
-                    Row.Button.Set("MANCANO {Def.Price - Have}", false)
-            else:
-                Row.Sub.SetText(GianniItemText(GianniLockText(Def.UnlockQuest)))
-                Row.Button.Set("BLOCCATA", false)
-
-    Buy(Index:int):void =
-        if (not IsOpen?):
-            return
-        set LastActivity = GetSimulationElapsedTime()
-        if (Item := Owner.Items[Index]):
-            Def := Item.Def
-            Unlocked := GianniUnlocked(Owner.Progression, Player, Def)
-            if (not Unlocked?):
-                # Bloccata: niente pagamento e niente oggetto.
-                Owner.Progression.ShowMessage(Player, "BLOCCATA", "{Def.Name}: {GianniLockText(Def.UnlockQuest)}")
-            else:
-                # Pagamento fuori da qualsiasi condizione: la spesa deve restare (lezione della correzione 2 del noleggio).
-                Paid := Owner.Progression.SpendAnchorsWithTitle(Player, Def.Price, "{Owner.ShopTitle} - {Def.Name}")
-                if (Paid?):
-                    Item.Granter.GrantItem(Player)
-                    Print("[Gianni] {Def.Name}: venduto per {Def.Price} PILA a {Owner.Progression.PlayerTag(Player)}")
-                else:
-                    Have := Owner.Progression.GetAnchors(Player)
-                    Owner.Progression.ShowMessage(Player, "PILA INSUFFICIENTE", "Per {Def.Name} ti mancano {Def.Price - Have} PILA")
-        Refresh()
-
-    # Chiude il menu se il giocatore si allontana dal bottegaio, muore/esce, o resta inattivo troppo a lungo.
-    WatchClose(MyToken:int)<suspends>:void =
-        loop:
-            Sleep(0.5)
-            if (OpenToken <> MyToken or not IsOpen?):
-                break
-            if (not Player.IsActive[]):
-                set IsOpen = false
-                break
-            TooFar := Owner.IsTooFar(Player)
-            Idle:logic = if (GetSimulationElapsedTime() - LastActivity > Owner.AutoCloseSeconds) then true else false
-            if (TooFar? or Idle?):
-                Close()
-                break
-
-# Gestore del clic di una riga (un oggetto per pulsante: Verse non ha chiusure con parametri nelle iscrizioni).
-gianni_buy_handler := class:
-    Menu:gianni_menu
-    Index:int
-    OnClick(Message:widget_message):void = Menu.Buy(Index)
-
-gianni_tab_handler := class:
-    Menu:gianni_menu
-    Index:int
-    OnClick(Message:widget_message):void = Menu.SelectTab(Index)
-
-gianni_close_handler := class:
-    Menu:gianni_menu
-    OnClick(Message:widget_message):void = Menu.Close()
+    # Chiusura senza clic (Indietro, timeout, altro menu, uscita): niente da ripulire, la vista si rifa a ogni apertura.
+    OnPopupClosed<override>(Player:player):void =
+        return
 
 # ---------------------------------------------------------------------------
 # Device del negozio
@@ -196,16 +95,12 @@ gianni_shop_device<public> := class(creative_device):
     # Il bottegaio (Personaggio, Tipo di interazione SOLO INVIO EVENTO, testo "Parla con Gianni").
     @editable
     Shopkeeper:character_device = character_device{}
+    # Gestore dei popup (attore Menu_Popup_Manager).
+    @editable
+    Menu:popup_menu_device = popup_menu_device{}
 
     @editable
     ShopTitle:string = "ER BARACCHIN DE GIANNI"
-    @editable
-    Greeting:string = "Ciao socio! Cosa ti serve?"
-    # Il menu si chiude se il giocatore si allontana piu di CloseDistance cm dal bottegaio o resta fermo AutoCloseSeconds s.
-    @editable
-    CloseDistance:float = 600.0
-    @editable
-    AutoCloseSeconds:float = 60.0
 
     # Concessori dell'armeria: un campo per articolo del catalogo (lo strumento MCP non scrive array di device).
     # Il nome e Granter_<Id>; GranterFor(Id) li cerca per id.
@@ -314,7 +209,8 @@ gianni_shop_device<public> := class(creative_device):
 
     var Items<public>:[]gianni_item = array{}
     var Granters:[string]item_granter_device = map{}
-    var Menus:[player]gianni_menu = map{}
+    var Views:[player]gianni_view = map{}
+    var Handler:?gianni_popup_handler = false
 
     GranterFor<public>(Id:string)<transacts><decides>:item_granter_device = Granters[Id]
 
@@ -371,95 +267,150 @@ gianni_shop_device<public> := class(creative_device):
         Register("ammo_razzi", Granter_ammo_razzi)
         set Items = for (Def : ArmoryCatalog(), Granter := GranterFor[Def.Id]):
             gianni_item{Def := Def, Granter := Granter}
+        set Handler = option{gianni_popup_handler{Owner := Self}}
         Shopkeeper.InteractedWithEvent.Subscribe(OnTalk)
         GetPlayspace().PlayerRemovedEvent().Subscribe(OnPlayerRemoved)
-        Print("[Gianni] avviato: {Items.Length} articoli su {ArmoryCatalog().Length} (i mancanti non hanno il concessore collegato)")
+        Print("[Gianni] avviato: {Items.Length} articoli su {ArmoryCatalog().Length} (i mancanti non hanno il concessore collegato), menu col popup")
 
+    # Parlando col bottegaio si parte sempre dalla pagina delle schede.
     OnTalk(Agent:agent):void =
         if (Player := player[Agent]):
-            Menu := GetOrMakeMenu(Player)
-            Menu.Open()
+            View := gianni_view{}
+            if (set Views[Player] = View) {}
+            ShowView(Player, View)
 
     OnPlayerRemoved(Player:player):void =
-        var Kept:[player]gianni_menu = map{}
-        for (Key -> Menu : Menus, Key <> Player):
-            if (set Kept[Key] = Menu) {}
-        set Menus = Kept
+        var Kept:[player]gianni_view = map{}
+        for (Key -> View : Views, Key <> Player):
+            if (set Kept[Key] = View) {}
+        set Views = Kept
 
-    IsTooFar<public>(Player:player)<transacts>:logic =
-        if (Character := Player.GetFortCharacter[]):
-            Here := Character.GetTransform().Translation
-            There := Shopkeeper.GetTransform().Translation
-            if (Distance(Here, There) > CloseDistance) then true else false
+    # Mostra la pagina corrente della vista (schede, scheda o articolo).
+    ShowView(Player:player, View:gianni_view):void =
+        if (H := Handler?):
+            Page :=
+                if (View.Level = GianniLevelItem, Item := Items[View.ItemIndex]):
+                    BuildItemPage(Player, View, Item)
+                else if (View.Level = GianniLevelCategory):
+                    BuildCategoryPage(Player, View)
+                else:
+                    BuildTabsPage(Player, View)
+            Shown := Menu.ShowPage(Player, Page, H)
+            if (not Shown?):
+                Print("[Gianni] menu non mostrato")
+
+    # Pagina delle schede: una per categoria.
+    BuildTabsPage(Player:player, View:gianni_view):popup_page =
+        Have := Progression.GetAnchors(Player)
+        List := PopupListPage(ShopTitle, "La tua PILA: {Have}", ArmoryCategoryNames, 0, false)
+        set View.FirstItem = List.FirstItem
+        set View.ItemCount = List.ItemCount
+        set View.MoreIndex = List.MoreIndex
+        set View.BackIndex = List.BackIndex
+        List.Page
+
+    # Etichetta di un articolo: "<nome corto> <prezzo>", con "X " in testa se e bloccato (max 24 caratteri).
+    ItemLabel(Player:player, Def:armory_item):string =
+        Unlocked := GianniUnlocked(Progression, Player, Def)
+        Mark := if (Unlocked?) then "" else "X "
+        Tail := " {Def.Price}"
+        "{Mark}{PopupTruncate(ArmoryShortName(Def), PopupMaxButtonChars - Mark.Length - Tail.Length)}{Tail}"
+
+    # Pagina di una scheda: un pulsante per articolo (ALTRI se non stanno tutti).
+    BuildCategoryPage(Player:player, View:gianni_view):popup_page =
+        Have := Progression.GetAnchors(Player)
+        CategoryName := if (N := ArmoryCategoryNames[View.Category]) then N else ""
+        Indices := for (Index -> Item : Items, Item.Def.Category = View.Category):
+            Index
+        Labels := for (Index : Indices, Item := Items[Index]):
+            ItemLabel(Player, Item.Def)
+        List := PopupListPage(ShopTitle, "{CategoryName}\nLa tua PILA: {Have}", Labels, View.ListPageIndex, true)
+        set View.ItemIndices = Indices
+        set View.FirstItem = List.FirstItem
+        set View.ItemCount = List.ItemCount
+        set View.MoreIndex = List.MoreIndex
+        set View.BackIndex = List.BackIndex
+        List.Page
+
+    # Pagina di un articolo: dettagli, saldo, stato; COMPRA solo se sbloccato e con PILA sufficiente.
+    BuildItemPage(Player:player, View:gianni_view, Item:gianni_item):popup_page =
+        Def := Item.Def
+        Have := Progression.GetAnchors(Player)
+        Unlocked := GianniUnlocked(Progression, Player, Def)
+        Rarity := if (R := RarityNames[Def.Rarity]) then R else ""
+        var Status:string = "Sbloccata"
+        var Buyable:logic = false
+        if (not Unlocked?):
+            set Status = GianniLockText(Def.UnlockQuest)
+        else if (Have < Def.Price):
+            set Status = "Ti mancano {Def.Price - Have} PILA"
         else:
-            true
+            set Buyable = true
+        var Buttons:[]string = array{}
+        if (Buyable?):
+            set Buttons += array{"COMPRA"}
+        set Buttons += array{PopupBackLabel, PopupCloseLabel}
+        set View.CanBuy = Buyable
+        popup_page:
+            Title := ShopTitle
+            Description := "{Def.Name}\n{Rarity}, {Def.Price} PILA\nLa tua PILA: {Have}\n{Status}"
+            Buttons := Buttons
 
-    GetOrMakeMenu(Player:player):gianni_menu =
-        if (Existing := Menus[Player]):
-            return Existing
-        Menu := BuildMenu(Player)
-        if (set Menus[Player] = Menu) {}
-        Menu
+    # Clic su un pulsante (il popup si e gia chiuso da solo): si decide la pagina successiva.
+    HandleButton(Player:player, Index:int):void =
+        if (View := Views[Player]):
+            if (View.Level = GianniLevelItem):
+                HandleItemButton(Player, View, Index)
+            else if (View.Level = GianniLevelCategory):
+                HandleCategoryButton(Player, View, Index)
+            else:
+                HandleTabsButton(Player, View, Index)
 
-    # Costruisce il menu di un giocatore: barra di 7 schede (una per categoria) e, per ogni scheda, due colonne di righe.
-    # Le righe sono create una volta, nell'ordine di Items; cambiando scheda si mostra/nasconde il contenuto.
-    BuildMenu(Player:player):gianni_menu =
-        Balance := ShopText(20.0, ShopGold)
-        var Rows:[]gianni_row = array{}
-        var RowWidgets:[]widget = array{}
-        for (Item : Items):
-            Def := Item.Def
-            NameText := ShopWrapText(15.0, ShopCream, GianniNameWidth)
-            NameText.SetText(GianniItemText(Def.Name))
-            SubText := ShopWrapText(12.0, ShopGrey, GianniNameWidth)
-            SubText.SetText(GianniItemText(""))
-            NameBox := stack_box:
-                Orientation := orientation.Vertical
-                Slots := array:
-                    stack_box_slot{Widget := NameText, HorizontalAlignment := horizontal_alignment.Left}
-                    stack_box_slot{Widget := SubText, HorizontalAlignment := horizontal_alignment.Left}
-            PriceText := ShopText(16.0, ShopGold)
-            PriceText.SetText(GianniPriceText(Def.Price))
-            Btn := MakeShopButton(120.0, "COMPRA")
-            set Rows += array{gianni_row{Button := Btn, Sub := SubText}}
-            set RowWidgets += array{MakeShopRow(NameBox, PriceText, Btn, GianniRowHeight)}
-        # Contenuto di ogni scheda: colonna sinistra (metà arrotondata per eccesso) e colonna destra.
-        var Contents:[]widget = array{}
-        var Tabs:[]shop_button = array{}
-        for (Category -> CategoryName : ArmoryCategoryNames):
-            CategoryRows := for (Index -> Item : Items, Item.Def.Category = Category, W := RowWidgets[Index]):
-                W
-            Half := if (H := Quotient[CategoryRows.Length + 1, 2]) then H else 3
-            Left := for (K -> W : CategoryRows, K < Half):
-                W
-            Right := for (K -> W : CategoryRows, K >= Half):
-                W
-            var Cols:[]widget = array{MakeShopColumn(CategoryName, Left)}
-            if (Right.Length > 0):
-                set Cols += array{MakeShopColumn(CategoryName, Right)}
-            ColSlots := for (K -> Col : Cols):
-                stack_box_slot{Widget := Col, VerticalAlignment := vertical_alignment.Top, Padding := margin{Left := if (K > 0) then 14.0 else 0.0}}
-            set Contents += array{stack_box{Orientation := orientation.Horizontal, Slots := ColSlots}}
-            set Tabs += array{MakeShopButton(GianniTabWidth, CategoryName)}
-        TabSlots := for (K -> Tab : Tabs):
-            stack_box_slot{Widget := Tab.Button, VerticalAlignment := vertical_alignment.Center, Padding := margin{Left := if (K > 0) then 4.0 else 0.0}}
-        TabBar := stack_box{Orientation := orientation.Horizontal, Slots := TabSlots}
-        ContentSlots := for (Content : Contents):
-            stack_box_slot{Widget := Content, HorizontalAlignment := horizontal_alignment.Center, Padding := margin{Top := 8.0}}
-        Body := stack_box:
-            Orientation := orientation.Vertical
-            Slots := array{stack_box_slot{Widget := TabBar, HorizontalAlignment := horizontal_alignment.Center}} + ContentSlots
-        CloseBtn := MakeShopButton(140.0, "CHIUDI")
-        CloseBtn.Set("CHIUDI", false)
-        Root := MakeShopPanel(ShopTitle, Greeting, Balance, array{Body}, false, CloseBtn)
-        Menu := gianni_menu{Owner := Self, Player := Player, Balance := Balance, Rows := Rows, Tabs := Tabs, Contents := Contents, CloseButton := CloseBtn, Root := Root}
-        for (Index -> Row : Rows):
-            Handler := gianni_buy_handler{Menu := Menu, Index := Index}
-            Row.Button.Button.OnClick().Subscribe(Handler.OnClick)
-        for (Index -> Tab : Tabs):
-            TabHandler := gianni_tab_handler{Menu := Menu, Index := Index}
-            Tab.Button.OnClick().Subscribe(TabHandler.OnClick)
-        CloseHandler := gianni_close_handler{Menu := Menu}
-        CloseBtn.Button.OnClick().Subscribe(CloseHandler.OnClick)
-        Menu.SelectTab(0)
-        Menu
+    HandleTabsButton(Player:player, View:gianni_view, Index:int):void =
+        if (Index < View.ItemCount):
+            set View.Category = View.FirstItem + Index
+            set View.ListPageIndex = 0
+            set View.Level = GianniLevelCategory
+            ShowView(Player, View)
+        # Altrimenti e CHIUDI: il popup e gia chiuso, nulla da fare.
+
+    HandleCategoryButton(Player:player, View:gianni_view, Index:int):void =
+        if (Index < View.ItemCount, ItemIndex := View.ItemIndices[View.FirstItem + Index]):
+            set View.ItemIndex = ItemIndex
+            set View.Level = GianniLevelItem
+            ShowView(Player, View)
+        else if (Index = View.MoreIndex):
+            set View.ListPageIndex += 1
+            ShowView(Player, View)
+        else if (Index = View.BackIndex):
+            set View.Level = GianniLevelTabs
+            ShowView(Player, View)
+        # Altrimenti e CHIUDI: il popup e gia chiuso.
+
+    HandleItemButton(Player:player, View:gianni_view, Index:int):void =
+        BackIndex := if (View.CanBuy?) then 1 else 0
+        if (View.CanBuy?, Index = 0):
+            if (Item := Items[View.ItemIndex]):
+                Buy(Player, Item)
+            ShowView(Player, View)
+        else if (Index = BackIndex):
+            set View.Level = GianniLevelCategory
+            ShowView(Player, View)
+        # Altrimenti e CHIUDI: il popup e gia chiuso.
+
+    # Acquisto (logica invariata): ricontrolla sblocco e saldo al momento del clic.
+    Buy(Player:player, Item:gianni_item):void =
+        Def := Item.Def
+        Unlocked := GianniUnlocked(Progression, Player, Def)
+        if (not Unlocked?):
+            # Bloccata: niente pagamento e niente oggetto.
+            Progression.ShowMessage(Player, "BLOCCATA", "{Def.Name}: {GianniLockText(Def.UnlockQuest)}")
+        else:
+            # Pagamento fuori da qualsiasi condizione: la spesa deve restare (lezione della correzione 2 del noleggio).
+            Paid := Progression.SpendAnchorsWithTitle(Player, Def.Price, "{ShopTitle} - {Def.Name}")
+            if (Paid?):
+                Item.Granter.GrantItem(Player)
+                Print("[Gianni] {Def.Name}: venduto per {Def.Price} PILA a {Progression.PlayerTag(Player)}")
+            else:
+                Have := Progression.GetAnchors(Player)
+                Progression.ShowMessage(Player, "PILA INSUFFICIENTE", "Per {Def.Name} ti mancano {Def.Price - Have} PILA")
