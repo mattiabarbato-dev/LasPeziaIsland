@@ -1449,7 +1449,7 @@ Invulnerabilita e munizioni di riserva ricaricate di continuo, attivabili in par
 - **I progressi contano** (decisione dell'utente 2026-11-30, annulla la pausa del 2026-11-29): a modalita attiva PILA, reputazione, guardie, sblocchi di zone, boss e missioni funzionano normalmente. `progression_manager.SetProgressFrozen` resta nel codice ma non e piu chiamata. Riaprendo il tastierino da attivi: DISATTIVA.
 - **Jetpack scartato:** `AGID_JetPack_VR` e rifiutato dalla politica degli asset di UEFN e `STID_JetPack` non e un oggetto concedibile. `ModalitaProva_Concessore_Jetpack` cancellato il 2026-11-29 con l'OK dell'utente.
 - **Volo tolto** (prova dell'utente 2026-11-29: `SetLinearVelocity` non muoveva il personaggio; UEFN non ha un dispositivo per il volo in partita normale). `ModalitaProva_Volo_Salto` cancellato il 2026-11-29 con l'OK dell'utente.
-- **Da provare (utente):** munizioni senza oggetti a terra a inventario pieno, nessun guadagno mentre e attiva, DISATTIVA.
+- **Da provare (utente):** munizioni senza oggetti a terra a inventario pieno, PILA e reputazione si guadagnano normalmente mentre e attiva, DISATTIVA.
 
 ## Fasci obiettivo: fascio e segnalino separati (2026-11-29)
 
