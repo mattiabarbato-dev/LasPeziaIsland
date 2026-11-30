@@ -1658,6 +1658,7 @@ illuminano vicino allo spawn con la scritta a terra "VAI VERSO PIAZZA GARIBALDI"
 
 ---
 
+- [x] (blender-artist, 2026-11-30) **Gazebo del mercato per i ripari dell'arena (Task 7, Step 1)**: `SM_Garibaldi_Gazebo_Mercato` (3,34 x 3,30 x 2,93 m, 444/222/92 tri) e `_Lungo` (5,34 x 3,30 x 2,93 m, 572/286/130 tri), tetto a falde in tela, 4 pali, bancone a L alto 1,1 m (lati -Y e -X), 7 UCX box/convesso; 2 materiali a colore piatto (`M_Garibaldi_Tela`, `M_Garibaldi_GazeboLegno`), nessuna texture. `blender/piazza_garibaldi.blend` (collezione `GARIBALDI_Ripari`, script `blender/scripts/garibaldi_ripari.py`), FBX in `exports/piazza_garibaldi/`. Posa in UEFN (Step 2) da fare.
 ## Prossima zona a teletrasporto (scelta)
 - [x] (geo-scout, 2026-11-28) Confronto di 9 candidate in `ref/candidate_prossima_zona.md` (OSM, DB Geotopografico NC5 Regione Liguria
       CC BY 4.0 con **altezze in gronda reali** per il 97-100 % degli edifici, Commons, Panoramax, Wikipedia; foto dell'utente escluse dal
