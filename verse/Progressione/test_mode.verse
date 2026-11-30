@@ -1,7 +1,10 @@
 # Modalita prova (2026-11-29): invulnerabilita, munizioni di riserva ricaricate di continuo,
 # attivabile in partita normale solo con un codice segreto di 6 cifre.
-# - Un pulsante anonimo (button_device) apre un tastierino a schermo; il codice giusto attiva la modalita
-#   per quel giocatore, per la sola partita in corso. Riaprendo il pulsante da attivi: disattiva.
+# - Un pulsante anonimo (button_device) apre il tastierino, dal 2026-11-30 un popup nativo (popup_menu.verse): i widget
+#   Verse non funzionano col controller su console. Il codice giusto attiva la modalita per quel giocatore, per la sola
+#   partita in corso. Riaprendo il pulsante da attivi: pagina con DISATTIVA.
+# - Tastierino = UNA pagina di 12 pulsanti: 1..9, 0, CANCELLA, CHIUDI (CHIUDI ultimo: il tasto Indietro del controller
+#   lo preme). Ogni cifra ri-mostra la pagina; alla sesta si verifica subito il codice.
 # - Volo tolto il 2026-11-29: SetLinearVelocity sul personaggio non lo muoveva in partita e UEFN non ha un dispositivo
 #   che dia il volo della modalita Creativa in partita normale (jetpack rifiutati dalla politica degli asset).
 # - Munizioni: concessori dedicati (ModalitaProva_Munizioni_*) con "Rilascia oggetti alla posizione del giocatore" = Mai,
@@ -12,23 +15,39 @@
 # - Dal 2026-11-30 i progressi (PILA, reputazione, sblocchi, boss, missioni) contano anche a modalita attiva:
 #   la pausa del 2026-11-29 e stata annullata dall'utente (SetProgressFrozen resta in progression_manager, non usata).
 # API verificate nel digest: fort_character.SetVulnerability(logic); button_device.InteractedWithEvent(agent);
-# item_granter_device.GrantItem(agent); player_ui AddWidget/RemoveWidget.
+# item_granter_device.GrantItem(agent); popup_menu_device.ShowPage/ClosePage (popup_menu.verse).
 
 using { /Fortnite.com/Devices }
-using { /Fortnite.com/UI }
 using { /Fortnite.com/Characters }
-using { /UnrealEngine.com/Temporary/UI }
-using { /UnrealEngine.com/Temporary/SpatialMath }
 using { /UnrealEngine.com/Temporary/Diagnostics }
-using { /Verse.org/Colors }
 using { /Verse.org/Simulation }
 
 TestModeCodeLength:int = 6
+# Tipi di pagina aperta per giocatore: decidono il significato dei pulsanti cliccati.
+TestModePageCode:int = 0
+TestModePageActive:int = 1
+TestModePageLocked:int = 2
+TestModeTitle:string = "MODALITA PROVA"
+TestModeCodeTitle:string = "CODICE"
+
+# Gestore del popup: uno solo per il device, lo stato per giocatore sta nel device.
+test_mode_popup_handler := class(popup_menu_handler):
+    Owner:test_mode_device
+
+    OnPopupButton<override>(Player:player, Index:int):void =
+        Owner.HandleButton(Player, Index)
+
+    # Chiusura senza clic (Indietro, timeout, altro menu, uscita): si azzerano cifre e stato del giocatore.
+    OnPopupClosed<override>(Player:player):void =
+        Owner.Forget(Player)
 
 test_mode_device<public> := class(creative_device):
 
     @editable
     Progression:progression_manager = progression_manager{}
+    # Gestore dei popup (attore Menu_Popup_Manager).
+    @editable
+    Menu:popup_menu_device = popup_menu_device{}
     # Pulsante anonimo che apre il tastierino.
     @editable
     AccessButton:button_device = button_device{}
@@ -52,7 +71,11 @@ test_mode_device<public> := class(creative_device):
     @editable
     LockSeconds:float = 300.0
 
-    var Pads:[player]test_mode_pad = map{}
+    # Stato del tastierino per giocatore: cifre digitate, riga di stato, tipo di pagina aperta.
+    var Keyed:[player]string = map{}
+    var Notes:[player]string = map{}
+    var PageKinds:[player]int = map{}
+    var Handler:?test_mode_popup_handler = false
     var ActivePlayers:[player]int = map{}
     var Failures:[player]int = map{}
     var LockedUntil:[player]float = map{}
@@ -60,6 +83,7 @@ test_mode_device<public> := class(creative_device):
     var Generation:int = 0
 
     OnBegin<override>()<suspends>:void =
+        set Handler = option{test_mode_popup_handler{Owner := Self}}
         AccessButton.InteractedWithEvent.Subscribe(OnPressed)
         GetPlayspace().PlayerRemovedEvent().Subscribe(OnPlayerRemoved)
         if (SecretCode.Length <> TestModeCodeLength):
@@ -67,23 +91,102 @@ test_mode_device<public> := class(creative_device):
 
     OnPressed(Agent:agent):void =
         if (Player := player[Agent], SecretCode.Length = TestModeCodeLength):
-            Pad := GetPad(Player)
-            Pad.Open()
-
-    GetPad(Player:player):test_mode_pad =
-        if (Existing := Pads[Player]):
-            Existing
-        else:
-            Pad := MakeTestModePad(Self, Player)
-            if (set Pads[Player] = Pad) {}
-            Pad
+            Forget(Player)
+            ShowCurrent(Player)
 
     OnPlayerRemoved(Player:player):void =
         Deactivate(Player)
-        var KeptPads:[player]test_mode_pad = map{}
-        for (Key -> Pad : Pads, Key <> Player):
-            if (set KeptPads[Key] = Pad) {}
-        set Pads = KeptPads
+        Forget(Player)
+
+    # Azzera cifre, riga di stato e tipo di pagina del giocatore.
+    Forget(Player:player):void =
+        var KeptKeyed:[player]string = map{}
+        for (Key -> Value : Keyed, Key <> Player):
+            if (set KeptKeyed[Key] = Value) {}
+        set Keyed = KeptKeyed
+        var KeptNotes:[player]string = map{}
+        for (Key -> Value : Notes, Key <> Player):
+            if (set KeptNotes[Key] = Value) {}
+        set Notes = KeptNotes
+        var KeptKinds:[player]int = map{}
+        for (Key -> Value : PageKinds, Key <> Player):
+            if (set KeptKinds[Key] = Value) {}
+        set PageKinds = KeptKinds
+
+    # Mostra la pagina giusta: modalita attiva, tastierino bloccato o tastierino.
+    ShowCurrent(Player:player):void =
+        if (H := Handler?):
+            var Page:popup_page = popup_page{Title := TestModeCodeTitle, Description := "", Buttons := array{"CHIUDI"}}
+            if (IsActive[Player]):
+                if (set PageKinds[Player] = TestModePageActive) {}
+                set Page = popup_page{Title := TestModeTitle, Description := "Modalita prova attiva", Buttons := array{"DISATTIVA", "CHIUDI"}}
+            else if (IsLocked[Player]):
+                if (set PageKinds[Player] = TestModePageLocked) {}
+                set Page = popup_page{Title := TestModeCodeTitle, Description := LockedLine(Player), Buttons := array{"CHIUDI"}}
+            else:
+                if (set PageKinds[Player] = TestModePageCode) {}
+                Digits := if (Typed := Keyed[Player]) then Typed else ""
+                var Masked:string = ""
+                for (Index := 0..TestModeCodeLength - 1):
+                    Mark := if (Index < Digits.Length) then "*" else "_"
+                    set Masked += if (Index = 0) then Mark else " {Mark}"
+                Note := if (Line := Notes[Player]) then Line else ""
+                set Page = popup_page{Title := TestModeCodeTitle, Description := "{Masked}\n{Note}", Buttons := array{"1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "CANCELLA", "CHIUDI"}}
+            Shown := Menu.ShowPage(Player, Page, H)
+            if (not Shown?):
+                Print("[ModalitaProva] menu non mostrato")
+
+    # "Bloccato per N s" con i secondi che restano.
+    LockedLine(Player:player):string =
+        if (Until := LockedUntil[Player], Left := Ceil[Until - GetSimulationElapsedTime()]):
+            "Bloccato per {Max(Left, 1)} s"
+        else:
+            "Bloccato"
+
+    # Clic su un pulsante (il popup si e gia chiuso da solo).
+    HandleButton(Player:player, Index:int):void =
+        Kind := if (K := PageKinds[Player]) then K else TestModePageCode
+        if (Kind = TestModePageActive):
+            if (Index = 0):
+                Deactivate(Player)
+            Forget(Player)
+        else if (Kind = TestModePageLocked):
+            Forget(Player)
+        else:
+            Digits := if (Typed := Keyed[Player]) then Typed else ""
+            DigitLabels:[]string = array{"1", "2", "3", "4", "5", "6", "7", "8", "9", "0"}
+            if (Digit := DigitLabels[Index]):
+                SubmitDigit(Player, Digits, Digit)
+            else if (Index = 10):
+                # CANCELLA: azzera e ri-mostra.
+                if (set Keyed[Player] = "") {}
+                if (set Notes[Player] = "") {}
+                ShowCurrent(Player)
+            else:
+                # CHIUDI: il popup e gia chiuso.
+                Forget(Player)
+
+    # Aggiunge una cifra; alla sesta verifica subito il codice.
+    SubmitDigit(Player:player, Digits:string, Digit:string):void =
+        if (Digits.Length >= TestModeCodeLength):
+            return
+        Total := "{Digits}{Digit}"
+        if (Total.Length < TestModeCodeLength):
+            if (set Keyed[Player] = Total) {}
+            if (set Notes[Player] = "") {}
+            ShowCurrent(Player)
+            return
+        # Sesta cifra: si verifica il codice e le cifre non restano in memoria.
+        if (set Keyed[Player] = "") {}
+        Accepted := TryCode(Player, Total)
+        if (Accepted?):
+            Forget(Player)
+        else:
+            if (IsLocked[Player]):
+                if (set Notes[Player] = "") {}
+            else:
+                if (set Notes[Player] = "Codice non valido") {}
+            ShowCurrent(Player)
 
     IsActive<public>(Player:player)<transacts><decides>:void =
         ActivePlayers[Player]
@@ -141,147 +244,3 @@ test_mode_device<public> := class(creative_device):
             else:
                 break
             Sleep(RefillSeconds)
-
-# ---------------------------------------------------------------------------
-# Tastierino (uno per giocatore)
-# ---------------------------------------------------------------------------
-
-test_mode_pad := class:
-    Owner:test_mode_device
-    Player:player
-    Root:canvas
-    Display:text_block
-    Status:text_block
-    KeysBox:widget
-    ActiveBox:widget
-    var Entered:string = ""
-    var IsOpen:logic = false
-
-    Open():void =
-        if (IsOpen?):
-            return
-        if (PlayerUI := GetPlayerUI[Player]):
-            PlayerUI.AddWidget(Root, player_ui_slot{ZOrder := 6, InputMode := ui_input_mode.All})
-            set IsOpen = true
-            set Entered = ""
-            Refresh("")
-
-    Close():void =
-        if (not IsOpen?):
-            return
-        if (PlayerUI := GetPlayerUI[Player]):
-            PlayerUI.RemoveWidget(Root)
-        set IsOpen = false
-        set Entered = ""
-
-    Refresh(Line:string):void =
-        Active:logic = if (Owner.IsActive[Player]) then true else false
-        KeysBox.SetVisibility(if (Active?) then widget_visibility.Collapsed else widget_visibility.Visible)
-        ActiveBox.SetVisibility(if (Active?) then widget_visibility.Visible else widget_visibility.Collapsed)
-        var Masked:string = ""
-        for (Index := 0..TestModeCodeLength - 1):
-            set Masked += if (Index < Entered.Length) then "* " else "_ "
-        Display.SetText(ShopLabelText(if (Active?) then "ATTIVA" else Masked))
-        Status.SetText(ShopLabelText(Line))
-
-    PressDigit(Digit:string):void =
-        if (Entered.Length < TestModeCodeLength):
-            set Entered += Digit
-        Refresh("")
-
-    Clear():void =
-        set Entered = ""
-        Refresh("")
-
-    Confirm():void =
-        if (Entered.Length <> TestModeCodeLength):
-            Refresh("Servono {TestModeCodeLength} cifre")
-            return
-        Code := Entered
-        set Entered = ""
-        Accepted := Owner.TryCode(Player, Code)
-        if (Accepted?):
-            Close()
-        else:
-            Refresh("Codice non valido")
-
-    TurnOff():void =
-        Owner.Deactivate(Player)
-        Close()
-
-test_mode_digit_handler := class:
-    Pad:test_mode_pad
-    Digit:string
-    OnClick(Message:widget_message):void = Pad.PressDigit(Digit)
-
-test_mode_action_handler := class:
-    Pad:test_mode_pad
-    Action:int
-    OnClick(Message:widget_message):void =
-        if (Action = 0) then Pad.Clear()
-        else if (Action = 1) then Pad.Confirm()
-        else if (Action = 3) then Pad.TurnOff()
-        else Pad.Close()
-
-TestModeKeyWidth:float = 64.0
-
-MakeTestModePad(Owner:test_mode_device, Player:player):test_mode_pad =
-    Display := ShopText(28.0, ShopGold)
-    Display.SetJustification(text_justification.Center)
-    Status := ShopText(16.0, ShopCream)
-    Status.SetJustification(text_justification.Center)
-    Digits:[]string = array{"1", "2", "3", "4", "5", "6", "7", "8", "9", "C", "0", "OK"}
-    Keys := for (Label : Digits):
-        MakeShopButton(TestModeKeyWidth, Label)
-    Rows := for (Row := 0..3):
-        RowSlots := for (Col := 0..2, Key := Keys[Row * 3 + Col]):
-            stack_box_slot{Widget := Key.Button, Padding := margin{Left := 4.0, Right := 4.0, Top := 4.0, Bottom := 4.0}}
-        stack_box_slot{Widget := stack_box{Orientation := orientation.Horizontal, Slots := RowSlots}, HorizontalAlignment := horizontal_alignment.Center}
-    KeysBox := stack_box{Orientation := orientation.Vertical, Slots := Rows}
-    OffBtn := MakeShopButton(220.0, "DISATTIVA")
-    ActiveBox := stack_box:
-        Orientation := orientation.Vertical
-        Slots := array:
-            stack_box_slot{Widget := OffBtn.Button, HorizontalAlignment := horizontal_alignment.Center, Padding := margin{Top := 8.0}}
-    CloseBtn := MakeShopButton(140.0, "CHIUDI")
-    CloseBtn.Set("CHIUDI", false)
-    Title := ShopText(22.0, ShopGold)
-    Title.SetText(ShopLabelText("CODICE"))
-    Content := stack_box:
-        Orientation := orientation.Vertical
-        Slots := array:
-            stack_box_slot{Widget := Title, HorizontalAlignment := horizontal_alignment.Center}
-            stack_box_slot{Widget := Display, HorizontalAlignment := horizontal_alignment.Center, Padding := margin{Top := 6.0, Bottom := 6.0}}
-            stack_box_slot{Widget := KeysBox, HorizontalAlignment := horizontal_alignment.Center}
-            stack_box_slot{Widget := ActiveBox, HorizontalAlignment := horizontal_alignment.Center}
-            stack_box_slot{Widget := Status, HorizontalAlignment := horizontal_alignment.Center, Padding := margin{Top := 6.0}}
-            stack_box_slot{Widget := CloseBtn.Button, HorizontalAlignment := horizontal_alignment.Center, Padding := margin{Top := 10.0}}
-    Panel := overlay:
-        Slots := array:
-            overlay_slot:
-                Widget := color_block{DefaultColor := ShopPanelColor, DefaultOpacity := 0.94, DefaultDesiredSize := vector2{X := 10.0, Y := 10.0}}
-                HorizontalAlignment := horizontal_alignment.Fill
-                VerticalAlignment := vertical_alignment.Fill
-            overlay_slot:
-                Widget := Content
-                HorizontalAlignment := horizontal_alignment.Fill
-                VerticalAlignment := vertical_alignment.Fill
-                Padding := margin{Left := 22.0, Right := 22.0, Top := 16.0, Bottom := 16.0}
-    Root := canvas:
-        Slots := array:
-            canvas_slot:
-                Anchors := anchors{Minimum := vector2{X := 0.5, Y := 0.5}, Maximum := vector2{X := 0.5, Y := 0.5}}
-                Alignment := vector2{X := 0.5, Y := 0.5}
-                SizeToContent := true
-                Widget := Panel
-    Pad := test_mode_pad{Owner := Owner, Player := Player, Root := Root, Display := Display, Status := Status, KeysBox := KeysBox, ActiveBox := ActiveBox}
-    for (Index -> Key : Keys, Label := Digits[Index]):
-        if (Label = "C"):
-            Key.Button.OnClick().Subscribe(test_mode_action_handler{Pad := Pad, Action := 0}.OnClick)
-        else if (Label = "OK"):
-            Key.Button.OnClick().Subscribe(test_mode_action_handler{Pad := Pad, Action := 1}.OnClick)
-        else:
-            Key.Button.OnClick().Subscribe(test_mode_digit_handler{Pad := Pad, Digit := Label}.OnClick)
-    OffBtn.Button.OnClick().Subscribe(test_mode_action_handler{Pad := Pad, Action := 3}.OnClick)
-    CloseBtn.Button.OnClick().Subscribe(test_mode_action_handler{Pad := Pad, Action := 4}.OnClick)
-    Pad

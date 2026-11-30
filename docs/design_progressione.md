@@ -1444,7 +1444,7 @@ Nota: dal 2026-11-30 i pannelli delle missioni non usano piu widget (`ui_input_m
 Invulnerabilita e munizioni di riserva ricaricate di continuo, attivabili in partita normale solo con un codice di 6 cifre.
 
 - **Codice:** si imposta SOLO in editor, campo `SecretCode` di `ModalitaProva_Manager` (cartella `Gioco/ModalitaProva`). Non e nel codice sorgente ne nel repository. Vuoto o diverso da 6 cifre = modalita spenta.
-- **Accesso:** `ModalitaProva_Pulsante`, invisibile, dentro la statua della sirena vicino allo spawn ("Osserva la sirena", tenere premuto 5 s). Apre un tastierino; 3 codici sbagliati bloccano il tastierino di quel giocatore per 5 minuti.
+- **Accesso:** `ModalitaProva_Pulsante`, invisibile, dentro la statua della sirena vicino allo spawn ("Osserva la sirena", tenere premuto 5 s). Apre il tastierino come popup nativo (una pagina: cifre 1-9 e 0, CANCELLA, CHIUDI; vedi "Menu col popup"); 3 codici sbagliati bloccano il tastierino di quel giocatore per 5 minuti.
 - **Effetti (solo per chi ha inserito il codice, solo per la partita in corso):** `SetVulnerability(false)` e ricarica delle munizioni ogni 3 s con 5 concessori dedicati `ModalitaProva_Munizioni_*` (copie di quelli di Gianni, con "Rilascia oggetti alla posizione del giocatore" = Mai e audio spento: a inventario pieno non cade niente a terra).
 - **I progressi contano** (decisione dell'utente 2026-11-30, annulla la pausa del 2026-11-29): a modalita attiva PILA, reputazione, guardie, sblocchi di zone, boss e missioni funzionano normalmente. `progression_manager.SetProgressFrozen` resta nel codice ma non e piu chiamata. Riaprendo il tastierino da attivi: DISATTIVA.
 - **Jetpack scartato:** `AGID_JetPack_VR` e rifiutato dalla politica degli asset di UEFN e `STID_JetPack` non e un oggetto concedibile. `ModalitaProva_Concessore_Jetpack` cancellato il 2026-11-29 con l'OK dell'utente.
@@ -1577,3 +1577,20 @@ disposizione dell'ultima pagina, flag `CanBuy`). Nuovo `@editable Menu:popup_men
   pulsanti: COMPRA (solo se sbloccata e PILA sufficiente), INDIETRO, CHIUDI. COMPRA ricontrolla sblocco e saldo al clic, paga con
   `SpendAnchorsWithTitle`, consegna con `GrantItem`, poi ripresenta la pagina dell'articolo col saldo nuovo (COMPRA sparisce se la PILA non basta piu).
 - Build Verse: 0 errori (8 avvisi preesistenti di `passante_behavior.verse`). Da verificare in gioco dall'utente (anche col controller).
+
+### Modalita prova (Task 6, `test_mode.verse`)
+- **Tastierino = UNA pagina di popup nativo** (i widget non funzionano col controller su console). Titolo `CODICE`; descrizione = cifre mascherate
+  (`* * _ _ _ _`) + a capo + riga di stato (vuota, `Codice non valido`); 12 pulsanti: `1`..`9`, `0`, `CANCELLA`, `CHIUDI` (CHIUDI ultimo: il tasto
+  Indietro del controller lo preme).
+- Ogni cifra si aggiunge e ri-mostra la pagina; alla **sesta cifra** il codice si verifica subito con `TryCode`: giusto -> il popup resta chiuso e
+  parte l'attivazione (messaggio "MODALITA PROVA"); sbagliato -> cifre azzerate e pagina con `Codice non valido`; al terzo errore il tastierino si
+  blocca per `LockSeconds` e la pagina diventa `Bloccato per N s` con il solo `CHIUDI` (stessa pagina se si riapre il pulsante da bloccati).
+  `CANCELLA` azzera e ri-mostra.
+- **Da attivi** il pulsante della sirena apre: titolo `MODALITA PROVA`, descrizione `Modalita prova attiva`, pulsanti `DISATTIVA`, `CHIUDI`.
+- Stato per giocatore nel device (cifre, riga di stato, tipo di pagina: codice / attiva / bloccato); `OnPopupClosed` e l'uscita del giocatore lo
+  azzerano. Le cifre digitate non restano in memoria dopo la sesta.
+- Tolti `test_mode_pad`, `test_mode_digit_handler`, `test_mode_action_handler`, `MakeTestModePad` e gli `using` di UI. `Activate`, `Deactivate`,
+  `RefillLoop`, `IsActive`, blocco dopo 3 errori e `SecretCode` (solo in editor) invariati; nessuna chiamata a `SetProgressFrozen`.
+- Editor: `Menu` di `ModalitaProva_Manager` -> `Menu_Popup_Manager`; `AccessButton` e i 5 concessori munizioni restano collegati; `SecretCode` ancora
+  di 6 cifre (verificato senza mostrarlo). Build Verse 0 errori. `shop_widgets.verse` e ancora usato (`ShopLabelText` in `popup_menu.verse`).
+- Da provare (utente): codice giusto/sbagliato, 3 errori e blocco, CANCELLA, DISATTIVA, tasto Indietro del controller.
