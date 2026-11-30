@@ -5257,3 +5257,40 @@ Abbassare la collina di 25 cm in blocco avrebbe sommerso ~2,4 ha di terra attorn
    150-200 m: carreggiata lato città e marciapiede in asfalto, nessuna chiazza verde che compare o lampeggia muovendo la telecamera.
 2. Colline NE e profilo verso il Molo Garibaldi e il faro: nessun cambiamento visibile; terra attorno alla nave da crociera ancora fuori dall'acqua.
 3. Acqua del Blocco 2 vicino all'angolo del Molo Italia: niente più forme verdi a pelo d'acqua (§35.A).
+
+## Ripari di Piazza Garibaldi (2026-11-30)
+
+Task 7 (uefn-builder). Nessuna sessione di gioco avviata, nessun attore cancellato. Attori **1045 -> 1055** (+10). Salvataggio con `modify()` su attori e componenti, 10/10 pacchetti sporchi prima, **0 pacchetti sporchi** dopo; i 10 `.uasset` OFPA presenti su disco con data aggiornata.
+
+### A. Asset (`LaSpezia/Garibaldi/Arredi`, metodo §12 con Nanite off)
+| Asset | Tri LOD0/1/2 | Bbox (uu) | Convessi | Slot -> MI |
+|---|---|---|---|---|
+| `SM_Garibaldi_Gazebo_Mercato` | 444 / 222 / 92 | X +-167 · Y +-165 · Z 0..293 | 7 (4 pali, 2 banconi, 1 tetto) | `M_Molo_TendaRighe` -> `MI_Molo_TendaRighe`, `M_Morin_Imbarco_Legno` -> `MI_Morin_Imbarco_Legno` |
+| `SM_Garibaldi_Gazebo_Mercato_Lungo` | 572 / 286 / 130 | X +-267 · Y +-165 · Z 0..293 | 7 | idem |
+- FBX da `exports/piazza_garibaldi/` (FBX senza texture incorporate: nessuna texture nuova, CREDITS invariato). LOD0 col nome finale, `_LOD1/_LOD2` come temporanei `LaSpezia/_Temp/TMP7_*` (4, da cancellare con conferma), MI messe sugli slot per nome prima della copia, `remove_lods` + `set_lod_from_static_mesh(..., True)`, Use Simple Collision As Complex, soglie 1,0/0,2/0,08.
+- Orientamento verificato con trace: a yaw 0 i banconi (alti 1,1 m: trace pieno a +1,10 m, vuoto a +1,20 m) stanno sui lati **UE +Y (lungo) e UE -X (corto)**, angolo della L verso 135 gradi. Per puntare il bancone verso il bersaglio T = (27800; -151000; zona fontana/boss): yaw Mercato = angolo(T) - 135, Lungo = angolo(T) - 90 (lato lungo verso T).
+
+### B. Attori (`FortStaticMeshActor`, duplicati da `Garibaldi_Arredo_Panchina_00`, Outliner `Arte/Garibaldi/Ripari`, Z 30000, scala 1, mobilita Static, `can_be_damaged` False, `LDMaxDrawDistance` 40000, nessun override di materiale)
+| Attore | Mesh | X | Y | Yaw |
+|---|---|---|---|---|
+| `Garibaldi_Riparo_Gazebo_01` | SM_Garibaldi_Gazebo_Mercato | 26750 | -148600 | 158,6 |
+| `Garibaldi_Riparo_Gazebo_02` | idem | 28050 | -148550 | 129,2 |
+| `Garibaldi_Riparo_Gazebo_03` | idem | 26550 | -151450 | -115,2 |
+| `Garibaldi_Riparo_Gazebo_04` | idem | 29100 | -152350 | -1,1 |
+| `Garibaldi_Riparo_GazeboLungo_01` | SM_Garibaldi_Gazebo_Mercato_Lungo | 29400 | -150350 | 112,1 |
+| `Garibaldi_Riparo_Fioriera_01` | SM_Morin_Fioriera | 26943 | -147975 | -74,2 |
+| `Garibaldi_Riparo_Fioriera_02` | SM_Morin_FiorieraB | 29900 | -149500 | -144,5 |
+| `Garibaldi_Riparo_Fioriera_03` | SM_Morin_FiorieraC | 28900 | -149450 | -125,4 |
+| `Garibaldi_Riparo_Fioriera_04` | SM_Morin_Fioriera | 28467 | -152450 | 114,7 |
+| `Garibaldi_Riparo_Fioriera_05` | SM_Morin_FiorieraB | 26500 | -152800 | 54,2 |
+
+### C. Controlli
+- **Metodo di scelta:** griglia di trace verticali a 100 uu (13 431 punti), cattura dall'alto (`docs/qa/uefn_garibaldi_ripari.png`; `Prima` in scratchpad) per escludere gli interni degli edifici (le facciate hanno collisione solo sui muri: i punti "liberi" sotto i tetti non sono piazza), poi spazzata con box (Visibility, semplice) per ogni posizione.
+- **Base:** terreno sotto il centro Z 30000,0 su 10/10; bbox in Z parte da 30000,0 (tolleranza +-2 rispettata).
+- **Collisioni (trace orizzontali):** gazebo: banconi pieni fino a +1,10 m su entrambi i lati, tetto a +2,9 m; fioriere: collisione a +1,0 m. Spazzata box con 80 uu di margine: **libero 10/10** (nessun prop, facciata o NPC).
+- **Corridoio libero:** distanza minima tra bbox di due ripari **346 uu (3,46 m)**; dalla linea arrivo -> fontana: Fioriera_01 3,43 m, Gazebo_02 3,94 m, Gazebo_01 4,29 m, gli altri > 14 m. Nessun riparo tra l'arrivo e la fontana sulla linea.
+- **Distanze dai vincoli (bbox, uu):** volume `garibaldi_fontana` 161 (Gazebo_01), volume `garibaldi_totem` 170 (Lungo), Cassa_02 109 (Gazebo_02), Cassa_01 719, Munizioni_01 295 / _02 448 / _03 927, generatore boss 367, scorta boss 430, totem 628, piattaforma fontana 542-801, arrivo 469, Bacheca 975, Nando 878: nessuna sovrapposizione.
+- **Linea di vista al boss** (trace a +1,0 m verso il generatore): libera da 8 ripari su 10; Fioriera_01 (a nord) e Fioriera_02 (dietro il Lungo) hanno in mezzo fontana o un altro riparo, cioe fanno da riparo a chi viene da nord.
+- **Sbocchi:** nessun riparo oltre il perimetro della piazza (X 26100-30500, Y -147975..-152800); gli sbocchi di Prione, Viale, Spallanzani, Fiume e Torino restano liberi, il varco dell'arrivo anche. Primo tentativo di Fioriera_03 a (30200; -151600) scartato: era dietro la facciata H (trace a +2,8 m a 4 m).
+- Catture (SceneCapture, Lit): `docs/qa/uefn_garibaldi_ripari.png` (dall'alto, 1600 x 900), `uefn_garibaldi_ripari_arrivo.png` (dall'arrivo, occhi a 1,70 m, verso la fontana). Riserva sulla luce come al §53.D (render dell'editor senza GI completa).
+- Aperto: `LaSpezia/_Temp/TMP7_*` (4 asset temporanei, nessun referencer) da cancellare con conferma. Memory Calculation non rilevata (richiede avvio del gioco, vietato): peso aggiunto stimato < 0,2 MB (6 FBX 26-49 KB, nessuna texture).
