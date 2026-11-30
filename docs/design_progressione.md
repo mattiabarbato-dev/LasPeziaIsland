@@ -1458,6 +1458,12 @@ Invulnerabilita e munizioni di riserva ricaricate di continuo, attivabili in par
 - Il fascio di Garibaldi sta a (1525, -11400), 5 m prima della scritta "PIAZZA GARIBALDI" (prima era a -11900, a ridosso delle strisce).
 
 ## Menu col popup (2026-11-30)
+**Perche.** I menu fatti con i widget (Gino, missioni, Gianni, tastierino della modalita prova) non si usavano col controller su console: niente
+cursore, quindi niente clic. Sono stati rifatti con il **popup nativo** di UEFN (`Device_PopUpDialog_V2`), che il controller sa navigare. Un solo
+modulo comune (`popup_menu.verse`) gestisce una riserva di 32 popup (uno per giocatore, come il massimo dell'isola): ogni gestore descrive solo le
+pagine (titolo, descrizione, pulsanti) e reagisce ai clic. Nello stesso giro: scrivania sopra la fontana di Garibaldi nascosta, pausa dei progressi
+in modalita prova tolta, 10 ripari posati in Piazza Garibaldi (`docs/uefn_arte.md`).
+
 
 ### Ricognizione (Task 0, editor UEFN, nessuna sessione di gioco)
 
@@ -1571,7 +1577,7 @@ disposizione dell'ultima pagina, flag `CanBuy`). Nuovo `@editable Menu:popup_men
 - **Pagina schede:** titolo "ER BARACCHIN DE GIANNI" (`ShopTitle`), descrizione "La tua PILA: N"; pulsanti: le 7 schede (PISTOLE, MITRAGLIETTE, A POMPA,
   D'ASSALTO, PRECISIONE, ESPLOSIVI, MUNIZIONI), CHIUDI.
 - **Pagina scheda:** descrizione "<scheda>\nLa tua PILA: N"; un pulsante per articolo "<nome corto> <prezzo>" (prefisso "X " se bloccato; sempre <= 24
-  caratteri), poi [ALTRI] INDIETRO CHIUDI (9 articoli per pagina: D'ASSALTO ne ha 9 e sta in una pagina). Nuovo campo `ShortName` di `armory_item`
+  caratteri), poi [ALTRI] INDIETRO CHIUDI (10 articoli per pagina senza ALTRI, 9 con ALTRI: D'ASSALTO ne ha 9 e sta in una pagina). Nuovo campo `ShortName` di `armory_item`
   (nome per i pulsanti, max 18 caratteri) e `ArmoryShortName(Item)`.
 - **Pagina articolo:** descrizione = nome completo, "<rarita>, <prezzo> PILA", "La tua PILA: N", stato ("Sbloccata" | come sbloccarla | "Ti mancano N PILA");
   pulsanti: COMPRA (solo se sbloccata e PILA sufficiente), INDIETRO, CHIUDI. COMPRA ricontrolla sblocco e saldo al clic, paga con
@@ -1594,3 +1600,28 @@ disposizione dell'ultima pagina, flag `CanBuy`). Nuovo `@editable Menu:popup_men
 - Editor: `Menu` di `ModalitaProva_Manager` -> `Menu_Popup_Manager`; `AccessButton` e i 5 concessori munizioni restano collegati; `SecretCode` ancora
   di 6 cifre (verificato senza mostrarlo). Build Verse 0 errori. `shop_widgets.verse` e ancora usato (`ShopLabelText` in `popup_menu.verse`).
 - Da provare (utente): codice giusto/sbagliato, 3 errori e blocco, CANCELLA, DISATTIVA, tasto Indietro del controller.
+
+### Come aggiungere una pagina o un menu
+1. Nel file Verse del gestore: `@editable Menu:popup_menu_device` e una classe che implementa `popup_menu_handler`
+   (`OnPopupButton(Player, Index)`, `OnPopupClosed(Player)`); lo stato per giocatore va in una mappa azzerata da `OnPopupClosed` e dall'uscita del giocatore.
+2. Una pagina e `popup_page{Title, Description, Buttons}` mostrata con `Menu.ShowPage(Player, Pagina, Self)`; **l'ultimo pulsante e sempre CHIUDI**
+   (il tasto Indietro del controller preme l'ultimo). Limiti: titolo 32 byte, descrizione 350, pulsante 24 caratteri, 12 pulsanti. Per gli elenchi
+   lunghi `PopupListPage` (ALTRI / INDIETRO / CHIUDI in coda).
+3. Dopo un clic arriva solo `OnPopupButton`: mostrare la pagina successiva o chiamare `ClosePage(Player)`. Chi cambia pagina ricalcola lo stato al clic.
+4. In editor collegare `Menu` del device del gestore a `Menu_Popup_Manager` (Outliner `Gioco/Menu`) e salvare. Non servono altri popup: la riserva e condivisa.
+5. Compilare (BuildAll, 0 errori) e copiare il `.verse` in `verse/Progressione/`.
+
+### Lista prove (per l'utente, 2026-11-30)
+Il codice e compilato (0 errori) ma nessun menu e stato provato in gioco. Da fare col controller dove possibile.
+1. **Menu di base.** Apri e chiudi Gino, Nonna Pina, le due Bacheche (Garibaldi e Verdi), Gianni e la sirena (tastierino). Scorri le pagine.
+   Deve succedere: ogni menu si apre, si legge, si chiude, nessun blocco. Fra una pagina e l'altra puo esserci un breve lampo: e atteso (dimmi se ti disturba).
+2. **Tasto Indietro del controller, su ogni menu.** Premilo in ciascuno dei menu sopra. Deve succedere: il menu si chiude e riaprendolo e pulito.
+3. **Chiusura da solo.** Apri un menu e lascialo fermo 60 secondi. Deve succedere: si chiude da solo e si riapre normalmente.
+4. **Due giocatori insieme.** Due giocatori aprono lo stesso menu nello stesso momento. Deve succedere: ognuno vede i propri testi (PILA, missione attiva) e i clic di uno non toccano l'altro.
+5. **Uscita con menu aperto.** Un giocatore esce lasciando un menu aperto; ne entra un altro. Deve succedere: il nuovo usa tutti i menu normalmente.
+6. **Negozio e noleggio.** Compra da Gianni fino a finire la PILA (10 articoli per pagina, 9 se c'e ALTRI); noleggia da Gino un mezzo e poi usa RIPRENDI. Deve succedere: la PILA scala giusta, armi e mezzi arrivano, COMPRA sparisce quando la PILA non basta piu, da Gino compare "Ti mancano N".
+7. **Missioni.** Accetta una missione; con quella attiva aprine un'altra e premi SOSTITUISCI; poi ABBANDONA. Se compare ABBANDONA VECCHIA (missione attiva non piu in elenco) premilo. Deve succedere: la missione attiva cambia come scritto nella descrizione, SOSTITUISCI vale un solo clic, la pagina si aggiorna.
+8. **Codice della modalita prova.** Tieni premuto 5 s sulla sirena e digita il codice col controller; poi sbagliane 3 volte; poi prova col codice giusto e infine DISATTIVA. Deve succedere: alla sesta cifra il codice si verifica da solo; dopo 3 errori compare "Bloccato per N s"; col codice giusto invulnerabilita e munizioni infinite e PILA e reputazione salgono normalmente; riaprendo da attivi c'e DISATTIVA.
+9. **Fontana di Garibaldi.** Guardala da vicino. Deve succedere: niente "scrivania" grigia sopra la fontana.
+10. **Ripari di Piazza Garibaldi.** Contro il Signore delle Ombre mettiti dietro gazebo e fioriere. Deve succedere: i ripari fermano i colpi e non si rompono.
+11. **In editor (senza avviare il gioco).** Seleziona `Menu_Popup_Manager` (Outliner `Gioco/Menu`) e guarda `Popups`. Deve succedere: 32 voci tutte valide (scritte via Python).

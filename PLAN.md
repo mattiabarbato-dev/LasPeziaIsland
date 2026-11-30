@@ -7,6 +7,12 @@ Regole, paesaggio e metriche: vedi `CLAUDE.md`.
 ---
 
 ## Punto di ripresa (aggiornato 2026-11-19, fine seconda sessione)
+**2026-11-30 - correzioni per console:** Gino, missioni (Nonna Pina e bacheche), Gianni e tastierino della modalita prova ora usano il popup nativo
+(controller su console), modulo comune `popup_menu.verse` + 32 popup in `Gioco/Menu`; scrivania sopra la fontana di Garibaldi nascosta; la modalita prova non
+ferma piu i progressi; 10 ripari in Piazza Garibaldi. Build Verse 0 errori, niente provato in gioco: lista prove in `docs/design_progressione.md`
+("Menu col popup" > "Lista prove"). **Aperti:** 4 asset `LaSpezia/_Temp/TMP7_*` e `TMP_Popup_Prova` in `_Temp` da cancellare solo con conferma dell'utente;
+addon Blender MCP su disco obsoleto (protocollo 17: il server MCP non risponde, si lavora con `blender -b`); Memory Calculation non misurata.
+
 **Priorità (decisione dell'utente):** una mappa **il più simile possibile alla Spezia**, grafica **realistica per PC/console**.
 La modalità di corsa (Fase 2) è rimandata; il tempo di corsa non è un criterio. Vedi CLAUDE.md §1.
 **Ordine di lavoro voluto dall'utente, sempre:** modella → **importa in UEFN → verifica in sessione (utente) → commit e push**.
