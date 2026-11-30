@@ -97,10 +97,13 @@ gino_rental_device<public> := class(creative_device):
     HandleButton(Player:player, Index:int):void =
         if (Kind := GinoRowKinds()[Index]):
             # Tutta la logica (pagamento PILA, avvisi, spawn, "già tuo") è in vehicle_rental_device.RentFor.
+            # Se il mezzo era già suo RentFor lo riprende (true) ma non è un nuovo noleggio: niente progresso missione.
+            WasOwned:logic = if (Rental.HasRental[Player, Kind]) then true else false
             Got := Rental.RentFor(Player, Kind)
             if (Got?):
                 Print("[Gino] {RentKindName(Kind)}: noleggio a {Progression.PlayerTag(Player)}")
-                Quests.NotifyRental(Player, Kind)
+                if (not WasOwned?):
+                    Quests.NotifyRental(Player, Kind)
             else:
                 # PILA insufficiente o mezzi tutti in uso: RentFor ha già avvisato, si riapre la pagina aggiornata.
                 ShowMenu(Player)

@@ -224,8 +224,10 @@ quest_manager_device<public> := class(creative_device):
         Status := StatusOf(Player, Quest)
         ActiveId := Progression.GetActiveQuest(Player)
         var Description:string = "{Quest.Line}\nPremio: +{Quest.RewardAnchors} PILA, +{Quest.RewardReputation} rep"
-        var Buttons:[]string = array{}
-        var Actions:[]int = array{}
+        # Ordine pulsanti: INDIETRO, azione (se c'e), CHIUDI ultimo. INDIETRO e il primo cosi, se la selezione
+        # del controller torna in cima, A non abbandona per sbaglio.
+        var Buttons:[]string = array{PopupBackLabel}
+        var Actions:[]int = array{QuestActBack}
         if (Status = QuestStatusDone):
             set Description += "\nGia completata"
         else if (Status = QuestStatusActive):
@@ -243,8 +245,8 @@ quest_manager_device<public> := class(creative_device):
             else:
                 set Buttons += array{"ACCETTA"}
             set Actions += array{QuestActAccept}
-        set Buttons += array{PopupBackLabel, PopupCloseLabel}
-        set Actions += array{QuestActBack, QuestActClose}
+        set Buttons += array{PopupCloseLabel}
+        set Actions += array{QuestActClose}
         set View.Actions = Actions
         popup_page{Title := Quest.Title, Description := Description, Buttons := Buttons}
 
@@ -373,9 +375,10 @@ quest_manager_device<public> := class(creative_device):
         for (Item : ArmoryCatalog(), Item.Id = Quest.UnlocksItem):
             Progression.ShowMessage(Player, "ARMA SBLOCCATA", "Sbloccata da Gianni: {Item.Name}")
 
-    # Se il giocatore ha davanti il pannello delle missioni lo ridisegna (IsShowing vale anche per il popup di un altro menu: serve anche il flag Open).
+    # Se il giocatore ha davanti l'elenco delle missioni lo ridisegna (IsShowing vale anche per il popup di un altro menu: serve anche il flag Open).
+    # Nella pagina di una missione NON si ridisegna: la selezione del controller tornerebbe sul primo pulsante.
     RefreshOpenMenu(Player:player):void =
-        if (View := Views[Player], View.Open?, Menu.IsShowing[Player]):
+        if (View := Views[Player], not View.InQuest?, View.Open?, Menu.IsShowing[Player]):
             ShowView(Player, View)
 
     # La missione attiva del giocatore, solo se esiste nel catalogo.

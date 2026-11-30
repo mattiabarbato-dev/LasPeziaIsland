@@ -1563,9 +1563,11 @@ ancora il popup di `zone_informant`; `GiverNando` (Bacheca di Garibaldi) resta o
   titolo troncato in modo che il totale stia in 24), [ALTRI se non stanno in una pagina], CHIUDI (ultimo).
 - **Pagina missione:** titolo = titolo della missione; descrizione = riga della missione + "Premio: +N PILA, +N rep" + stato: "Gia completata" |
   "In corso: x/y" | "Bloccata: <motivo>" | "Sostituisce: <attiva>". Pulsanti: ACCETTA (disponibile, nessuna attiva) | SOSTITUISCI (disponibile,
-  un'altra attiva; un solo clic) | ABBANDONA (in corso) | nessuno (fatta, bloccata); poi INDIETRO, CHIUDI.
-- Dopo ACCETTA/SOSTITUISCI/ABBANDONA si ripresenta la pagina della missione aggiornata. `RefreshOpenMenu` ridisegna la pagina corrente quando
-  la missione avanza o si completa, solo se `View.Open` e `Menu.IsShowing[Player]`.
+  un'altra attiva; un solo clic) | ABBANDONA (in corso) | nessuno (fatta, bloccata). **Ordine (correzione 2026-11-30):** INDIETRO (indice 0),
+  poi l'azione (indice 1, se c'e), CHIUDI ultimo (tasto Indietro del controller). Cosi, se la selezione torna sul primo pulsante, A non abbandona.
+- Dopo ACCETTA/SOSTITUISCI/ABBANDONA si ripresenta la pagina della missione aggiornata. `RefreshOpenMenu` ridisegna solo l'elenco (non la pagina
+  di una missione, `View.InQuest` vero), e solo se `View.Open` e `Menu.IsShowing[Player]`.
+- Gino: `NotifyRental` parte solo se il mezzo non era gia del giocatore (RIPRENDI non completa "noleggia X").
 - Build Verse: 0 errori (8 avvisi preesistenti di `passante_behavior.verse`). Da verificare in gioco dall'utente (anche col controller).
 
 ### Gianni (Task 5, `gianni_shop.verse`)
@@ -1624,4 +1626,6 @@ Il codice e compilato (0 errori) ma nessun menu e stato provato in gioco. Da far
 8. **Codice della modalita prova.** Tieni premuto 5 s sulla sirena e digita il codice col controller; poi sbagliane 3 volte; poi prova col codice giusto e infine DISATTIVA. Deve succedere: alla sesta cifra il codice si verifica da solo; dopo 3 errori compare "Bloccato per N s"; col codice giusto invulnerabilita e munizioni infinite e PILA e reputazione salgono normalmente; riaprendo da attivi c'e DISATTIVA.
 9. **Fontana di Garibaldi.** Guardala da vicino. Deve succedere: niente "scrivania" grigia sopra la fontana.
 10. **Ripari di Piazza Garibaldi.** Contro il Signore delle Ombre mettiti dietro gazebo e fioriere. Deve succedere: i ripari fermano i colpi e non si rompono.
+12. **Menu e rinascita.** Apri un menu (es. Nonna Pina), fatti eliminare, rinasci, poi completa un obiettivo: il menu non deve riaprirsi da solo e gli altri menu devono aprirsi normalmente.
+13. **RIPRENDI e missione di noleggio.** Con una missione di noleggio attiva e il mezzo gia tuo, RIPRENDI non deve completare la missione.
 11. **In editor (senza avviare il gioco).** Seleziona `Menu_Popup_Manager` (Outliner `Gioco/Menu`) e guarda `Popups`. Deve succedere: 32 voci tutte valide (scritte via Python).
