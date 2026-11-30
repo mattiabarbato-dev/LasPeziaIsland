@@ -131,6 +131,11 @@ popup_slot := class:
     var AnsweredSerial:int = -1
     # Ultimo Hide fatto dal codice (secondi di simulazione).
     var LastCodeHide:float = -100.0
+    # Numero della pagina mostrata davvero (Show fatto in RevealPage): un clic vale solo se e uguale a Serial.
+    var RevealedSerial:int = -1
+    # Pagina con piu di PopupMaxButtons pulsanti: il dodicesimo pulsante mostrato e l'ultima etichetta originale,
+    # che ha questo indice originale (-1 = nessuna rimappatura).
+    var LastButtonOriginalIndex:int = -1
 
 # Iscrizione agli eventi di un popup (Verse non ha chiusure con parametri nelle iscrizioni).
 popup_slot_listener := class:
@@ -169,9 +174,11 @@ popup_menu_device<public> := class(creative_device):
             OnPlayerAdded(Player)
         Print("popup_menu: riserva di {Slots.Length} popup")
 
-    # Mostra Page a Player con il gestore Handler. false se la riserva e esaurita.
+    # Mostra Page a Player con il gestore Handler. false se la riserva e esaurita o se il giocatore non e piu nell'isola
+    # (in quel caso senza messaggio).
     ShowPage<public>(Player:player, Page:popup_page, Handler:popup_menu_handler):logic =
-        if (Slot := SlotFor(Player)?):
+        MaybeSlot := SlotFor(Player)
+        if (Slot := MaybeSlot?):
             # Un altro gestore aveva il popup: riceve prima la chiusura.
             if (Old := Slot.Handler?, Old <> Handler):
                 set Slot.Handler = false
@@ -183,7 +190,16 @@ popup_menu_device<public> := class(creative_device):
             # SetButtonCount non agisce su un popup aperto: Hide, imposta, poi Show (un frame dopo).
             set Slot.LastCodeHide = GetSimulationElapsedTime()
             Slot.Popup.Hide(Player)
-            Labels := if (Page.Buttons.Length > 0) then Page.Buttons else array{PopupCloseLabel}
+            Original := if (Page.Buttons.Length > 0) then Page.Buttons else array{PopupCloseLabel}
+            # Troppi pulsanti: le prime 11 etichette + l'ultima (CHIUDI resta l'ultimo, per il tasto Indietro).
+            var Labels:[]string = Original
+            set Slot.LastButtonOriginalIndex = -1
+            if (Original.Length > PopupMaxButtons, LastLabel := Original[Original.Length - 1]):
+                Print("[Menu] pagina con troppi pulsanti: {Original.Length} (massimo {PopupMaxButtons})")
+                set Labels = for (Index -> Label : Original, Index < PopupMaxButtons - 1):
+                    Label
+                set Labels += array{LastLabel}
+                set Slot.LastButtonOriginalIndex = Original.Length - 1
             Count := Min(Labels.Length, PopupMaxButtons)
             Slot.Popup.SetTitleText(ShopLabelText(PopupTruncate(Page.Title, PopupMaxTitleChars)))
             Slot.Popup.SetDescriptionText(ShopLabelText(PopupTruncate(Page.Description, PopupMaxDescriptionChars)))
@@ -192,6 +208,9 @@ popup_menu_device<public> := class(creative_device):
                 Slot.Popup.SetButtonText(ShopLabelText(PopupTruncate(Label, PopupMaxButtonChars)), Index)
             spawn{ RevealPage(Slot, Player, Slot.Serial) }
             true
+        else if (not Player.IsActive[]):
+            # Giocatore uscito: nessun popup, nessun messaggio.
+            false
         else:
             Print("popup_menu: riserva esaurita")
             Progression.ShowMessage(Player, "MENU", "Riprova tra poco")
@@ -217,9 +236,12 @@ popup_menu_device<public> := class(creative_device):
     RevealPage(Slot:popup_slot, Player:player, PageSerial:int)<suspends>:void =
         Sleep(0.0)
         if (Slot.Serial = PageSerial, Slot.Open?):
+            set Slot.RevealedSerial = PageSerial
             Slot.Popup.Show(Player)
 
-    # Popup del giocatore: quello gia assegnato o il primo libero.
+    # Popup del giocatore: quello gia assegnato o il primo libero, ma un popup nuovo solo a un giocatore ancora
+    # nell'isola (un gestore puo chiamare ShowPage dopo un'attesa o dentro l'OnPopupClosed dell'uscita: senza
+    # questo controllo il popup resterebbe assegnato per sempre a chi e uscito).
     # <transacts>: si chiama dentro le condizioni degli if (contesto che puo annullare le modifiche).
     SlotFor(Player:player)<transacts>:?popup_slot =
         if (Existing := SlotOf[Player]):
@@ -227,7 +249,7 @@ popup_menu_device<public> := class(creative_device):
         else:
             Free := for (Slot : Slots, not Slot.Owner?):
                 Slot
-            if (First := Free[0]):
+            if (Player.IsActive[], First := Free[0]):
                 set First.Owner = option{Player}
                 if (set SlotOf[Player] = First) {}
                 option{First}
@@ -256,11 +278,17 @@ popup_menu_device<public> := class(creative_device):
                 Handler.OnPopupClosed(Player)
 
     # Clic su un pulsante: si inoltra SOLO OnPopupButton (il dispositivo si e gia chiuso da solo).
+    # Vale solo se la pagina cliccata e quella corrente: aperta e gia mostrata (RevealedSerial = Serial). Un clic
+    # arrivato dopo una ShowPage di un altro sistema porterebbe l'indice della pagina vecchia al gestore nuovo: si ignora.
     HandleButton(Slot:popup_slot, Agent:agent, Index:int):void =
-        if (Player := player[Agent], Owner := Slot.Owner?, Owner = Player, Handler := Slot.Handler?):
+        if (Player := player[Agent], Owner := Slot.Owner?, Owner = Player, Handler := Slot.Handler?, Slot.Open?, Slot.RevealedSerial = Slot.Serial):
             set Slot.AnsweredSerial = Slot.Serial
             set Slot.Open = false
-            Handler.OnPopupButton(Player, Index)
+            # Pagina con troppi pulsanti: il dodicesimo e l'ultima etichetta originale.
+            OriginalIndex := if (Slot.LastButtonOriginalIndex >= 0, Index = PopupMaxButtons - 1) then Slot.LastButtonOriginalIndex else Index
+            Handler.OnPopupButton(Player, OriginalIndex)
+        else:
+            Print("[Menu] clic ignorato: pagina non piu corrente")
 
     # Chiusura senza clic: si valuta dopo PopupDismissSettle secondi (vedi il commento in testa al file).
     HandleDismissed(Slot:popup_slot, Agent:agent):void =
