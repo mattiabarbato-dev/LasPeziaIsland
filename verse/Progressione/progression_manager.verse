@@ -75,6 +75,12 @@ progression_manager<public> := class(creative_device):
     var EliminationCount:int = 0
     # Modalita prova (test_mode.verse): giocatori con i progressi in pausa. Solo in memoria, si azzera uscendo.
     var FrozenPlayers:[player]logic = map{}
+    # Hub delle sfide (challenge_hub.verse), registrato dall'hub stesso in OnBegin: cosi non serve un riferimento
+    # @editable circolare fra i due dispositivi. Vuoto = nessuna sfida sull'isola.
+    var ChallengeHub:?challenge_hub_device = false
+
+    RegisterChallengeHub<public>(Hub:challenge_hub_device):void =
+        set ChallengeHub = option{Hub}
 
     OnBegin<override>()<suspends>:void =
         Singles:[]tuple(guard_spawner_device, guard_zone) = array{
@@ -137,6 +143,11 @@ progression_manager<public> := class(creative_device):
         set EliminationCount += 1
         if (Agent := Result.Source?, Player := player[Agent]):
             Print("[Progressione] guardia eliminata n. {EliminationCount} da {PlayerTag(Player)}")
+            # Sfide: chi e in sfida non prende premi ne avanza le missioni (GuardEliminatedEvent non parte);
+            # la sua gara viene annullata dall'hub.
+            if (Hub := ChallengeHub?, Hub.IsInChallenge[Player]):
+                Hub.VoidForElimination(Player)
+                return
             if (IsProgressFrozen[Player]):
                 return
             ApplyChange(Player, GuardAnchorReward, GuardReputationReward, true, TitleGuardEliminated)

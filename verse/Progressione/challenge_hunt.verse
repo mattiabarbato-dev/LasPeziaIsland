@@ -113,7 +113,9 @@ challenge_hunt_device<public> := class(creative_device):
             if (Hub.Rental.IsDrivingAny[Player]):
                 Hub.Progression.ShowMessage(Player, Title, "Questa sfida si fa a piedi: scendi dal mezzo")
                 return
-            if (not Hub.TryJoin[Player, Self]):
+            # Mai `not Hub.TryJoin[...]`: `not` annulla gli effetti (iscrizione, invulnerabilita) anche se riesce.
+            Joined := if (Hub.TryJoin[Player, Self]) then true else false
+            if (not Joined?):
                 Hub.Progression.ShowMessage(Player, Title, "Sei gia in una sfida: finiscila prima")
                 return
             set Queue += array{Player}
@@ -206,13 +208,19 @@ challenge_hunt_device<public> := class(creative_device):
             Line := if (Racers.Length > 1) then "VIA! In gara in {Racers.Length}: {Seconds} s" else "VIA! Da solo contro il tuo record: {Seconds} s"
             Hub.Progression.ShowMessage(Player, Title, Line)
         Print("[Sfide] {Title}: caccia partita con {Racers.Length} partecipanti, {Min(ActiveCount, Usable)} ancore")
+        # Chi e gia dentro il volume di un'ancora appena attivata non riceve AgentEntersEvent: la prende subito.
+        for (Player : Racers, Index -> Volume : AnchorVolumes, Volume.IsInVolume[Player]):
+            Claim(Player, Index)
         spawn{ RunHunt() }
 
     OnAnchorEnter(Agent:agent, Index:int):void =
-        if (Player := player[Agent], Count := TryClaim[Player, Index]):
-            if (Prop := AnchorProps[Index]):
-                Prop.Hide()
-            Hub.Progression.ShowMessage(Player, "ANCORA!", "Ne hai {Count}")
+        if (Player := player[Agent]):
+            Claim(Player, Index)
+
+    # Niente avviso "ANCORA!" (la coda degli avvisi ritarderebbe la classifica): il conteggio sta nell'orologio.
+    Claim(Player:player, Index:int):void =
+        if (TryClaim[Player, Index], Prop := AnchorProps[Index]):
+            Prop.Hide()
 
     # Controllo e presa in un'unica sezione non sospendibile: riesce solo per un partecipante in gara e un'ancora
     # ancora attiva, che smette subito di esserlo. Restituisce le ancore del giocatore dopo la presa.
@@ -234,7 +242,13 @@ challenge_hunt_device<public> := class(creative_device):
                 break
             LeftText := ChallengeFormatTime(ChallengeCentis(Left))
             for (Player -> Score : Scores):
-                Hub.SetClock(Player, "CACCIA  {LeftText}  -  ANCORE {Score}")
+                # Caccia a piedi: chi sale su un mezzo noleggiato e ritirato (come nella Rush).
+                if (Hub.Rental.IsDrivingAny[Player]):
+                    DropHunter(Player)
+                    Hub.Leave(Player)
+                    Hub.Progression.ShowMessage(Player, "RITIRATO", "Gara a piedi: sei salito su un mezzo")
+                else:
+                    Hub.SetClock(Player, "CACCIA  {LeftText}  -  ANCORE {Score}")
             Sleep(ChallengeTick)
         EndHunt()
 
@@ -270,6 +284,10 @@ challenge_hunt_device<public> := class(creative_device):
         if (ChallengeHasPlayer[Queue, Player]):
             set Queue = ChallengeWithoutPlayer(Queue, Player)
             CancelIfEmpty()
+        DropHunter(Player)
+
+    # Toglie Player dai partecipanti in gara (punteggio e ultima presa).
+    DropHunter(Player:player):void =
         if (Scores[Player]):
             var KeptScores:[player]int = map{}
             for (Key -> Value : Scores, Key <> Player):

@@ -10,8 +10,8 @@
 #   beacon della tappa successiva (AddToShowList/RemoveFromShowList, beacon con visibilita squadra NESSUNO).
 # - Ritiro: tempo massimo, nella Regata scendere dal motoscafo, nella Rush salire su un mezzo; morte/uscita/annullamento
 #   arrivano dall'hub (ChallengeVoidedEvent).
-# - Fine gara (tutti arrivati o ritirati): premi (hub.Finish, con posizione e numero di arrivati) e classifica a tutti
-#   i partecipanti ancora nell'isola.
+# - Arrivo: premi subito (hub.Finish: record, 10 PILA, +5 rep, limite orario); il +20 del primo quando arriva il secondo
+#   (hub.PayFirstPlaceBonus). Fine gara (tutti arrivati o ritirati): classifica a chi e ancora nell'isola.
 # API verificate nel digest: volume_device.AgentEntersEvent/AgentExitsEvent/IsInVolume, beacon_device.AddToShowList/
 # RemoveFromShowList.
 
@@ -26,6 +26,8 @@ ChallengeTick:float = 0.1
 course_arrival := struct:
     Racer:player
     Centis:int
+    # Premi pieni pagati all'arrivo (entro il limite orario): solo allora il primo prende anche il bonus.
+    Rewarded:logic
 
 # Una gara in corso: gare parallele della stessa sfida non condividono nulla.
 course_race := class<unique>:
@@ -105,7 +107,9 @@ challenge_course_device<public> := class(creative_device):
             if (not MeetsRequirement(Player)?):
                 Hub.Progression.ShowMessage(Player, Title, RequirementLine())
                 return
-            if (not Hub.TryJoin[Player, Self]):
+            # Mai `not Hub.TryJoin[...]`: `not` annulla gli effetti (iscrizione, invulnerabilita) anche se riesce.
+            Joined := if (Hub.TryJoin[Player, Self]) then true else false
+            if (not Joined?):
                 Hub.Progression.ShowMessage(Player, Title, "Sei gia in una sfida: finiscila prima")
                 return
             set Queue += array{Player}
@@ -210,11 +214,15 @@ challenge_course_device<public> := class(creative_device):
         Centis := ChallengeCentis(GetSimulationElapsedTime() - Race.StartTime)
         Race.Drop(Player)
         RemoveRaceOf(Player)
-        set Race.Arrivals += array{course_arrival{Racer := Player, Centis := Centis}}
-        Place := Race.Arrivals.Length
+        Place := Race.Arrivals.Length + 1
         Hub.Leave(Player)
-        Line := if (Race.Starters.Length > 1 and Race.Next.Length > 0) then "{Place}° in {ChallengeFormatTime(Centis)}: classifica a fine gara" else "{Place}° in {ChallengeFormatTime(Centis)}"
-        Hub.Progression.ShowMessage(Player, "ARRIVATO!", Line)
+        Hub.Progression.ShowMessage(Player, "ARRIVATO!", "{Place}° in {ChallengeFormatTime(Centis)}")
+        # Premi subito all'arrivo (record, 10 PILA, +5 rep, limite orario): Finishers = arrivati finora, quindi qui il
+        # bonus del 1° posto non si paga mai; lo paga PayFirstPlaceBonus all'arrivo del secondo.
+        Rewarded := Hub.Finish(Player, Kind, Centis, Place, Place)
+        set Race.Arrivals += array{course_arrival{Racer := Player, Centis := Centis, Rewarded := Rewarded}}
+        if (Place = 2, First := Race.Arrivals[0], First.Rewarded?):
+            Hub.PayFirstPlaceBonus(First.Racer, Kind)
 
     Retire(Race:course_race, Player:player, Line:string):void =
         Race.Drop(Player)
@@ -223,7 +231,7 @@ challenge_course_device<public> := class(creative_device):
         Hub.Leave(Player)
         Hub.Progression.ShowMessage(Player, "RITIRATO", Line)
 
-    # Orologio, tempo massimo e requisiti; a gara vuota premi e classifica.
+    # Orologio, tempo massimo e requisiti; a gara vuota la classifica.
     WatchRace(Race:course_race)<suspends>:void =
         loop:
             if (Race.Next.Length = 0):
@@ -239,10 +247,9 @@ challenge_course_device<public> := class(creative_device):
             Sleep(ChallengeTick)
         FinishRace(Race)
 
+    # Fine gara: i premi sono gia stati dati all'arrivo; resta la classifica.
     FinishRace(Race:course_race):void =
         Count := Race.Arrivals.Length
-        for (Index -> Arrival : Race.Arrivals):
-            Hub.Finish(Arrival.Racer, Kind, Arrival.Centis, Index + 1, Count)
         Print("[Sfide] {Title}: gara finita, {Count} arrivati su {Race.Starters.Length}")
         if (Race.Starters.Length < 2):
             return

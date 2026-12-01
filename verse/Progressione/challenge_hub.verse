@@ -146,7 +146,10 @@ challenge_hub_device<public> := class(creative_device):
     var Clocks:[player]challenge_clock = map{}
 
     OnBegin<override>()<suspends>:void =
-        Progression.GuardEliminatedEvent.Subscribe(OnGuardEliminated)
+        # Fix round 1: le Ombre eliminate da chi e in sfida non pagano e non contano per le missioni.
+        # progression_manager chiede all'hub (registrato qui, niente riferimento @editable circolare) se il giocatore
+        # e in sfida e, se si, chiama VoidForElimination invece di premiare e segnalare GuardEliminatedEvent.
+        Progression.RegisterChallengeHub(Self)
         GetPlayspace().PlayerRemovedEvent().Subscribe(OnPlayerRemoved)
         Print("[Sfide] hub avviato")
         # Ascolto delle eliminazioni di TUTTI i personaggi (anche di chi non e in sfida: serve a sapere se un
@@ -154,9 +157,13 @@ challenge_hub_device<public> := class(creative_device):
         # all'ingresso o cambiare dopo una rinascita; Watch si iscrive una sola volta per personaggio.
         # (Iscriversi a EliminatedEvent e <no_rollback>: non si puo fare dentro TryJoin, che e <decides>; per chi e in
         # sfida lo rifa anche SetClock, chiamato subito dopo TryJoin e a ogni aggiornamento dell'orologio.)
+        # Ogni secondo si riapplica anche l'invulnerabilita a chi e in sfida e vivo (se all'ingresso il personaggio non
+        # c'era, TryJoin non ha potuto applicarla).
         loop:
             for (Player : GetPlayspace().GetPlayers()):
                 Watch(Player)
+            for (Player -> Course : Members, Character := Player.GetFortCharacter[], Character.IsActive[]):
+                Character.SetVulnerability(false)
             Sleep(1.0)
 
     # -----------------------------------------------------------------------
@@ -213,14 +220,17 @@ challenge_hub_device<public> := class(creative_device):
 
     # Sfida conclusa da Player: record, premi (con limite orario), missioni, avvisi.
     # Score: centesimi di secondo (Rush/Regata) o ancore (Caccia). Place: posizione (1 = primo).
-    # Finishers: arrivati (Caccia: partecipanti con almeno un'ancora); il bonus del 1° posto vuole Finishers >= 2.
-    Finish<public>(Player:player, Kind:challenge_kind, Score:int, Place:int, Finishers:int):void =
+    # Finishers: arrivati finora (percorsi, chiamata all'arrivo) o partecipanti con almeno un'ancora (Caccia, a fine
+    # gara); il bonus del 1° posto qui si paga solo con Finishers >= 2. Nei percorsi il primo arriva con Finishers = 1:
+    # il suo bonus lo paga PayFirstPlaceBonus quando arriva il secondo.
+    # Restituisce true se i premi pieni sono stati pagati (entro il limite orario).
+    Finish<public>(Player:player, Kind:challenge_kind, Score:int, Place:int, Finishers:int):logic =
         if (not IsPresent[Player]):
-            return
+            return false
         Title := ChallengeKindTitle(Kind)
         if (Score <= 0):
             Progression.ShowMessage(Player, Title, "Nessuna ancora raccolta: nessun premio")
-            return
+            return false
         ScoreText := ChallengeScoreText(Kind, Score)
         OldBest := Progression.GetChallengeBest(Player, Kind)
         var IsRecord:logic = false
@@ -247,6 +257,18 @@ challenge_hub_device<public> := class(creative_device):
             else:
                 Progression.ShowMessage(Player, Title, "{ScoreText}. Premi finiti per quest'ora: riprova piu tardi")
         Print("[Sfide] {Progression.PlayerTag(Player)}: {Title} finita, {ScoreText}, posto {Place}/{Finishers}, record {if (IsRecord?) then "si" else "no"}, premi {if (Rewarded?) then "si" else "no"}")
+        Rewarded
+
+    # Bonus del 1° posto di un percorso, pagato quando arriva il secondo. Non conta come sfida in piu nel limite
+    # orario: chi lo chiama lo fa solo se l'arrivo del primo era stato premiato (Finish = true).
+    PayFirstPlaceBonus<public>(Player:player, Kind:challenge_kind):void =
+        if (IsPresent[Player]):
+            Progression.AddRewardWithTitle(Player, ChallengeRewardFirstPlace, 0, "1° POSTO!")
+            Print("[Sfide] {Progression.PlayerTag(Player)}: bonus 1° posto {ChallengeKindTitle(Kind)}")
+
+    # Chi e in sfida ha eliminato qualcuno (giocatore o Ombra): gara annullata. Chiamato anche da progression_manager.
+    VoidForElimination<public>(Player:player):void =
+        ForceOut(Player, "GARA ANNULLATA", "In sfida niente armi")
 
     # -----------------------------------------------------------------------
     # Interno
@@ -300,9 +322,4 @@ challenge_hub_device<public> := class(creative_device):
         if (Victim := Result.EliminatedCharacter.GetAgent[], VictimPlayer := player[Victim], IsInChallenge[VictimPlayer]):
             ForceOut(VictimPlayer, "RITIRATO", "Sei stato eliminato")
         if (Killer := Result.EliminatingCharacter?, KillerAgent := Killer.GetAgent[], KillerPlayer := player[KillerAgent], IsInChallenge[KillerPlayer]):
-            ForceOut(KillerPlayer, "GARA ANNULLATA", "In sfida niente armi")
-
-    OnGuardEliminated(Data:tuple(player, guard_zone)):void =
-        Player := Data(0)
-        if (IsInChallenge[Player]):
-            ForceOut(Player, "GARA ANNULLATA", "In sfida niente armi")
+            VoidForElimination(KillerPlayer)
