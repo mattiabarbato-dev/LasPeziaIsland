@@ -410,6 +410,16 @@ quest_manager_device<public> := class(creative_device):
         if (VehicleId.Length > 0, Quest := ActiveQuestOf[Player], Quest.Kind = quest_kind.RentVehicle, Quest.PointId = VehicleId):
             Advance(Player, Quest, 1)
 
+    # Una sfida finita (Score = centesimi di secondo per Rush/Regata, ancore per la Caccia).
+    # Per ora solo registro: nessuna missione collegata (le missioni sulle sfide verranno dopo).
+    NotifyChallengeFinished<public>(Player:player, Kind:challenge_kind, Score:int):void =
+        KindName:string =
+            case (Kind):
+                challenge_kind.Rush => "rush"
+                challenge_kind.Regata => "regata"
+                challenge_kind.Hunt => "caccia"
+        Print("[{LogTag}] {Progression.PlayerTag(Player)}: sfida {KindName} finita, punteggio {Score}")
+
     # Un boss sconfitto ("boss_faro", "boss_garibaldi", "boss_verdi"): registra l'id (sblocca l'arma del boss nel
     # negozio) e fa avanzare una missione DefeatBoss della stessa zona.
     NotifyBossDefeated<public>(Player:player, BossId:string):void =

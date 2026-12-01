@@ -215,7 +215,7 @@ progression_manager<public> := class(creative_device):
         Old := GetProgressionData(Player)
         if (Old.GaribaldiUnlocked?):
             return false
-        NewData := BuildProgressionData(Old.Anchors, Old.Reputation, true, Old.CompletedQuests, Old.GuardsEliminated, Old.BossDefeats, Old.VerdiUnlocked, Old.ActiveQuest, Old.ActiveQuestProgress)
+        NewData := BuildProgressionData(Old.Anchors, Old.Reputation, true, Old.CompletedQuests, Old.GuardsEliminated, Old.BossDefeats, Old.VerdiUnlocked, Old.ActiveQuest, Old.ActiveQuestProgress, Old.RushBestCs, Old.RegataBestCs, Old.HuntBest)
         Ok := WriteAndVerify(Player, NewData)
         if (Ok?):
             Print("[Progressione] {PlayerTag(Player)}: Piazza Garibaldi sbloccata")
@@ -227,7 +227,7 @@ progression_manager<public> := class(creative_device):
             return GetProgressionData(Player).BossDefeats
         Old := GetProgressionData(Player)
         NewDefeats := ClampInt(Old.BossDefeats + 1, 0, MaxBossDefeats)
-        NewData := BuildProgressionData(Old.Anchors, Old.Reputation, Old.GaribaldiUnlocked, Old.CompletedQuests, Old.GuardsEliminated, NewDefeats, Old.VerdiUnlocked, Old.ActiveQuest, Old.ActiveQuestProgress)
+        NewData := BuildProgressionData(Old.Anchors, Old.Reputation, Old.GaribaldiUnlocked, Old.CompletedQuests, Old.GuardsEliminated, NewDefeats, Old.VerdiUnlocked, Old.ActiveQuest, Old.ActiveQuestProgress, Old.RushBestCs, Old.RegataBestCs, Old.HuntBest)
         Ok := WriteAndVerify(Player, NewData)
         Saved := GetProgressionData(Player)
         Print("[Progressione] {PlayerTag(Player)}: boss sconfitti {Old.BossDefeats} -> {Saved.BossDefeats}, scrittura {if (Ok?) then "OK" else "FALLITA"}")
@@ -246,7 +246,7 @@ progression_manager<public> := class(creative_device):
         Old := GetProgressionData(Player)
         if (Old.VerdiUnlocked?):
             return false
-        NewData := BuildProgressionData(Old.Anchors, Old.Reputation, Old.GaribaldiUnlocked, Old.CompletedQuests, Old.GuardsEliminated, Old.BossDefeats, true, Old.ActiveQuest, Old.ActiveQuestProgress)
+        NewData := BuildProgressionData(Old.Anchors, Old.Reputation, Old.GaribaldiUnlocked, Old.CompletedQuests, Old.GuardsEliminated, Old.BossDefeats, true, Old.ActiveQuest, Old.ActiveQuestProgress, Old.RushBestCs, Old.RegataBestCs, Old.HuntBest)
         Ok := WriteAndVerify(Player, NewData)
         if (Ok?):
             Print("[Progressione] {PlayerTag(Player)}: Piazza Verdi sbloccata")
@@ -270,7 +270,7 @@ progression_manager<public> := class(creative_device):
         Old := GetProgressionData(Player)
         if (QuestId.Length = 0 or QuestId.Length > MaxQuestIdLength or Old.CompletedQuests.Length >= MaxCompletedQuests):
             return false
-        NewData := BuildProgressionData(Old.Anchors, Old.Reputation, Old.GaribaldiUnlocked, Old.CompletedQuests + array{QuestId}, Old.GuardsEliminated, Old.BossDefeats, Old.VerdiUnlocked, Old.ActiveQuest, Old.ActiveQuestProgress)
+        NewData := BuildProgressionData(Old.Anchors, Old.Reputation, Old.GaribaldiUnlocked, Old.CompletedQuests + array{QuestId}, Old.GuardsEliminated, Old.BossDefeats, Old.VerdiUnlocked, Old.ActiveQuest, Old.ActiveQuestProgress, Old.RushBestCs, Old.RegataBestCs, Old.HuntBest)
         WriteAndVerify(Player, NewData)
 
     # -----------------------------------------------------------------------
@@ -286,19 +286,42 @@ progression_manager<public> := class(creative_device):
         if (QuestId.Length = 0 or QuestId.Length > MaxQuestIdLength):
             return false
         Old := GetProgressionData(Player)
-        NewData := BuildProgressionData(Old.Anchors, Old.Reputation, Old.GaribaldiUnlocked, Old.CompletedQuests, Old.GuardsEliminated, Old.BossDefeats, Old.VerdiUnlocked, QuestId, 0)
+        NewData := BuildProgressionData(Old.Anchors, Old.Reputation, Old.GaribaldiUnlocked, Old.CompletedQuests, Old.GuardsEliminated, Old.BossDefeats, Old.VerdiUnlocked, QuestId, 0, Old.RushBestCs, Old.RegataBestCs, Old.HuntBest)
         WriteAndVerify(Player, NewData)
 
     SetActiveQuestProgress<public>(Player:player, Progress:int):logic =
         if (IsProgressFrozen[Player]):
             return false
         Old := GetProgressionData(Player)
-        NewData := BuildProgressionData(Old.Anchors, Old.Reputation, Old.GaribaldiUnlocked, Old.CompletedQuests, Old.GuardsEliminated, Old.BossDefeats, Old.VerdiUnlocked, Old.ActiveQuest, ClampInt(Progress, 0, MaxAnchors))
+        NewData := BuildProgressionData(Old.Anchors, Old.Reputation, Old.GaribaldiUnlocked, Old.CompletedQuests, Old.GuardsEliminated, Old.BossDefeats, Old.VerdiUnlocked, Old.ActiveQuest, ClampInt(Progress, 0, MaxAnchors), Old.RushBestCs, Old.RegataBestCs, Old.HuntBest)
         WriteAndVerify(Player, NewData)
 
     ClearActiveQuest<public>(Player:player):logic =
         Old := GetProgressionData(Player)
-        NewData := BuildProgressionData(Old.Anchors, Old.Reputation, Old.GaribaldiUnlocked, Old.CompletedQuests, Old.GuardsEliminated, Old.BossDefeats, Old.VerdiUnlocked, "", 0)
+        NewData := BuildProgressionData(Old.Anchors, Old.Reputation, Old.GaribaldiUnlocked, Old.CompletedQuests, Old.GuardsEliminated, Old.BossDefeats, Old.VerdiUnlocked, "", 0, Old.RushBestCs, Old.RegataBestCs, Old.HuntBest)
+        WriteAndVerify(Player, NewData)
+
+    # -----------------------------------------------------------------------
+    # Record delle sfide (0 = nessun record; tempi in centesimi di secondo, Caccia in ancore)
+    # -----------------------------------------------------------------------
+
+    GetChallengeBest<public>(Player:player, Kind:challenge_kind)<transacts>:int =
+        Data := GetProgressionData(Player)
+        case (Kind):
+            challenge_kind.Rush => Data.RushBestCs
+            challenge_kind.Regata => Data.RegataBestCs
+            challenge_kind.Hunt => Data.HuntBest
+
+    # Scrive il record della sfida (chi chiama decide se e migliore). true se la scrittura e riuscita.
+    SetChallengeBest<public>(Player:player, Kind:challenge_kind, Value:int):logic =
+        if (IsProgressFrozen[Player]):
+            return false
+        Old := GetProgressionData(Player)
+        V := ClampInt(Value, 0, MaxChallengeBest)
+        NewRush := if (Kind = challenge_kind.Rush) then V else Old.RushBestCs
+        NewRegata := if (Kind = challenge_kind.Regata) then V else Old.RegataBestCs
+        NewHunt := if (Kind = challenge_kind.Hunt) then V else Old.HuntBest
+        NewData := BuildProgressionData(Old.Anchors, Old.Reputation, Old.GaribaldiUnlocked, Old.CompletedQuests, Old.GuardsEliminated, Old.BossDefeats, Old.VerdiUnlocked, Old.ActiveQuest, Old.ActiveQuestProgress, NewRush, NewRegata, NewHunt)
         WriteAndVerify(Player, NewData)
 
     # Con una riga impostata il pannello mostra quella al posto del passo della storia.
@@ -325,7 +348,7 @@ progression_manager<public> := class(creative_device):
         NewAnchors := ClampInt(Old.Anchors + DeltaAnchors, 0, MaxAnchors)
         NewReputation := ClampInt(Old.Reputation + DeltaReputation, 0, MaxReputation)
         NewGuards := if (IsGuardKill?) then Old.GuardsEliminated + 1 else Old.GuardsEliminated
-        NewData := BuildProgressionData(NewAnchors, NewReputation, Old.GaribaldiUnlocked, Old.CompletedQuests, NewGuards, Old.BossDefeats, Old.VerdiUnlocked, Old.ActiveQuest, Old.ActiveQuestProgress)
+        NewData := BuildProgressionData(NewAnchors, NewReputation, Old.GaribaldiUnlocked, Old.CompletedQuests, NewGuards, Old.BossDefeats, Old.VerdiUnlocked, Old.ActiveQuest, Old.ActiveQuestProgress, Old.RushBestCs, Old.RegataBestCs, Old.HuntBest)
         Ok := WriteAndVerify(Player, NewData)
         # Il pannello mostra SEMPRE il valore riletto dalla weak_map, non quello calcolato:
         # se la scrittura non ha effetto lo si vede subito a schermo e nel registro.

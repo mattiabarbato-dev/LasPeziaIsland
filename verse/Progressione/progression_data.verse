@@ -23,6 +23,8 @@ MaxReputation<public>:int = 9999999
 MaxCompletedQuests<public>:int = 96
 MaxQuestIdLength<public>:int = 32
 MaxBossDefeats<public>:int = 999999
+# Tetto dei record delle sfide (centesimi di secondo / ancore).
+MaxChallengeBest<public>:int = 99999999
 
 # Versione corrente della struttura dei dati. Va aumentata quando cambia il significato
 # di un campo (i campi nuovi si aggiungono sempre con un valore predefinito).
@@ -61,6 +63,14 @@ progression_data<public> := class<final><persistable>:
     # Campi aggiunti in fondo con valore predefinito: i salvataggi precedenti restano leggibili.
     ActiveQuest<public>:string = ""
     ActiveQuestProgress<public>:int = 0
+    # 2026-11-30 (sfide): record per sfida. Tempi in centesimi di secondo (Morin Rush, Regata), ancore (Caccia).
+    # 0 = nessun record. Campi aggiunti in fondo con valore predefinito: i salvataggi precedenti restano leggibili.
+    RushBestCs<public>:int = 0
+    RegataBestCs<public>:int = 0
+    HuntBest<public>:int = 0
+
+# Le sfide dell'isola (usato da progression_manager e challenge.verse).
+challenge_kind<public> := enum{Rush, Regata, Hunt}
 
 # Costruisce un record con TUTTI i campi espliciti.
 # NON usare un costruttore di copia <constructor> con campi "sovrascritti" nell'archetipo:
@@ -76,7 +86,10 @@ BuildProgressionData<public>(
     InBossDefeats:int,
     InVerdiUnlocked:logic,
     InActiveQuest:string,
-    InActiveQuestProgress:int
+    InActiveQuestProgress:int,
+    InRushBestCs:int,
+    InRegataBestCs:int,
+    InHuntBest:int
 )<transacts>:progression_data =
     progression_data:
         Version := ProgressionDataVersion
@@ -89,6 +102,9 @@ BuildProgressionData<public>(
         VerdiUnlocked := InVerdiUnlocked
         ActiveQuest := InActiveQuest
         ActiveQuestProgress := InActiveQuestProgress
+        RushBestCs := InRushBestCs
+        RegataBestCs := InRegataBestCs
+        HuntBest := InHuntBest
 
 # La mappa persistente: una voce per giocatore, salvata automaticamente da Fortnite.
 var SavedProgression:weak_map(player, progression_data) = map{}

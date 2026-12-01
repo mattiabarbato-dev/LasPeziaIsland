@@ -292,6 +292,18 @@ vehicle_rental_device<public> := class(creative_device):
             Slot
         Found[0]
 
+    # Sfide: riesce se Player e a bordo del proprio mezzo noleggiato di tipo Kind (tracciato da
+    # AgentEntersVehicleEvent/AgentExitsVehicleEvent degli spawner: RenterInside).
+    IsDriving<public>(Player:player, Kind:int)<transacts><decides>:void =
+        Slot := FindRentedBy[Player, Kind]
+        Slot.RenterInside?
+
+    # Riesce se Player e a bordo di un qualsiasi mezzo noleggiato.
+    IsDrivingAny<public>(Player:player)<transacts><decides>:void =
+        Found := for (Slot : Slots, Slot.IsRentedBy[Player], Slot.RenterInside?):
+            Slot
+        Found.Length > 0
+
     # Interrogazioni per il menu di Gino.
     # Riesce se Player ha già un mezzo di tipo Kind a noleggio.
     HasRental<public>(Player:player, Kind:int)<transacts><decides>:void =
