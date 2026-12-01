@@ -7,6 +7,10 @@ Regole, paesaggio e metriche: vedi `CLAUDE.md`.
 ---
 
 ## Punto di ripresa (aggiornato 2026-11-19, fine seconda sessione)
+**2026-12-01 - Sfide, posa (Task 4):** in editor `Sfide_Hub`, `Sfide_Rush` (9 tappe dal ponte al faro) e `Sfide_Regata` (10 anelli in acqua: pontili, ponte,
+faro), cartelli e segnalini, Outliner `Gioco/Sfide/{Hub,Rush,Regata}`; mesh `SM_Sfide_Anello`/`SM_Sfide_Ancora` in `LaSpezia/Sfide`. Build Verse 0 errori,
+salvato, attori 1111. Niente provato in gioco. Dettagli `docs/uefn_arte.md` "Sfide: Rush e Regata". **Aperti:** 4 temporanei `LaSpezia/_Temp/TMP_Sfide_*`
+da cancellare con conferma; barche ormeggiate senza collisione (il motoscafo le attraversa).
 **2026-11-30 - correzioni per console:** Gino, missioni (Nonna Pina e bacheche), Gianni e tastierino della modalita prova ora usano il popup nativo
 (controller su console), modulo comune `popup_menu.verse` + 32 popup in `Gioco/Menu`; scrivania sopra la fontana di Garibaldi nascosta; la modalita prova non
 ferma piu i progressi; 10 ripari in Piazza Garibaldi. Build Verse 0 errori, niente provato in gioco: lista prove in `docs/design_progressione.md`

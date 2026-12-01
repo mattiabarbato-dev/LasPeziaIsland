@@ -5294,3 +5294,78 @@ Task 7 (uefn-builder). Nessuna sessione di gioco avviata, nessun attore cancella
 - **Sbocchi:** nessun riparo oltre il perimetro della piazza (X 26100-30500, Y -147975..-152800); gli sbocchi di Prione, Viale, Spallanzani, Fiume e Torino restano liberi, il varco dell'arrivo anche. Primo tentativo di Fioriera_03 a (30200; -151600) scartato: era dietro la facciata H (trace a +2,8 m a 4 m).
 - Catture (SceneCapture, Lit): `docs/qa/uefn_garibaldi_ripari.png` (dall'alto, 1600 x 900), `uefn_garibaldi_ripari_arrivo.png` (dall'arrivo, occhi a 1,70 m, verso la fontana). Riserva sulla luce come al §53.D (render dell'editor senza GI completa).
 - Aperto: `LaSpezia/_Temp/TMP7_*` (4 asset temporanei, nessun referencer) da cancellare con conferma. Memory Calculation non rilevata (richiede avvio del gioco, vietato): peso aggiunto stimato < 0,2 MB (6 FBX 26-49 KB, nessuna texture).
+
+## Sfide: Rush e Regata (2026-12-01)
+
+Task 4 del piano Sfide (uefn-builder). Nessuna sessione di gioco avviata, nessun attore né asset cancellato. Attori **1054 -> 1111** (+57).
+Build Verse **0 errori** (solo gli 8 avvisi noti di `passante_behavior.verse`). Salvataggio: 61 pacchetti mappa + 9 di contenuto sporchi, poi **0**;
+57 file OFPA nuovi in `__ExternalActors__` (riletti dal disco: un file per ogni attore `Sfide_*`, riferimenti dell'hub e voci `Checkpoints_*` / `CheckpointBeacons_*` presenti).
+
+### A. Asset (`LaSpezia/Sfide`, metodo §12, Nanite off)
+| Asset | Tri LOD0/1/2 | Bbox (uu) | Collisione | Materiale |
+|---|---|---|---|---|
+| `SM_Sfide_Anello` | 1024 / 512 / 160 | X ±250 · Y ±250 · Z −17..33 (anello piatto, foro 4 m) | 12 convessi (UCX), semplice come complessa | `MI_Sfide_Anello` (`M_Morin_Master_PBR`, BaseColor `T_Sfide_Anello_D` 128 × 8 a bande, Roughness_Mult 0,7) |
+| `SM_Sfide_Ancora` | 668 / 336 / 166 | X ±29,5 · Y ±22,2 · Z 0,2..78 | **nessuna** (tolto il convesso automatico, come da Blender) | `MI_Sfide_Ancora` (`M_Morin_Master_Emissivo`, Colore 1,0/0,70/0,15, Emissivo 0,35, Roughness 0,3) |
+- Soglie LOD 1,0 / 0,2 / 0,08, MinLOD Low/Medium 2. `IsNaniteMesh` dell'MCP risponde True anche per mesh con Nanite spento (anche per il gazebo di Garibaldi): fa fede `nanite_settings.enabled = False`.
+- Temporanei `LaSpezia/_Temp/TMP_Sfide_{Anello,Ancora}_LOD{1,2}` (4): da cancellare solo con conferma. L'import FBX ha creato `exports/sfide/SM_Sfide_Anello.fbm/` (texture estratta dall'FBX): non committata.
+
+### B. Device Verse (`VerseDevice_C`, Visibile in gioco NO)
+| Attore | Posizione | Collegamenti (riletti) |
+|---|---|---|
+| `Sfide_Hub` (`challenge_hub_device`, `Gioco/Sfide/Hub`) | (2650, −11150, 15) | Progression `Progressione_Manager`, Quests `Missioni_Manager`, Rental `Noleggio_Manager`, TestMode `ModalitaProva_Manager` |
+| `Sfide_Rush` (`challenge_course_device`, `Gioco/Sfide/Rush`) | (3250, −11150, 15) | Hub `Sfide_Hub`, Kind Rush, Title "MORIN RUSH", StartVolume `Sfide_Rush_Partenza`, Checkpoints `Sfide_Rush_Tappa_01..09`, CheckpointBeacons `Sfide_Rush_Faro_01..09` (9/9, stesso ordine), MaxSeconds 180, RequireBoat false |
+| `Sfide_Regata` (`challenge_course_device`, `Gioco/Sfide/Regata`) | (3550, −11150, 15) | Hub `Sfide_Hub`, Kind Regata, Title "REGATA", StartVolume `Sfide_Regata_Partenza`, Checkpoints `Sfide_Regata_Tappa_01..10`, CheckpointBeacons `Sfide_Regata_Faro_01..10` (10/10), MaxSeconds 240, RequireBoat true |
+- **Array di device:** `SetDeviceProperty` rifiuta `[]volume_device` e `[]beacon_device` (come per `Popups`, vedi `docs/design_progressione.md`). Scritti da Python:
+  per ogni voce `unreal.new_object(volume_device | beacon_device, oggetto_verse, '__verse_0xFA6B308F_Checkpoints_<i>' | '__verse_0xC3DD29CC_CheckpointBeacons_<i>')`,
+  `SavedActor` = attore, poi `set_editor_property` della lista sull'oggetto `...Progressione-challenge_course_device_0`, in transazione con `modify()`.
+  I nomi `__verse_0x..._*` si leggono dal messaggio d'errore di `SetDeviceProperty`. Riletti con `GetDeviceProperties` (risolvendo `SavedActor`). Stessa via per `AnchorVolumes` della Caccia (Task 5).
+
+### C. Volumi e segnalatori
+- **Volume** (`PID_CP_Devices_Volume`): Larghezza/Profondità in tessere da 512 uu, Altezza in unità da 384 uu; il volume parte da Z attore −192.
+  Visibile in gioco NO, eventi giocatore e veicolo attivi (predefiniti).
+- **Segnalatori** (`PID_Device_Beacon`) configurati come `Obiettivo_Faro_*`: Segnalatore PARTICELLA, stile FASCIO DI LUCE, Visibilità squadra NESSUNO
+  (li accende Verse con `AddToShowList`), colore diretto: Rush azzurro (0,2; 0,85; 1,0), Regata rosso-arancio (1,0; 0,3; 0,1), per distinguerli dai fasci oro
+  degli obiettivi. Rush 3 m sotto il suolo, Regata a Z −300 (2 m sotto il pelo dell'acqua).
+
+### D. Morin Rush (a piedi, `Gioco/Sfide/Rush`)
+| Attore | Centro (X, Y) | Volume (m) | Z volume | Note |
+|---|---|---|---|---|
+| `Sfide_Rush_Partenza` | (300, −500) | 6 × 6 × 3 | −49..251 | imbocco del ponte, masselli del molo d'accesso (suolo Z 1) |
+| `Sfide_Rush_Tappa_01..06` | X 3000, 13000, 24000, 34000, 44000, 53000; Y −8450 | 9 × 9 × 4 | −50..350 | camminamento (Y −8000..−8900, suolo Z 0): copre tutta la corsia |
+| `Sfide_Rush_Tappa_07` | (56250, −500) | 9 × 9 × 4 | −50..350 | radice del Molo Italia |
+| `Sfide_Rush_Tappa_08` | (56600, 20000) | 9 × 9 × 4 | −50..350 | gomito fra i due rami del molo |
+| `Sfide_Rush_Tappa_09` (arrivo) | (67400, 32600) | 9 × 9 × 4 | −38..362 | faro rosso (suolo Z 12) |
+- `Sfide_Rush_Faro_01..09` negli stessi X, Y a suolo −300. Cartello `Sfide_Rush_Cartello` (tabellone "MORIN RUSH - a piedi fino al faro", stile dei cartelli del noleggio,
+  distanza visuale 6) a (300, −500, 330); segnalino mappa `Sfide_Rush_Segnalino` "Morin Rush" a (300, −500, 250).
+- Percorso ~1,15 km. Sweep a capsula (r 40, +1 m) fra le tappe: liberi salvo il monumento all'ancora (X 225 m, si aggira), `Test_Forziere` vicino alla tappa 7
+  (per questo spostata a Y −500) e i ripari del ramo 2 (`Faro_Riparo_Barriera_03`), voluti.
+
+### E. Regata (motoscafo, `Gioco/Sfide/Regata`)
+Superficie Acqua V2 **Z −100** (volume −484..−100, Altezza zona 1,0; vedi §56), fondale Z −490. Anelli `SM_Sfide_Anello` come `FortStaticMeshActor` (duplicati da
+`Arte_Noleggio_Casotto`, mobilità Static, `can_be_damaged` False), **in piedi** (roll 90, yaw = rotta − 90) e **scala 2**: diametro 10 m, foro 8 m, centro sul pelo (Z −100),
+sommità 5 m sopra l'acqua, foro libero fino a +4 m. Volume nel foro 7 × 7 × 6,5 m (Z −350..300), yaw = rotta.
+| # | Centro (X, Y) | Rotta (yaw) | Zona |
+|---|---|---|---|
+| Partenza | (4100, −4800) | volume 12 × 12 × 6 m, Z −350..250 | davanti al noleggio di Gino, 15 m oltre i motoscafi (Y −6300) |
+| 1 | (10500, −500) | 0 | davanti alle teste dei pontili del porticciolo |
+| 2 | (12000, 6000) | 90 | lungo il pontile lungo della marina (barche da X 13800) |
+| 3 | (3500, 10300) | 180 | verso la campata libera del ponte (Y 9000-12000, 4,5 m d'aria sotto l'impalcato) |
+| 4 | (−5000, 6000) | −90 | specchio a ovest del ponte: giro e ritorno sotto la stessa campata |
+| 5 | (15500, 20000) | 90 | canale fra Mirabello e la marina, verso nord |
+| 6 | (30000, 25500) | 0 | lungo il pontile esterno della marina (Y 23000) |
+| 7 | (62500, 30500) | 60 | lato ovest del faro |
+| 8 | (68300, 34300) | 0 | a nord della testata (scogli fino a Y ~33600, barriera Y 35128) |
+| 9 | (70300, 30000) | −90 | lato est del faro (barriera X 72128); poi si torna attorno alla testata |
+| 10 (arrivo) | (6000, −1500) | −117 | 37 m dalla partenza |
+- `Sfide_Regata_Faro_01..10` al centro di ogni anello, Z −300. Cartello `Sfide_Regata_Cartello` ("REGATA - in motoscafo, giro del golfo") a (4100, −4800, 300), segnalino `Sfide_Regata_Segnalino` "Regata".
+- **Controlli:** per ogni anello trace lungo la rotta a Z −60/+100/+250 liberi (il foro è davvero il foro), trace dall'alto sul tubo a Z 402, fondale −490 sotto il centro.
+  Sweep a sfera r 250 a Z −20 e r 120 a Z +150 lungo la rotta con punti di passaggio (campata del ponte, canale, testata del faro): **nessun urto**.
+  La campata Y 13500-15500 **non** è navigabile (barche ormeggiate ai due lati) e Y ≤ 8500 è sopra il terrapieno: si usa solo Y 9000-12000.
+  Controllo visivo su catture dall'alto (15 uu/pixel, pixel classificati acqua/non acqua): nessuna barca, pontile o scoglio entro 8 m da un anello; la rotta è libera salvo l'impalcato (sopra).
+  **Le barche ormeggiate e i pontili ai lati del ponte non hanno collisione** (trace verticali li attraversano): un motoscafo ci passa dentro.
+- Percorso ~1,9 km. Catture: `docs/qa/uefn_sfide_rush.png`, `docs/qa/uefn_sfide_regata.png` (SceneCapture Lit ortografica dall'alto, città in alto, nord-est a destra; tappe e rotta disegnate sopra).
+
+### F. Da provare in gioco (utente)
+1. Rush: dal cerchio all'imbocco del ponte si parte, il fascio azzurro indica la tappa successiva, arrivo al faro entro 3 minuti (percorso ~1,15 km: al passo lento è al limite).
+2. Regata: col motoscafo di Gino nel volume di partenza; i 10 anelli si attraversano senza urtare il tubo; sotto il ponte (campata Y 9000-12000) passa il motoscafo col pilota.
+3. Leggibilità dei cartelli e dei segnalini sulla mappa.
