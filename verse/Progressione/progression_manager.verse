@@ -82,6 +82,19 @@ progression_manager<public> := class(creative_device):
     RegisterChallengeHub<public>(Hub:challenge_hub_device):void =
         set ChallengeHub = option{Hub}
 
+    # Riesce se Player sta partecipando a una sfida.
+    IsInChallenge<public>(Player:player)<transacts><decides>:void =
+        Hub := ChallengeHub?
+        Hub.IsInChallenge[Player]
+
+    # Se Player e in sfida annulla la gara (niente armi in sfida) e restituisce true; altrimenti false.
+    # Va chiamata fuori da condizioni `if`: ha effetti. Dopo l'annullo Player non e piu membro della sfida.
+    VoidChallengeIfIn<public>(Player:player):logic =
+        if (Hub := ChallengeHub?, Hub.IsInChallenge[Player]):
+            Hub.VoidForElimination(Player)
+            return true
+        false
+
     OnBegin<override>()<suspends>:void =
         Singles:[]tuple(guard_spawner_device, guard_zone) = array{
             (GuardSpawnerPasseggiataA, guard_zone.Passeggiata),

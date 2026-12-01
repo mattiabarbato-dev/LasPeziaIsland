@@ -172,6 +172,10 @@ boss_faro_device<public> := class(creative_device):
 
     OnBossDamaged(Result:device_ai_interaction_result):void =
         if (BossAlive?, Agent := Result.Source?, Player := player[Agent]):
+            # In sfida niente armi: gara annullata e nessun premio del boss (il danno non si registra).
+            Voided := Progression.VoidChallengeIfIn(Player)
+            if (Voided?):
+                return
             if (Fought[Player, BossLife]):
                 return
             if (set Damagers[Player] = BossLife):
@@ -184,8 +188,12 @@ boss_faro_device<public> := class(creative_device):
         set BossAlive = false
         Life := BossLife
         # Chi ha dato il colpo finale è sempre fra i premiati (anche se il suo danno non fosse arrivato prima).
-        if (Agent := Result.Source?, Killer := player[Agent], not Fought[Killer, Life]):
-            if (set Damagers[Killer] = Life) {}
+        # Se era in sfida la gara si annulla e non e premiato.
+        var KillerInChallenge:logic = false
+        if (Agent := Result.Source?, Killer := player[Agent]):
+            set KillerInChallenge = Progression.VoidChallengeIfIn(Killer)
+            if (not KillerInChallenge?, not Fought[Killer, Life]):
+                if (set Damagers[Killer] = Life) {}
         var Rewarded:int = 0
         for (Player -> DamageLife : Damagers, DamageLife = Life, Player.IsActive[]):
             RewardPlayer(Player)

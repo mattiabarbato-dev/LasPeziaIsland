@@ -4,7 +4,7 @@
 #   conto alla rovescia di ChallengeCountdownSeconds. Uscire dal volume prima dello zero toglie dalla fila; fila vuota =
 #   conto annullato, nessuna gara.
 # - Requisiti: RequireBoat = a bordo del proprio motoscafo noleggiato (Rental.IsDriving[Player, RentKindBoat]);
-#   altrimenti a piedi (nessun mezzo noleggiato guidato: not Rental.IsDrivingAny). Ricontrollati al VIA e durante la gara.
+#   altrimenti a piedi (nessun mezzo noleggiato guidato: not Rental.IsAboardAny (anche da passeggero)). Ricontrollati al VIA e durante la gara.
 # - Gara: ogni partenza crea una course_race indipendente (lista, orologio, tappa successiva per giocatore): mentre una
 #   gara e in corso la fila si riapre per un'altra. Le tappe vanno prese in ordine; a ogni concorrente si mostra solo il
 #   beacon della tappa successiva (AddToShowList/RemoveFromShowList, beacon con visibilita squadra NESSUNO).
@@ -281,7 +281,7 @@ challenge_course_device<public> := class(creative_device):
         if (RequireBoat?):
             if (Hub.Rental.IsDriving[Player, RentKindBoat]) then true else false
         else:
-            if (Hub.Rental.IsDrivingAny[Player]) then false else true
+            if (Hub.Rental.IsAboardAny[Player]) then false else true
 
     RequirementLine():string =
         if (RequireBoat?) then "Serve un motoscafo: noleggialo da Gino" else "Questa sfida si fa a piedi: scendi dal mezzo"

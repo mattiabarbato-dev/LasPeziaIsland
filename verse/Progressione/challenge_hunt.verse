@@ -110,7 +110,7 @@ challenge_hunt_device<public> := class(creative_device):
             if (Hub.IsInChallenge[Player]):
                 Hub.Progression.ShowMessage(Player, Title, "Sei gia in una sfida: finiscila prima")
                 return
-            if (Hub.Rental.IsDrivingAny[Player]):
+            if (Hub.Rental.IsAboardAny[Player]):
                 Hub.Progression.ShowMessage(Player, Title, "Questa sfida si fa a piedi: scendi dal mezzo")
                 return
             # Mai `not Hub.TryJoin[...]`: `not` annulla gli effetti (iscrizione, invulnerabilita) anche se riesce.
@@ -173,7 +173,7 @@ challenge_hunt_device<public> := class(creative_device):
     StartHunt(Starters:[]player):void =
         var Racers:[]player = array{}
         for (Player : Starters):
-            if (Hub.IsInChallenge[Player], not Hub.Rental.IsDrivingAny[Player]):
+            if (Hub.IsInChallenge[Player], not Hub.Rental.IsAboardAny[Player]):
                 set Racers += array{Player}
             else if (Hub.IsInChallenge[Player]):
                 Hub.Leave(Player)
@@ -243,7 +243,7 @@ challenge_hunt_device<public> := class(creative_device):
             LeftText := ChallengeFormatTime(ChallengeCentis(Left))
             for (Player -> Score : Scores):
                 # Caccia a piedi: chi sale su un mezzo noleggiato e ritirato (come nella Rush).
-                if (Hub.Rental.IsDrivingAny[Player]):
+                if (Hub.Rental.IsAboardAny[Player]):
                     DropHunter(Player)
                     Hub.Leave(Player)
                     Hub.Progression.ShowMessage(Player, "RITIRATO", "Gara a piedi: sei salito su un mezzo")

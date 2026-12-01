@@ -304,6 +304,13 @@ vehicle_rental_device<public> := class(creative_device):
             Slot
         Found.Length > 0
 
+    # Riesce se Player e a bordo di un qualsiasi mezzo noleggiato, anche come passeggero di un amico
+    # (occupanti reali del mezzo di ogni posto, non solo il noleggiatore).
+    IsAboardAny<public>(Player:player)<transacts><decides>:void =
+        Found := for (Slot : Slots, Vehicle := Slot.Spawner.Vehicle?, IsAgentIn[Player, Vehicle.GetOccupants()]):
+            Slot
+        Found.Length > 0
+
     # Interrogazioni per il menu di Gino.
     # Riesce se Player ha già un mezzo di tipo Kind a noleggio.
     HasRental<public>(Player:player, Kind:int)<transacts><decides>:void =
