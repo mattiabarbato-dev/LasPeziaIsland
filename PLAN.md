@@ -7,6 +7,10 @@ Regole, paesaggio e metriche: vedi `CLAUDE.md`.
 ---
 
 ## Punto di ripresa (aggiornato 2026-11-19, fine seconda sessione)
+**2026-12-01 - Sfide, Caccia alle ancore (Task 5):** `Sfide_Caccia` (12 ancore attive su 30, 90 s) con partenza `Sfide_Caccia_Partenza` dietro il gazebo
+(4050, −9950), cartello, 30 volumi 2,56 × 2,56 × 2,5 m e 30 ancore `BP_Sfide_Ancora` (Blueprint `BuildingProp` = creative_prop) su camminamento (ai lati),
+corridoi fra le palme e prato dei Giardini a Mare, X 13-250 m; Outliner `Gioco/Sfide/Caccia`. Build Verse 0 errori, salvato, attori 1174. Niente provato
+in gioco. Dettagli `docs/uefn_arte.md` "Sfide: Caccia alle ancore"; cattura `docs/qa/uefn_sfide_caccia.png`.
 **2026-12-01 - Sfide, posa (Task 4):** in editor `Sfide_Hub`, `Sfide_Rush` (9 tappe dal ponte al faro) e `Sfide_Regata` (10 anelli in acqua: pontili, ponte,
 faro), cartelli e segnalini, Outliner `Gioco/Sfide/{Hub,Rush,Regata}`; mesh `SM_Sfide_Anello`/`SM_Sfide_Ancora` in `LaSpezia/Sfide`. Build Verse 0 errori,
 salvato, attori 1111. Niente provato in gioco. Dettagli `docs/uefn_arte.md` "Sfide: Rush e Regata". **Aperti:** 4 temporanei `LaSpezia/_Temp/TMP_Sfide_*`

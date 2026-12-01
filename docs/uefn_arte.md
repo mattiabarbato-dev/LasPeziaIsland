@@ -5369,3 +5369,83 @@ sommità 5 m sopra l'acqua, foro libero fino a +4 m. Volume nel foro 7 × 7 × 6
 1. Rush: dal cerchio all'imbocco del ponte si parte, il fascio azzurro indica la tappa successiva, arrivo al faro entro 3 minuti (percorso ~1,15 km: al passo lento è al limite).
 2. Regata: col motoscafo di Gino nel volume di partenza; i 10 anelli si attraversano senza urtare il tubo; sotto il ponte (campata Y 9000-12000) passa il motoscafo col pilota.
 3. Leggibilità dei cartelli e dei segnalini sulla mappa.
+
+## Sfide: Caccia alle ancore (2026-12-01)
+
+Task 5 del piano Sfide (uefn-builder). Nessuna sessione di gioco avviata, nessun attore né asset cancellato. Attori **1111 -> 1174** (+63).
+Build Verse **0 errori** (solo gli 8 avvisi noti di `passante_behavior.verse`). Salvataggio: 66 pacchetti mappa sporchi, poi **0 / 0**; 63 file OFPA nuovi
+(il file di `Sfide_Caccia` contiene 30 voci `AnchorVolumes_*` e 30 `AnchorProps_*`).
+
+### A. Ancora come `creative_prop`: Blueprint `BuildingProp`
+- Un `StaticMeshActor`/`FortStaticMeshActor` **non** è un `creative_prop`. In UEFN un mesh personalizzato diventa prop creando una **classe Blueprint con
+  genitore `BuildingProp`** e assegnando il mesh nei suoi valori predefiniti. Fatto da Python:
+  `BlueprintFactory` (`parent_class = unreal.BuildingProp`) -> `LaSpezia/Sfide/BP_Sfide_Ancora`; sul CDO `static_mesh = SM_Sfide_Ancora`,
+  `can_be_damaged False`, `no_collision`/`no_pawn_collision`/`no_camera_collision`/`no_weapon_collision`/`no_projectile_collision` True, profilo del
+  `StaticMeshComponent` `NoCollision`; `BlueprintEditorLibrary.compile_blueprint`, salvato. Gli attori posati sono `BP_Sfide_Ancora_C` (`isinstance BuildingProp`),
+  collisione del mesh **NO_COLLISION** (riletta).
+- **Nascoste all'avvio:** le nasconde Verse (`OnBegin` -> `HideAllAnchors()`, poi `Show()` solo delle 12 attive al VIA, `Hide()` a presa e a fine gara).
+  Nessuna opzione "nascosto all'avvio" impostata sull'attore (con `hidden in game` il `Show()` di Verse potrebbe non bastare). Possibile un istante visibili
+  al caricamento prima di `OnBegin`: da guardare in gioco.
+- Scala attori **1,5** (ancora alta ~1,2 m, sollevata 30 cm dal suolo, yaw variato), materiale `MI_Sfide_Ancora` oro emissivo del Task 4.
+
+### B. Collegamenti (`Sfide_Caccia`, `challenge_hunt_device`, `Gioco/Sfide/Caccia`, (3850, −11150, 15), Visibile in gioco NO)
+- Hub `Sfide_Hub`, StartVolume `Sfide_Caccia_Partenza`, ActiveCount 12, DurationSeconds 90 con `SetDeviceProperty`.
+- Array: `SetDeviceProperty` rifiuta sia `volume_device` sia il Blueprint come `Devices_creative_prop` ("not valid ... for property"). Scritti come nel Task 4:
+  `unreal.new_object(/CRD_Volume/_Verse.volume_device, oggetto, '__verse_0xF6C5AAB6_AnchorVolumes_<i>')` e
+  `unreal.new_object(/VerseDevices/_Verse/VNI/VerseDevices.Devices_creative_prop, oggetto, '__verse_0xFB558897_AnchorProps_<i>')`, `SavedActor` = attore,
+  liste assegnate a `...Progressione-challenge_hunt_device_0` in transazione con `modify()`.
+- **Riletti** con `GetDeviceProperties` (risolvendo `SavedActor`): 30/30, voce i = `Sfide_Caccia_Volume_<i>` e `Sfide_Caccia_Ancora_<i>`, stessa X/Y. Riletti anche dopo la Build.
+
+### C. Partenza e cartello
+- `Sfide_Caccia_Partenza` (duplicato di `Sfide_Rush_Partenza`): (4050, −9950), **4 × 4 × 3 m** (0,78125 tessere), Z −35..265, nel corridoio fra le aiuole
+  delle palme subito dietro il gazebo (il `Missioni_Volume_gazebo` finisce a Y −9614: nessuna sovrapposizione). Sta dentro `Zona_Sicura_Spawn` (mutatore dello spawn).
+- `Sfide_Caccia_Cartello` (duplicato di `Sfide_Rush_Cartello`): "CACCIA ALLE ANCORE - 90 s, a piedi" a (4050, −9950, 345). Nessun segnalino mappa (non richiesto).
+- Componenti dei device controllati col §60.A: 0 disallineati.
+
+### D. Punti ancora (`Gioco/Sfide/Caccia/Volumi` e `/Ancore`)
+Volume 0,5 × 0,5 tessere × 0,651 (2,56 × 2,56 × 2,5 m), Z suolo −50..suolo +200 (attore a suolo +142). Ancora a suolo +30. Suolo da line trace.
+| # | X, Y | Suolo (Z) | Zona |
+|---|---|---|---|
+| 01 | 1300, −8150 | Blockout_Passeggiata (0) | camminamento lato mare |
+| 02 | 2100, −8800 | Camminamento (0) | lato città, 3,3 m prima della tappa Rush 1 |
+| 03 | 5000, −8780 | Camminamento (0) | lato città |
+| 04 | 6500, −9050 | FasciaPalme (15) | corridoio anteriore palme |
+| 05 | 7500, −8200 | Camminamento (0) | lato mare |
+| 06 | 8000, −9650 | FasciaPalme (15) | corridoio fra i filari |
+| 07 | 9500, −11300 | Pav_Chiosco (15) | piazzola del chiosco |
+| 08 | 9500, −9050 | FasciaPalme (15) | corridoio anteriore |
+| 09 | 10000, −8780 | Camminamento (0) | lato città |
+| 10 | 11500, −9650 | FasciaPalme (15) | fra i filari |
+| 11 | 11800, −10350 | Viale_Prato (8) | prato Giardini a Mare |
+| 12 | 13300, −10450 | Viale_Prato (8) | prato |
+| 13 | 14000, −9050 | FasciaPalme (15) | corridoio anteriore |
+| 14 | 14500, −11450 | Viale_Prato (8) | prato, dietro le siepi |
+| 15 | 15500, −8200 | Camminamento (0) | lato mare |
+| 16 | 16500, −10500 | Viale_Prato (8) | prato |
+| 17 | 16500, −9650 | FasciaPalme (15) | fra i filari |
+| 18 | 18000, −8780 | Camminamento (0) | lato città |
+| 19 | 19000, −11450 | Viale_Prato (8) | prato, dietro le siepi |
+| 20 | 19000, −9050 | FasciaPalme (15) | corridoio anteriore |
+| 21 | 20000, −10975 | Viale_Prato (8) | varco fra le siepi di bosso |
+| 22 | 20500, −8200 | Camminamento (0) | lato mare |
+| 23 | 21000, −10500 | Viale_Prato (8) | prato |
+| 24 | 21500, −9650 | FasciaPalme (15) | fra i filari |
+| 25 | 22300, −8780 | Camminamento (0) | lato città |
+| 26 | 23000, −11450 | Viale_Prato (8) | prato, dietro le siepi |
+| 27 | 23500, −9050 | FasciaPalme (15) | corridoio anteriore |
+| 28 | 24000, −9650 | FasciaPalme (15) | fra i filari |
+| 29 | 25000, −10600 | Viale_Prato (8) | prato (bordo B2) |
+| 30 | 25000, −8700 | Camminamento (0) | lato città |
+- **Controlli:** trace verticale su ogni punto (suolo = pavimentazione/prato, mai `Arte_Pav_Aiuole` né `Arte_Viale_AiuoleBosso`); box trace 2,5 × 2,5 m da
+  suolo +25 a +260: **nessun ostacolo** (scartati e spostati i punti su new jersey/palo cartelli, scritta "La Spezia", cannone, fioriere, panchine,
+  auto, palme, forzieri/munizioni, edifici e NPC del molo d'accesso). Nessuna sovrapposizione con volumi esistenti (tappe Rush, `Missioni_Volume_gazebo`,
+  barriere lato città Y −11802..−12058); solo `Zona_Sicura_Spawn` contiene partenza e punti 01-03.
+- Camminamento: solo ai lati (Y −8150/−8200 lato mare, −8700/−8800 lato città), alternati, mai in fila al centro; nessuno entro 3 m dalle tappe Rush (X 3000, 13000, 24000).
+- Distanza minima fra due punti 5,7 m; dalla partenza 15-210 m. 12 punti a caso su 30 in 245 m × 35 m: giro ~500-700 m, di corsa in 90 s.
+- Cattura `docs/qa/uefn_sfide_caccia.png`: SceneCapture Lit ortografica dall'alto (città in alto, nord-est a destra, 13,7 uu/px), cerchi rossi = punti ancora,
+  quadrato azzurro = partenza, quadrati blu = tappe Rush 1-3 (disegnati in Python puro sul PNG).
+
+### E. Da provare in gioco (utente)
+1. All'avvio le 30 ancore non si vedono; entrando nel cerchio dietro il gazebo parte il conto, al VIA compaiono 12 ancore dorate.
+2. Passandoci dentro l'ancora sparisce e il conteggio sale; a 90 s fine, ancore nascoste, premi.
+3. Le ancore non bloccano e non si distruggono (`can_be_damaged` False, nessuna collisione).
