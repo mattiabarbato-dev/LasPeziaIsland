@@ -1659,7 +1659,7 @@ Caccia alle ancore (90 s, a punti). Spec `docs/superpowers/specs/2026-11-30-sfid
 | 1° posto con almeno 2 arrivati | +20 PILA | +20 PILA | +20 PILA |
 | Nuovo record personale | +15 PILA | +15 PILA | +15 PILA |
 | Reputazione | +5 | +5 | +5 |
-- Premi all'arrivo; il +20 del 1° arriva quando taglia il traguardo il 2°.
+- Premi all'arrivo; il +20 del 1° arriva quando taglia il traguardo il 2°. Per la Caccia "arrivati" = partecipanti con almeno un'ancora.
 - **Limite:** premi pieni per le prime 5 sfide concluse ogni ora (per giocatore, non salvato). Oltre: niente PILA ne reputazione (nemmeno il bonus record); il record si salva e si annuncia comunque.
 - **Record:** `RushBestCs`, `RegataBestCs` (centesimi di secondo, minore e meglio) e `HuntBest` (ancore, maggiore e meglio) in fondo a `progression_data`; 0 = nessun record. `quest_manager` riceve `NotifyChallengeFinished` (per missioni future, oggi solo un Print).
 
@@ -1679,7 +1679,7 @@ Per una Caccia: `AnchorVolumes` e `AnchorProps` devono avere la **stessa lunghez
 ### Lista prove (per l'utente, 2026-12-01)
 Quando finisce una Memory Calculation compare il dialogo "versione privata": **blocca l'editor finche non lo chiudi**.
 **Da fare per prime: se falliscono bloccano il resto.**
-1. **Regata dal motoscafo.** Noleggia il motoscafo da Gino ed entra nel volume di partenza a bordo. Deve succedere: parte la fila e il conto. Se non succede, i volumi non vedono i giocatori in barca (da rifare la partenza).
+1. **Regata dal motoscafo.** Noleggia il motoscafo da Gino ed entra nel volume di partenza a bordo. Deve succedere: parte la fila e il conto. Se non succede, possibile causa: i volumi non vedono i giocatori in barca (ipotesi da verificare; in tal caso rifare la partenza).
 2. **Caccia: ancore viste come oggetti.** Entra nella partenza della Caccia e guarda il log di gioco. Deve succedere: dice "30 punti ancora" (conferma che `BP_Sfide_Ancora` e visto come prop). Fuori da una caccia le ancore non devono vedersi (puo esserci un lampo al caricamento). Se dice 0: ripiego con prop nativo Fortnite.
 3. **Controllo pubblicazione.** `/controllo-pubblicazione`, poi push e Memory Calculation. Deve succedere: `BP_Sfide_Ancora` (unico Blueprint utente) e accettato.
 
@@ -1699,6 +1699,8 @@ Poi i casi limite:
 14. **Caccia, due giocatori sulla stessa ancora insieme:** la prende uno solo.
 15. **Oltre 5 sfide in un'ora:** niente PILA ne reputazione, ma record e classifica restano.
 16. **Rush o Caccia salendo su un mezzo noleggiato:** ritirato.
+16b. **Durante una sfida colpire un boss:** la gara si annulla, nessun premio del boss.
+16c. **Da passeggero sul mezzo di un amico non si entra in Rush/Caccia** (e se si sale a gara iniziata si è ritirati).
 
 Controlli visivi:
 17. **Anelli in piedi** (scala 2): si attraversano in motoscafo? Aspetto accettabile? **Anello 03** vicino al ponte: libero? La Regata passa due volte sotto la stessa campata: nessun incrocio fastidioso con altri?
@@ -1707,6 +1709,5 @@ Controlli visivi:
 
 ### Aperti (da confermare con l'utente)
 - Cancellare i 4 `LaSpezia/_Temp/TMP_Sfide_*` e la cartella `exports/sfide/SM_Sfide_Anello.fbm/` (non cancellati: serve conferma).
-- Un corridore invulnerabile puo danneggiare un boss (`boss_faro`, `boss_encounter` pagano da se i danneggiatori) senza rischi e venire premiato; il danno non annulla la gara. Da valutare: escludere chi e in sfida.
 - Disattivare la modalita prova durante una sfida rende il giocatore vulnerabile (solo tester).
 - Barche ormeggiate vicino al ponte senza collisione (il motoscafo le attraversa); boe con collisione QUERY_ONLY (non bloccano); nessun segnalino mappa per la Caccia.
