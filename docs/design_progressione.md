@@ -1629,3 +1629,84 @@ Il codice e compilato (0 errori) ma nessun menu e stato provato in gioco. Da far
 12. **Menu e rinascita.** Apri un menu (es. Nonna Pina), fatti eliminare, rinasci, poi completa un obiettivo: il menu non deve riaprirsi da solo e gli altri menu devono aprirsi normalmente.
 13. **RIPRENDI e missione di noleggio.** Con una missione di noleggio attiva e il mezzo gia tuo, RIPRENDI non deve completare la missione.
 11. **In editor (senza avviare il gioco).** Seleziona `Menu_Popup_Manager` (Outliner `Gioco/Menu`) e guarda `Popups`. Deve succedere: 32 voci tutte valide (scritte via Python).
+
+
+## Sfide (2026-11-30)
+Tre sfide in cui i giocatori si confrontano **a chi fa meglio, senza colpirsi**: Morin Rush (a piedi, dal ponte al faro), Regata (motoscafo, anelli nel golfo),
+Caccia alle ancore (90 s, a punti). Spec `docs/superpowers/specs/2026-11-30-sfide-design.md`. Codice in `verse/Progressione/` (`challenge_hub.verse`,
+`challenge_course.verse`, `challenge_hunt.verse`). Build 0 errori; **niente provato in gioco** (lista prove in fondo).
+
+### Dispositivi (Outliner `Gioco/Sfide`)
+- **`Sfide_Hub`** (`challenge_hub_device`): il cuore comune. Tiene chi e in sfida (una sola per volta), l'orologio fisso a schermo (conto alla rovescia e tempo), premi,
+  record, limite orario, protezione. Collegato a `Progressione_Manager`, `Missioni_Manager`, `Noleggio_Manager`, `ModalitaProva_Manager`. Si registra da solo in `progression_manager`.
+- **`Sfide_Rush`** e **`Sfide_Regata`** (`challenge_course_device`): un percorso a tappe. Dati: `Kind`, `Title`, `StartVolume`, `Checkpoints` (volumi in ordine, l'ultimo e l'arrivo),
+  `CheckpointBeacons` (stessa lunghezza e ordine), `MaxSeconds` (Rush 180, Regata 240), `RequireBoat` (Regata si). Rush: 9 tappe dal ponte al faro. Regata: 10 anelli in piedi (scala 2) nell'acqua.
+- **`Sfide_Caccia`** (`challenge_hunt_device`): 30 volumi e 30 ancore `BP_Sfide_Ancora` (stesso ordine), 12 attive a caso per gara, 90 s. **Una gara alla volta** (i punti ancora sono condivisi).
+- Partenze con cartello e segnalino (Rush e Regata): entrare nel volume apre la fila.
+
+### Come funziona
+- **Fila:** entrando nel volume di partenza si e iscritti; conto alla rovescia di 10 s; chi entra durante il conto corre con gli altri; chi esce prima dello zero si toglie; se escono tutti il conto si annulla.
+  Da solo si corre contro il proprio record. Il conto e il tempo stanno nella riga fissa dell'orologio a schermo.
+- **Requisiti:** Regata solo a bordo del motoscafo noleggiato ("Serve un motoscafo: noleggialo da Gino"); Rush e Caccia a piedi ("Questa sfida si fa a piedi: scendi dal mezzo"). Chi e gia in una sfida non entra in un'altra ("Sei gia in una sfida: finiscila prima").
+- **Gara:** a ogni giocatore si mostra solo la sua prossima tappa (fascio per giocatore); tappe in ordine obbligato. Due gare di Rush o Regata possono andare in parallelo senza mescolarsi.
+- **Ritiro:** tempo massimo, morte, uscita dall'isola, Regata scendere dal motoscafo, Rush e Caccia salire su un mezzo noleggiato. Nessun premio, ma la classifica degli altri resta intatta (chi esce compare "(uscito)").
+- **Classifica:** mostrata solo se al via erano almeno 2. Caccia: piu ancore vince; a parita chi ha preso l'ultima prima.
+
+### Premi e limiti
+| | Rush | Regata | Caccia |
+|---|---|---|---|
+| Arrivo | 10 PILA | 10 PILA | 1 PILA per ancora (almeno 1) |
+| 1° posto con almeno 2 arrivati | +20 PILA | +20 PILA | +20 PILA |
+| Nuovo record personale | +15 PILA | +15 PILA | +15 PILA |
+| Reputazione | +5 | +5 | +5 |
+- Premi all'arrivo; il +20 del 1° arriva quando taglia il traguardo il 2°.
+- **Limite:** premi pieni per le prime 5 sfide concluse ogni ora (per giocatore, non salvato). Oltre: niente PILA ne reputazione (nemmeno il bonus record); il record si salva e si annuncia comunque.
+- **Record:** `RushBestCs`, `RegataBestCs` (centesimi di secondo, minore e meglio) e `HuntBest` (ancore, maggiore e meglio) in fondo a `progression_data`; 0 = nessun record. `quest_manager` riceve `NotifyChallengeFinished` (per missioni future, oggi solo un Print).
+
+### Protezione fra giocatori
+- Chi e in sfida e **invulnerabile**; l'hub riapplica la protezione ogni secondo e la toglie a fine o ritiro, **solo se non e in modalita prova**.
+- Se in sfida si elimina un'Ombra o un giocatore, la **gara e annullata** ("In sfida niente armi") e l'eliminazione non da premi ne avanza le missioni.
+
+### Come aggiungere una sfida nuova (solo volumi e beacon)
+Per un percorso a tappe (es. slalom in surf, cross in moto) non serve nuovo Verse:
+1. Posare un `challenge_course_device` (Outliner `Gioco/Sfide/<Nome>`), `Hub` = `Sfide_Hub`.
+2. Scegliere `Kind` (oggi `Rush` o `Regata`; un `Kind` nuovo richiede un campo record in fondo a `progression_data` e un ramo in `challenge_hub.verse`), `Title`, `MaxSeconds`, `RequireBoat`.
+3. Posare il volume di partenza (`StartVolume`) con cartello e segnalino, un volume per tappa e un `beacon_device` per tappa (Particella, Fascio di luce, **Visibilita squadra NESSUNO**).
+4. Riempire `Checkpoints` e `CheckpointBeacons` **della stessa lunghezza e nello stesso ordine**; l'ultima tappa e l'arrivo.
+5. Gli array e i volumi non si scrivono con `SetDeviceProperty`: scriverli da Python come sottooggetti con `SavedActor` (come per Popups e per Rush/Regata). Poi build Verse, salvare, rileggere i collegamenti.
+Per una Caccia: `AnchorVolumes` e `AnchorProps` devono avere la **stessa lunghezza** (altrimenti un'ancora non si prende mai).
+
+### Lista prove (per l'utente, 2026-12-01)
+Quando finisce una Memory Calculation compare il dialogo "versione privata": **blocca l'editor finche non lo chiudi**.
+**Da fare per prime: se falliscono bloccano il resto.**
+1. **Regata dal motoscafo.** Noleggia il motoscafo da Gino ed entra nel volume di partenza a bordo. Deve succedere: parte la fila e il conto. Se non succede, i volumi non vedono i giocatori in barca (da rifare la partenza).
+2. **Caccia: ancore viste come oggetti.** Entra nella partenza della Caccia e guarda il log di gioco. Deve succedere: dice "30 punti ancora" (conferma che `BP_Sfide_Ancora` e visto come prop). Fuori da una caccia le ancore non devono vedersi (puo esserci un lampo al caricamento). Se dice 0: ripiego con prop nativo Fortnite.
+3. **Controllo pubblicazione.** `/controllo-pubblicazione`, poi push e Memory Calculation. Deve succedere: `BP_Sfide_Ancora` (unico Blueprint utente) e accettato.
+
+Poi le prove della spec:
+4. **Da solo, Rush e Regata dall'inizio alla fine:** tempo, "NUOVO RECORD!", PILA; esci e rientra in un'altra partita: il record c'e ancora.
+5. **In due:** si parte insieme, classifica 1°/2°, il primo prende il +20 quando arriva il secondo.
+6. **Non si viene colpiti** in gara; **eliminare** un'Ombra o un giocatore annulla la gara e non paga.
+7. **Regata senza motoscafo:** non si entra. **Scendere dal motoscafo** in gara: ritirato.
+8. **Caccia:** un'ancora presa da uno sparisce anche per l'altro; a 90 s classifica; la fila resta chiusa durante la gara.
+9. **Chi non partecipa** non vede tappe, fasci o anelli attivi e gioca normalmente.
+
+Poi i casi limite:
+10. **Uscita o morte a meta gara** (con due giocatori): il ritirato esce, torna vulnerabile, la classifica degli altri resta giusta.
+11. **Due Rush in parallelo** (il secondo parte mentre il primo corre): ognuno ha le sue tappe e il suo tempo.
+12. **Gia in sfida:** a meta Rush entra nella partenza della Caccia o della Regata: avviso "Sei gia in una sfida" e non entra.
+13. **Tutti escono prima dello zero:** il conto si ferma e non parte nessuna gara.
+14. **Caccia, due giocatori sulla stessa ancora insieme:** la prende uno solo.
+15. **Oltre 5 sfide in un'ora:** niente PILA ne reputazione, ma record e classifica restano.
+16. **Rush o Caccia salendo su un mezzo noleggiato:** ritirato.
+
+Controlli visivi:
+17. **Anelli in piedi** (scala 2): si attraversano in motoscafo? Aspetto accettabile? **Anello 03** vicino al ponte: libero? La Regata passa due volte sotto la stessa campata: nessun incrocio fastidioso con altri?
+18. **Arrivo della Rush** al faro (centrato sul faro: i bordi devono essere raggiungibili) e **180 s bastano**; la Regata in 240 s.
+19. **Ancore:** oro leggibile (in Workbench sembra ottone scuro) e visibili da lontano; `Volume_27` e a 22 cm dalla Tappa_03 della Rush: niente effetti strani.
+
+### Aperti (da confermare con l'utente)
+- Cancellare i 4 `LaSpezia/_Temp/TMP_Sfide_*` e la cartella `exports/sfide/SM_Sfide_Anello.fbm/` (non cancellati: serve conferma).
+- Un corridore invulnerabile puo danneggiare un boss (`boss_faro`, `boss_encounter` pagano da se i danneggiatori) senza rischi e venire premiato; il danno non annulla la gara. Da valutare: escludere chi e in sfida.
+- Disattivare la modalita prova durante una sfida rende il giocatore vulnerabile (solo tester).
+- Barche ormeggiate vicino al ponte senza collisione (il motoscafo le attraversa); boe con collisione QUERY_ONLY (non bloccano); nessun segnalino mappa per la Caccia.

@@ -7,6 +7,11 @@ Regole, paesaggio e metriche: vedi `CLAUDE.md`.
 ---
 
 ## Punto di ripresa (aggiornato 2026-11-19, fine seconda sessione)
+**2026-12-01 - Sfide, documentazione (Task 6):** tre sfide pronte in editor (Morin Rush, Regata, Caccia alle ancore: hub, percorsi, ancore; Verse in
+`verse/Progressione/challenge_*.verse`, build 0 errori). **Niente provato in gioco.** Dispositivi, regole, come aggiungere una sfida e **lista prove**
+(prima: Regata dal volume in motoscafo, log "30 punti ancora", controllo pubblicazione con `BP_Sfide_Ancora`) in `docs/design_progressione.md`
+("Sfide (2026-11-30)"); decisioni in `docs/decisioni.md` (2026-12-01). **Aperti da confermare:** cancellare i 4 `TMP_Sfide_*` e la cartella
+`exports/sfide/SM_Sfide_Anello.fbm/`; boss danneggiati da un corridore invulnerabile; modalita prova disattivata durante una sfida.
 **2026-12-01 - Sfide, Caccia alle ancore (Task 5):** `Sfide_Caccia` (12 ancore attive su 30, 90 s) con partenza `Sfide_Caccia_Partenza` dietro il gazebo
 (4050, −9950), cartello, 30 volumi 2,56 × 2,56 × 2,5 m e 30 ancore `BP_Sfide_Ancora` (Blueprint `BuildingProp` = creative_prop) su camminamento (ai lati),
 corridoi fra le palme e prato dei Giardini a Mare, X 13-250 m; Outliner `Gioco/Sfide/Caccia`. Build Verse 0 errori, salvato, attori 1174. Niente provato
